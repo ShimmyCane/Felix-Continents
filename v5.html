@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felix Continents V5</title>
+<style>
+  :root { --ink:#2f2d3d; --paper:#fffdf7; --sun:#ffe9a8; --mint:#bfe8d2; --bg:#fff6e6; }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+  h1 { font-size: 20px; margin: 0; }
+  .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; }
+  .card { margin: 8px 14px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
+  .when { font-weight: 700; font-size: 15px; color: #6b5b95; }
+  .name { font-size: 24px; font-weight: 800; line-height: 1.15; }
+  .sentence { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
+  .touch { margin: 6px 0 0; font-size: 15px; min-height: 1.2em; }
+  #stage { flex: 1; min-height: 0; position: relative; margin: 8px 14px; }
+  #globe { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .timebar { margin: 0 110px 12px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 8px 12px; box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .tbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .big { min-height: 52px; min-width: 96px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font: 700 18px system-ui, sans-serif; cursor: pointer; padding: 0 12px; }
+  .big:active { transform: translateY(2px); }
+  #slider { width: 100%; height: 36px; accent-color: #8a7cf0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 4px; }
+  .gear { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 68px; height: 68px;
+    border-radius: 50%; font-size: 32px; z-index: 30; background: var(--sun); border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+  .drawer { position: fixed; right: 18px; bottom: 100px; width: min(380px, 92vw); max-height: 70vh; overflow-y: auto;
+    z-index: 40; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 20px;
+    box-shadow: 0 6px 0 var(--ink); padding: 14px; }
+  .drawerHead { display: flex; align-items: center; justify-content: space-between; }
+  .mini { min-width: 48px; min-height: 48px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 18px; cursor: pointer; }
+  .drawer p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; }
+  .setting { padding: 8px 0; }
+  .setting > label { display: block; font-weight: 800; margin-bottom: 6px; }
+  .seg { display: flex; gap: 8px; }
+  .seg button, .genBtn { flex: 1; min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font-size: 18px; font-weight: 700; cursor: pointer; }
+  .seg button.on { background: var(--mint); color: #2f2d3d; }
+  .genBtn { width: 100%; margin-top: 10px; background: var(--sun); }
+  .sl { display: flex; align-items: center; gap: 10px; }
+  .sl input { flex: 1; height: 36px; accent-color: #8a7cf0; }
+  .sl output { min-width: 4.5em; text-align: right; font-weight: 700; }
+  .toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; }
+  .toggle input { width: 24px; height: 24px; }
+  details { margin-top: 10px; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; background: #fff; color: #2f2d3d; }
+  summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 17px; cursor: pointer; }
+  details p, details li { font-size: 14px; line-height: 1.4; }
+  details a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; margin: 6px 0; border: 3px solid var(--ink);
+    border-radius: 16px; background: var(--mint); color: #2f2d3d; font-weight: 700; text-decoration: none; }
+  .notesRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .notesRow button, .notesRow select, .famRow button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 15px; padding: 0 10px; }
+  .famRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .famRow input { min-height: 44px; flex: 1 1 140px; border: 2px solid var(--ink); border-radius: 12px; padding: 0 10px; font-size: 16px; }
+  #noteText { width: 100%; font-size: 16px; border: 2px solid var(--ink); border-radius: 12px; padding: 8px; }
+  #noteList { padding-left: 18px; margin: 6px 0 0; }
+  #noteList li { margin-bottom: 6px; white-space: pre-wrap; }
+  .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 25;
+    background: #fff0ee; color: #2f2d3d; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px;
+    font: 14px monospace; white-space: pre-wrap; }
+  @media print { .gear, .drawer, .errorsPanel, .timebar { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>🎲 Felix Continents · V5</h1></header>
+
+<section class="card" aria-live="polite">
+  <div class="when" id="when">now</div>
+  <div class="name" id="worldName">Make a world</div>
+  <p class="sentence" id="worldSentence">Tap ⚙️ and press “Make a new world”. The continents, mountains and volcanoes are invented, then they drift over time.</p>
+  <p class="touch" id="touchOut">Touch the globe to see a name.</p>
+</section>
+
+<main id="stage"><canvas id="globe" aria-label="Globe with a random world"></canvas></main>
+
+<section class="timebar" id="timebar">
+  <div class="tbtns">
+    <button class="big" id="btnToday" type="button">⏮ Today</button>
+    <button class="big" id="btnPlay" type="button">▶ Play</button>
+  </div>
+  <input type="range" id="slider" min="0" max="400" step="1" value="400" aria-label="Time: from the past (left) to today (right)">
+  <div class="ticks"><span id="tickLeft">400 million years ago</span><span>Today</span></div>
+</section>
+
+<button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
+
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawerHead"><h2 style="margin:0;font-size:20px">Settings</h2><button class="mini" id="closeDrawer" type="button" aria-label="Close">✖</button></div>
+  <p>Each new world is made at random, so no two are the same.</p>
+
+  <div class="setting"><label>Make a world</label>
+    <div class="sl"><span style="min-width:6.5em">Continents</span><input id="plates" type="range" min="3" max="12" step="1" value="7"><output id="platesOut">7</output></div>
+    <div class="sl"><span style="min-width:6.5em">Drift speed</span><input id="speed" type="range" min="5" max="40" step="1" value="18"><output id="speedOut">18</output></div>
+    <div class="sl"><span style="min-width:6.5em">Years back</span><input id="span" type="range" min="100" max="500" step="50" value="400"><output id="spanOut">400</output></div>
+    <button class="genBtn" id="genBtn" type="button">🎲 Make a new world</button>
+  </div>
+
+  <div class="setting"><label>Spin by itself</label>
+    <div class="seg" data-key="spin"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="setting"><label>Climate colours</label>
+    <div class="seg" data-key="climate"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+
+  <details>
+    <summary>🧭 Other versions</summary>
+    <a href="index.html">V1: the globe and its moments</a>
+    <a href="v2.html">V2: drag the continents</a>
+    <p>V3 (people and their spread) and V4 (countries over time) are not built yet.</p>
+  </details>
+
+  <details>
+    <summary>👨‍👩‍👧 Family login</summary>
+    <div id="famForm">
+      <div class="famRow"><input id="famEmail" type="email" autocomplete="username" placeholder="Email"></div>
+      <div class="famRow"><input id="famPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <div class="famRow"><button id="famSignIn" type="button">Sign in</button></div>
+    </div>
+    <div id="famOut" hidden>
+      <div class="famRow"><button id="famSignOut" type="button">Sign out</button></div>
+    </div>
+    <div class="famRow"><button id="famCheck" type="button">Check database</button></div>
+    <p id="famStatus"></p>
+    <p id="dbCheck"></p>
+  </details>
+
+  <details>
+    <summary>📝 Notes for improvement</summary>
+    <textarea id="noteText" rows="3" placeholder="What would make this better?"></textarea>
+    <div class="notesRow">
+      <button id="noteSave" type="button">Save note</button>
+      <button id="noteCopy" type="button">Copy notes</button>
+      <select id="noteFilter" aria-label="Show notes"><option value="open">Open</option><option value="all">All</option></select>
+    </div>
+    <ul id="noteList"></ul>
+  </details>
+
+  <details>
+    <summary>About this page</summary>
+    <p>Version 0.2.0. The continents, mountains and volcanoes in a random world are invented. They are not a model of the real Earth. The drift is a simple straight-line move. The climate is the same simple model as V1.</p>
+    <p>Built with three.js 0.170.0 (MIT licence).</p>
+  </details>
+
+  <div class="setting" style="margin-top:10px"><label class="toggle"><input type="checkbox" id="showErrors"> Show errors</label></div>
+</aside>
+<div id="errorsPanel" class="errorsPanel" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+
+const E = window.FCEngine;
+const $ = id => document.getElementById(id);
+const ANIM_SECONDS = 8;
+
+const app = FCCommon.init({
+  settingsKey: 'felixContinents.v3.settings',
+  defaults: { spin: 1, climate: 1, showErrors: 0 },
+  startItem: 'random-world', startLabel: 'Random world (V5)',
+  onSetting: () => { dirty = true; }
+});
+const S = app.S;
+
+/* seeded random, so a world can be remade from its number */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let world = null;   // { seed, plates, features, geo, name }
+let geo = null;
+function makeWorld(seed, n, speed, span) {
+  const rnd = mulberry32(seed);
+  const plates = [];
+  for (let i = 0; i < n; i++) {
+    const clon = rnd() * 360 - 180, clat = Math.asin(rnd() * 1.4 - 0.7) * 180 / Math.PI;
+    const R = 12 + rnd() * 16, poly = [];
+    for (let j = 0; j < 12; j++) {
+      const th = 2 * Math.PI * j / 12 + (rnd() - 0.5) * 0.4, rr = R * (0.55 + 0.6 * rnd());
+      poly.push([clon + rr * Math.cos(th), Math.max(-85, Math.min(85, clat + rr * Math.sin(th) * 0.8))]);
+    }
+    const dir = rnd() * 2 * Math.PI, mag = speed * (0.5 + rnd() * 0.8);
+    plates.push({ id: 'P' + i, name: 'Continent ' + (i + 1), poly, clon, clat, R,
+      v: [Math.cos(dir) * mag, Math.sin(dir) * mag * 0.5, (rnd() - 0.5) * 40] });
+  }
+  // mountains where two continents are close (they are pushing together)
+  const features = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const a = plates[i], b = plates[j];
+    const d = Math.hypot(a.clon - b.clon, a.clat - b.clat);
+    if (d < (a.R + b.R) * 1.0) {
+      let best = a.poly[0], bd = 1e9;
+      a.poly.forEach(q => { const dd = Math.hypot(q[0] - b.clon, q[1] - b.clat); if (dd < bd) { bd = dd; best = q; } });
+      features.push({ name: 'Mountains', kind: 'mountain', plate: a.id, lon: best[0], lat: best[1], from: 200, to: 0 });
+    }
+  }
+  for (let k = 0; k < 2; k++) {
+    const p = plates[Math.floor(rnd() * n)], q = p.poly[Math.floor(rnd() * p.poly.length)];
+    features.push({ name: 'Volcanoes', kind: 'volcano', plate: p.id, lon: q[0], lat: q[1], from: 150, to: 0 });
+  }
+  return { seed, plates, features, geo: E.makeGeo(plates), name: 'World ' + (seed % 1000) };
+}
+const offsetsAt = age => { const out = {}; world.plates.forEach(p => { out[p.id] = [-p.v[0] * age / 100, -p.v[1] * age / 100, p.v[2] * age / 100]; }); return out; };
+
+/* time: age in million years (0 = today). The slider runs from the past (left) to today (right). */
+let curAge = 0, anim = null, dirty = true, dragging = false, focusTarget = null;
+const worldCache = {};
+function getWorld(age) {
+  const key = Math.round(age);
+  if (!worldCache[key]) worldCache[key] = E.computeWorld(world.geo, world.features, offsetsAt(key), { age: key, sea: 0, ice: false });
+  return worldCache[key];
+}
+const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
+const ctx = cv.getContext('2d');
+function paint() {
+  if (!anim) {
+    const age = Math.round(curAge), off = offsetsAt(age);
+    E.drawGrid(ctx, getWorld(age).codes, !!S.climate);
+    E.drawPlates(ctx, world.geo, off, false);
+    E.drawFeatures(ctx, world.geo, world.features, age, off);
+  } else {
+    const off = offsetsAt(curAge);
+    ctx.fillStyle = E.OCEAN; ctx.fillRect(0, 0, 2048, 1024);
+    E.drawPlates(ctx, world.geo, off, true);
+    E.drawFeatures(ctx, world.geo, world.features, curAge, off);
+  }
+}
+function setCard() {
+  const age = Math.round(curAge);
+  $('when').textContent = age === 0 ? 'now' : 'about ' + age + ' million years ago';
+  $('worldName').textContent = world ? world.name : 'Make a world';
+  app.setContext({ item: 'age-' + age, label: world ? world.name + ', ' + (age === 0 ? 'today' : age + ' Ma ago') : 'random world' });
+  $('slider').value = String(Number($('span').value) - age);
+}
+function focusOn() {
+  let x = 0, y = 0;
+  world.plates.forEach(p => { const r = p.clon * Math.PI / 180; x += Math.cos(r); y += Math.sin(r); });
+  const L = Math.atan2(y, x) * 180 / Math.PI;
+  focusTarget = -(L + 90) * Math.PI / 180;
+}
+function setAge(a, animate) {
+  curAge = a; dirty = true;
+  if (!animate) anim = null;
+  setCard();
+}
+function play() {
+  if (!world) return;
+  const start = curAge;
+  anim = { start, t: 0 };
+  setCard(); dirty = true;
+}
+function stepAnim(dt) {
+  anim.t += dt / ANIM_SECONDS;
+  const t = Math.min(1, anim.t), e = t * t * (3 - 2 * t);
+  curAge = anim.start * (1 - e);
+  if (t >= 1) { curAge = 0; anim = null; }
+  setCard();
+}
+$('slider').addEventListener('input', e => {
+  if (!world) return;
+  setAge(Number($('span').value) - Number(e.target.value), false);
+});
+$('btnToday').addEventListener('click', () => { if (world) setAge(0, false); });
+$('btnPlay').addEventListener('click', play);
+
+/* sliders in the drawer */
+function bindSlider(id, outId, fmt) {
+  const el = $(id), out = $(outId);
+  const show = () => { out.textContent = fmt ? fmt(el.value) : el.value; };
+  el.addEventListener('input', show); show();
+}
+bindSlider('plates', 'platesOut'); bindSlider('speed', 'speedOut'); bindSlider('span', 'spanOut');
+$('span').addEventListener('input', () => {
+  // keep the slider's left end in step with the years-back setting
+  $('slider').max = $('span').value;
+  $('tickLeft').textContent = $('span').value + ' million years ago';
+  $('slider').value = String(Number($('span').value) - Math.round(curAge));
+});
+function generate() {
+  const seed = Math.floor(Math.random() * 1e6) + 1;
+  world = makeWorld(seed, Number($('plates').value), Number($('speed').value), Number($('span').value));
+  geo = world.geo;
+  Object.keys(worldCache).forEach(k => delete worldCache[k]);
+  $('slider').max = $('span').value;
+  $('tickLeft').textContent = $('span').value + ' million years ago';
+  anim = null; curAge = 0;
+  $('worldSentence').textContent = 'A made-up world with ' + world.plates.length + ' continents. Drift speed ' + $('speed').value + '°. Move the time bar to see it drift.';
+  focusOn();
+  setCard();
+  dirty = true;
+}
+$('genBtn').addEventListener('click', generate);
+
+/* the globe */
+let renderer, scene, camera, group, sphere, tex, stageEl, canvasEl, raycaster;
+const pointer = { down: false, x: 0, y: 0, moved: 0 };
+function resize() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.position.z = camera.aspect < 0.9 ? 4.6 : 3.6;
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+function nameAt(lon, lat) {
+  const age = curAge, off = offsetsAt(age);
+  let best = null, bd = 7;
+  world.features.forEach(f => {
+    if (!(f.to <= age && age <= f.from)) return;
+    const p = world.geo.xf(f.plate, f.lon, f.lat, off[f.plate]);
+    const d = Math.hypot(E.dlon(p[0], lon), p[1] - lat);
+    if (d < bd) { bd = d; best = f; }
+  });
+  if (best) return best.name;
+  const p = world.geo.plateAt(lon, lat, off);
+  return p ? p.name : 'the ocean';
+}
+function tapAt(clientX, clientY) {
+  if (!world) { $('touchOut').textContent = 'Make a world first (⚙️ → Make a new world).'; return; }
+  const rect = canvasEl.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObject(sphere, false);
+  if (!hits.length) { $('touchOut').textContent = 'Touch the globe to see a name.'; return; }
+  const p = sphere.worldToLocal(hits[0].point.clone()).normalize();
+  const lat = Math.asin(Math.max(-1, Math.min(1, p.y))) * 180 / Math.PI;
+  let lon = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
+  if (lon < -180) lon += 360;
+  $('touchOut').textContent = 'You touched: ' + nameAt(lon, lat);
+}
+function initGlobe() {
+  stageEl = $('stage'); canvasEl = $('globe');
+  renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xfff6e6, 1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  group = new THREE.Group(); group.rotation.x = 0.25; scene.add(group);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 2, 4); scene.add(sun);
+  tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0 }));
+  group.add(sphere);
+  group.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.2, side: THREE.BackSide })));
+  raycaster = new THREE.Raycaster();
+  resize();
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stageEl);
+  canvasEl.addEventListener('pointerdown', e => {
+    pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved = 0;
+    canvasEl.setPointerCapture(e.pointerId);
+  });
+  canvasEl.addEventListener('pointermove', e => {
+    if (!pointer.down) return;
+    const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved += Math.abs(dx) + Math.abs(dy);
+    if (pointer.moved > 6) { dragging = true; focusTarget = null; }
+    group.rotation.y += dx * 0.005;
+    group.rotation.x = Math.max(-1.2, Math.min(1.2, group.rotation.x + dy * 0.004));
+  });
+  const endPointer = e => {
+    if (pointer.down && pointer.moved <= 6) tapAt(e.clientX, e.clientY);
+    pointer.down = false; dragging = false;
+  };
+  canvasEl.addEventListener('pointerup', endPointer);
+  canvasEl.addEventListener('pointercancel', () => { pointer.down = false; dragging = false; });
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (anim) { stepAnim(dt); dirty = true; }
+  if (focusTarget !== null && !dragging) {
+    const diff = ((focusTarget - group.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    group.rotation.y += diff * Math.min(1, dt * 2.5);
+    if (Math.abs(diff) < 0.002) focusTarget = null;
+  } else if (S.spin && !dragging && !anim) group.rotation.y += dt * 0.12;
+  if (dirty) { paint(); tex.needsUpdate = true; dirty = false; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+try {
+  initGlobe();
+  generate();
+  requestAnimationFrame(frame);
+} catch (err) {
+  app.logError('Could not start the globe: ' + (err && err.message ? err.message : err));
+  $('touchOut').textContent = 'The globe could not start on this device. Open ⚙️ and turn on Show errors.';
+}
+</script>
+</body>
+</html>

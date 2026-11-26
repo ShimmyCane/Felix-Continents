@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felix Continents</title>
+<style>
+  :root { --ink:#2f2d3d; --paper:#fffdf7; --sun:#ffe9a8; --mint:#bfe8d2; --bg:#fff6e6; }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+  h1 { font-size: 20px; margin: 0; }
+  .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; }
+  .card { margin: 8px 14px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
+  .when { font-weight: 700; font-size: 15px; color: #6b5b95; }
+  .name { font-size: 24px; font-weight: 800; line-height: 1.15; }
+  .sentence { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
+  .touch { margin: 6px 0 0; font-size: 15px; min-height: 1.2em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .legend span { border: 2px solid var(--ink); border-radius: 12px; padding: 3px 9px; font-size: 14px; background: #fff; color: #2f2d3d; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ink); border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #stage { flex: 1; min-height: 0; position: relative; margin: 8px 14px; }
+  #globe { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .timebar { margin: 0 110px 12px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 8px 12px; box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .tbtns { display: flex; gap: 8px; }
+  .big { min-height: 52px; min-width: 96px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font: 700 18px system-ui, sans-serif; cursor: pointer; padding: 0 12px; }
+  .big:active { transform: translateY(2px); }
+  #slider { width: 100%; height: 36px; accent-color: #8a7cf0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 4px; }
+  .gear { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 68px; height: 68px;
+    border-radius: 50%; font-size: 32px; z-index: 30; background: var(--sun); border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+  .drawer { position: fixed; right: 18px; bottom: 100px; width: min(380px, 92vw); max-height: 70vh; overflow-y: auto;
+    z-index: 40; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 20px;
+    box-shadow: 0 6px 0 var(--ink); padding: 14px; }
+  .drawerHead { display: flex; align-items: center; justify-content: space-between; }
+  .mini { min-width: 48px; min-height: 48px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 18px; cursor: pointer; }
+  .drawer p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; }
+  .setting { padding: 8px 0; }
+  .setting > label { display: block; font-weight: 800; margin-bottom: 6px; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font-size: 18px; font-weight: 700; cursor: pointer; }
+  .seg button.on { background: var(--mint); color: #2f2d3d; }
+  .toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; }
+  .toggle input { width: 24px; height: 24px; }
+  details { margin-top: 10px; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; background: #fff; color: #2f2d3d; }
+  summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 17px; cursor: pointer; }
+  details p, details li { font-size: 14px; line-height: 1.4; }
+  details a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; margin: 6px 0; border: 3px solid var(--ink);
+    border-radius: 16px; background: var(--mint); color: #2f2d3d; font-weight: 700; text-decoration: none; }
+  .notesRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .notesRow button, .notesRow select, .famRow button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 15px; padding: 0 10px; }
+  .famRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .famRow input { min-height: 44px; flex: 1 1 140px; border: 2px solid var(--ink); border-radius: 12px; padding: 0 10px; font-size: 16px; }
+  #noteText { width: 100%; font-size: 16px; border: 2px solid var(--ink); border-radius: 12px; padding: 8px; }
+  #noteList { padding-left: 18px; margin: 6px 0 0; }
+  #noteList li { margin-bottom: 6px; white-space: pre-wrap; }
+  .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 25;
+    background: #fff0ee; color: #2f2d3d; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px;
+    font: 14px monospace; white-space: pre-wrap; }
+  @media print { .gear, .drawer, .errorsPanel, .timebar { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>🌍 Felix Continents</h1></header>
+
+<section class="card" aria-live="polite">
+  <div class="when" id="when">now</div>
+  <div class="name" id="momName">Today</div>
+  <p class="sentence" id="momSentence"></p>
+  <p class="touch" id="touchOut">Touch a continent to see its name.</p>
+  <div class="legend" id="legend" hidden></div>
+</section>
+
+<main id="stage"><canvas id="globe" aria-label="Spinning globe with continents"></canvas></main>
+
+<section class="timebar" id="timebar" hidden>
+  <div class="tbtns">
+    <button class="big" id="btnNow" type="button">⏮ Today</button>
+    <button class="big" id="btnPlay" type="button">▶ Play</button>
+  </div>
+  <input type="range" id="slider" min="0" max="4" step="1" value="4" aria-label="Time: from the past (left) to today (right)">
+  <div class="ticks" id="ticks"></div>
+</section>
+
+<button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
+
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawerHead"><h2 style="margin:0;font-size:20px">Settings</h2><button class="mini" id="closeDrawer" type="button" aria-label="Close">✖</button></div>
+  <p>Drag the globe to spin it. Turn on Time travel to step from the past (left) to today (right).</p>
+
+  <div class="setting"><label>Time travel</label>
+    <div class="seg" data-key="time"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="setting"><label>Spin by itself</label>
+    <div class="seg" data-key="spin"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="setting"><label>Climate colours</label>
+    <div class="seg" data-key="climate"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+
+  <details>
+    <summary>🧭 Planning: other versions</summary>
+    <a href="v2.html">V2: drag the continents to fit them together</a>
+    <a href="v5.html">V5: make a random world</a>
+    <p>V3 (people and their spread) and V4 (countries over time) are not built yet. See the schematic.</p>
+  </details>
+
+  <details>
+    <summary>👨‍👩‍👧 Family login</summary>
+    <div id="famForm">
+      <div class="famRow"><input id="famEmail" type="email" autocomplete="username" placeholder="Email"></div>
+      <div class="famRow"><input id="famPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <div class="famRow"><button id="famSignIn" type="button">Sign in</button></div>
+    </div>
+    <div id="famOut" hidden>
+      <div class="famRow"><button id="famSignOut" type="button">Sign out</button></div>
+    </div>
+    <div class="famRow"><button id="famCheck" type="button">Check database</button></div>
+    <p id="famStatus"></p>
+    <p id="dbCheck"></p>
+  </details>
+
+  <details>
+    <summary>📝 Notes for improvement</summary>
+    <textarea id="noteText" rows="3" placeholder="What would make this better?"></textarea>
+    <div class="notesRow">
+      <button id="noteSave" type="button">Save note</button>
+      <button id="noteCopy" type="button">Copy notes</button>
+      <select id="noteFilter" aria-label="Show notes"><option value="open">Open</option><option value="all">All</option></select>
+    </div>
+    <ul id="noteList"></ul>
+  </details>
+
+  <details>
+    <summary>About this page</summary>
+    <p>Version 0.2.0. The continent shapes are rough sketches drawn by hand, not checked against a published reconstruction. Dates and positions are approximate.</p>
+    <p>The climate is a simple model: latitude, distance from the sea, and mountains that catch wet winds. It is not a weather forecast.</p>
+    <p>Built with three.js 0.170.0 (MIT licence).</p>
+  </details>
+
+  <div class="setting" style="margin-top:10px"><label class="toggle"><input type="checkbox" id="showErrors"> Show errors</label></div>
+</aside>
+<div id="errorsPanel" class="errorsPanel" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+
+const FC = window.FC, E = window.FCEngine;
+const PLATES = FC.plates, MOMENTS = FC.moments, FEATURES = FC.features;
+const NOW = MOMENTS.length - 1;          // today is the last moment (the slider runs past to today)
+const ANIM_SECONDS = 3.2;
+const geo = E.makeGeo(PLATES);
+const $ = id => document.getElementById(id);
+
+const app = FCCommon.init({
+  settingsKey: 'felixContinents.settings',
+  defaults: { time: 0, spin: 1, climate: 1, showErrors: 0 },
+  startItem: 'now', startLabel: 'Today',
+  onSetting: () => applySettings()
+});
+const S = app.S;
+
+/* state: from moment A to moment B, s runs 0..1 */
+const st = { A: NOW, B: NOW, s: 1 };
+let anim = null, dirty = true, dragging = false, focusTarget = null;
+const smooth = t => t * t * (3 - 2 * t);
+const displayedIdx = () => (anim && st.s < 0.5 ? st.A : st.B);
+function offsetsFor(idx) { const out = {}; PLATES.forEach(p => { out[p.id] = MOMENTS[idx].plates[p.id] || [0, 0, 0]; }); return out; }
+function offsetsAt(s) {
+  const out = {};
+  PLATES.forEach(p => {
+    const a = MOMENTS[st.A].plates[p.id] || [0, 0, 0], b = MOMENTS[st.B].plates[p.id] || [0, 0, 0];
+    out[p.id] = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s];
+  });
+  return out;
+}
+const worldCache = {};
+function getWorld(idx) {
+  if (!worldCache[idx]) worldCache[idx] = E.computeWorld(geo, FEATURES, offsetsFor(idx), MOMENTS[idx]);
+  return worldCache[idx];
+}
+
+/* drawing into the globe texture */
+const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
+const ctx = cv.getContext('2d');
+function paint() {
+  if (!anim) {
+    const off = offsetsFor(st.B);
+    E.drawGrid(ctx, getWorld(st.B).codes, !!S.climate);
+    E.drawPlates(ctx, geo, off, false);
+    E.drawFeatures(ctx, geo, FEATURES, MOMENTS[st.B].age, off);
+  } else {
+    const off = offsetsAt(st.s);
+    ctx.fillStyle = E.OCEAN; ctx.fillRect(0, 0, 2048, 1024);
+    E.drawPlates(ctx, geo, off, true);
+    E.drawFeatures(ctx, geo, FEATURES, MOMENTS[displayedIdx()].age, off);
+  }
+}
+
+/* card, slider, moves */
+function setCard(idx) {
+  const m = MOMENTS[idx];
+  $('when').textContent = m.age === 0 ? 'now' : m.when;
+  $('momName').textContent = m.name;
+  $('momSentence').textContent = m.sentence;
+  app.setContext({ item: m.id, label: m.name });
+  $('legend').hidden = !S.climate;
+  $('slider').value = String(idx);
+}
+function focusOn(idx) {
+  const off = offsetsFor(idx);
+  let x = 0, y = 0;
+  ['NA', 'SA', 'AF', 'EU', 'IN', 'AU'].forEach(id => {
+    const c = geo.xf(id, geo.cen[id][0], geo.cen[id][1], off[id]), r = c[0] * Math.PI / 180;
+    x += Math.cos(r); y += Math.sin(r);
+  });
+  const L = Math.atan2(y, x) * 180 / Math.PI;
+  focusTarget = -(L + 90) * Math.PI / 180;   // rotation.y that puts longitude L in front
+}
+function goTo(i) {
+  if (!S.time) return;
+  if (!anim && i === st.B && st.s === 1) return;
+  st.A = displayedIdx(); st.B = i; st.s = 0;
+  anim = { legs: [{ to: 1, t: 0, start: 0 }] };
+  focusOn(i); setCard(i); dirty = true;
+}
+function play() {
+  if (!S.time) return;
+  st.A = displayedIdx(); st.s = 0;
+  anim = { legs: [{ to: 1, t: 0, start: 0 }, { to: 0, t: 0, start: 0 }, { to: 1, t: 0, start: 0 }] };
+  focusOn(st.B); setCard(st.B); dirty = true;
+}
+function stepAnim(dt) {
+  const leg = anim.legs[0];
+  leg.t += dt / ANIM_SECONDS;
+  st.s = leg.start + (leg.to - leg.start) * smooth(Math.min(1, leg.t));
+  if (leg.t >= 1) {
+    st.s = leg.to;
+    anim.legs.shift();
+    if (anim.legs.length) anim.legs[0].start = st.s;
+    else { anim = null; st.A = st.B; }
+  }
+}
+const ticksBox = $('ticks');
+MOMENTS.forEach(m => { const s = document.createElement('span'); s.textContent = m.short; ticksBox.appendChild(s); });
+$('slider').addEventListener('input', e => goTo(+e.target.value));
+$('btnNow').addEventListener('click', () => goTo(NOW));
+$('btnPlay').addEventListener('click', play);
+$('legend').innerHTML = E.LEGEND.map(([c, t]) => `<span><i style="background:${E.COL[c]}"></i>${t}</span>`).join('');
+
+function applySettings() {
+  $('timebar').hidden = !S.time;
+  if (!S.time) { anim = null; st.A = NOW; st.B = NOW; st.s = 1; setCard(NOW); }
+  $('legend').hidden = !S.climate;
+  if (renderer) resize();
+  dirty = true;
+}
+const gear = $('gear');
+void gear;
+
+/* the globe */
+let renderer, scene, camera, group, sphere, tex, stageEl, canvasEl, raycaster;
+const pointer = { down: false, x: 0, y: 0, moved: 0 };
+function resize() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.position.z = camera.aspect < 0.9 ? 4.6 : 3.6;
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+function nameAt(lon, lat) {
+  const idx = displayedIdx(), age = MOMENTS[idx].age, off = offsetsAt(st.s);
+  let best = null, bd = 7;
+  FEATURES.forEach(f => {
+    if (!(f.to <= age && age <= f.from)) return;
+    const p = geo.xf(f.plate, f.lon, f.lat, off[f.plate] || [0, 0, 0]);
+    const d = Math.hypot(E.dlon(p[0], lon), p[1] - lat);
+    if (d < bd) { bd = d; best = f; }
+  });
+  if (best) return best.name + (best.kind === 'volcano' ? ' (volcano)' : ' (mountains)');
+  const p = geo.plateAt(lon, lat, off);
+  return p ? p.name : 'the ocean';
+}
+function tapAt(clientX, clientY) {
+  const rect = canvasEl.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObject(sphere, false);
+  if (!hits.length) { $('touchOut').textContent = 'Touch the globe to see a name.'; return; }
+  const p = sphere.worldToLocal(hits[0].point.clone()).normalize();
+  const lat = Math.asin(Math.max(-1, Math.min(1, p.y))) * 180 / Math.PI;
+  let lon = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
+  if (lon < -180) lon += 360;
+  $('touchOut').textContent = 'You touched: ' + nameAt(lon, lat);
+}
+function initGlobe() {
+  stageEl = $('stage'); canvasEl = $('globe');
+  renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xfff6e6, 1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  group = new THREE.Group(); group.rotation.x = 0.25; scene.add(group);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 2, 4); scene.add(sun);
+  tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0 }));
+  group.add(sphere);
+  group.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48),
+    new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.2, side: THREE.BackSide })));
+  raycaster = new THREE.Raycaster();
+  resize();
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stageEl);
+  canvasEl.addEventListener('pointerdown', e => {
+    pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved = 0;
+    canvasEl.setPointerCapture(e.pointerId);
+  });
+  canvasEl.addEventListener('pointermove', e => {
+    if (!pointer.down) return;
+    const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved += Math.abs(dx) + Math.abs(dy);
+    if (pointer.moved > 6) { dragging = true; focusTarget = null; }
+    group.rotation.y += dx * 0.005;
+    group.rotation.x = Math.max(-1.2, Math.min(1.2, group.rotation.x + dy * 0.004));
+  });
+  const endPointer = e => {
+    if (pointer.down && pointer.moved <= 6) tapAt(e.clientX, e.clientY);
+    pointer.down = false; dragging = false;
+  };
+  canvasEl.addEventListener('pointerup', endPointer);
+  canvasEl.addEventListener('pointercancel', () => { pointer.down = false; dragging = false; });
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (anim) { stepAnim(dt); dirty = true; }
+  if (focusTarget !== null && !dragging) {
+    const diff = ((focusTarget - group.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    group.rotation.y += diff * Math.min(1, dt * 2.5);
+    if (Math.abs(diff) < 0.002) focusTarget = null;
+  } else if (S.spin && !dragging && !anim) group.rotation.y += dt * 0.12;
+  if (dirty) { paint(); tex.needsUpdate = true; dirty = false; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+try {
+  initGlobe();
+  applySettings();
+  setCard(NOW);
+  focusOn(NOW);
+  requestAnimationFrame(frame);
+} catch (err) {
+  app.logError('Could not start the globe: ' + (err && err.message ? err.message : err));
+  $('touchOut').textContent = 'The globe could not start on this device. Open ⚙️ and turn on Show errors.';
+}
+</script>
+</body>
+</html>
