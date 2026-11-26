@@ -12,7 +12,7 @@
   body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
     font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
   h1 { font-size: 20px; margin: 0; }
-  .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; }
+  .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .card { margin: 8px 14px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
     padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
   .when { font-weight: 700; font-size: 15px; color: #6b5b95; }
@@ -65,25 +65,40 @@
   .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 25;
     background: #fff0ee; color: #2f2d3d; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px;
     font: 14px monospace; white-space: pre-wrap; }
+  .vers { display: flex; gap: 6px; margin-left: auto; }
+  .vers a { min-height: 40px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--ink);
+    border-radius: 12px; background: #fff; color: #2f2d3d; font-weight: 800; text-decoration: none; }
+  .vers a.on { background: var(--mint); }
+  /* the text card sits over the globe, bottom-left, so the globe fills the screen */
+  #stage .card { position: absolute; left: 8px; bottom: 8px; right: auto; max-width: min(640px, 72%); margin: 0; padding: 6px 12px; z-index: 6; }
+  #stage .name { font-size: 18px; }
+  #stage .when { font-size: 13px; }
+  #stage .sentence { font-size: 14px; margin-top: 2px; }
+  #stage .touch { font-size: 13px; margin-top: 2px; }
   @media print { .gear, .drawer, .errorsPanel, .timebar { display: none !important; } }
 </style>
 </head>
 <body>
-<header class="top"><h1>🎲 Felix Continents · V5</h1></header>
+<header class="top"><h1>🎲 Felix Continents · V5</h1>
+  <nav class="vers" aria-label="Versions">
+    <a href="index.html">V1</a><a href="v2.html">V2</a><a href="v3.html">V3</a><a href="v4.html">V4</a><a href="v5.html" class="on">V5</a>
+  </nav>
+</header>
 
-<section class="card" aria-live="polite">
+
+<main id="stage"><canvas id="globe" aria-label="Globe with a random world"></canvas>  <section class="card" aria-live="polite">
   <div class="when" id="when">now</div>
   <div class="name" id="worldName">Make a world</div>
   <p class="sentence" id="worldSentence">Tap ⚙️ and press “Make a new world”. The continents, mountains and volcanoes are invented, then they drift over time.</p>
   <p class="touch" id="touchOut">Touch the globe to see a name.</p>
 </section>
-
-<main id="stage"><canvas id="globe" aria-label="Globe with a random world"></canvas></main>
+</main>
 
 <section class="timebar" id="timebar">
   <div class="tbtns">
-    <button class="big" id="btnToday" type="button">⏮ Today</button>
+    <button class="big" id="btnPast" type="button">« Past</button>
     <button class="big" id="btnPlay" type="button">▶ Play</button>
+    <button class="big" id="btnToday" type="button">Now »</button>
   </div>
   <input type="range" id="slider" min="0" max="400" step="1" value="400" aria-label="Time: from the past (left) to today (right)">
   <div class="ticks"><span id="tickLeft">400 million years ago</span><span>Today</span></div>
@@ -142,7 +157,7 @@
 
   <details>
     <summary>About this page</summary>
-    <p>Version 0.2.0. The continents, mountains and volcanoes in a random world are invented. They are not a model of the real Earth. The drift is a simple straight-line move. The climate is the same simple model as V1.</p>
+    <p>Version 0.3.0. The continents, mountains and volcanoes in a random world are invented. They are not a model of the real Earth. The drift is a simple straight-line move. The climate is the same simple model as V1.</p>
     <p>Built with three.js 0.170.0 (MIT licence).</p>
   </details>
 
@@ -208,7 +223,7 @@ function makeWorld(seed, n, speed, span) {
     const p = plates[Math.floor(rnd() * n)], q = p.poly[Math.floor(rnd() * p.poly.length)];
     features.push({ name: 'Volcanoes', kind: 'volcano', plate: p.id, lon: q[0], lat: q[1], from: 150, to: 0 });
   }
-  return { seed, plates, features, geo: E.makeGeo(plates), name: 'World ' + (seed % 1000) };
+  return { seed, plates, features, geo: E.makeGeo(plates), name: 'World ' + seed.toString(16).toUpperCase() };
 }
 const offsetsAt = age => { const out = {}; world.plates.forEach(p => { out[p.id] = [-p.v[0] * age / 100, -p.v[1] * age / 100, p.v[2] * age / 100]; }); return out; };
 
@@ -253,24 +268,30 @@ function setAge(a, animate) {
   if (!animate) anim = null;
   setCard();
 }
+/* V1 method: from the current time, forward to today, back, then forward again to today */
 function play() {
   if (!world) return;
-  const start = curAge;
-  anim = { start, t: 0 };
+  const a = curAge > 0 ? curAge : Number($('span').value);   // at today, start from the far past
+  anim = { legs: [[a, 0], [0, a], [a, 0]], i: 0, t: 0 };
   setCard(); dirty = true;
 }
 function stepAnim(dt) {
-  anim.t += dt / ANIM_SECONDS;
-  const t = Math.min(1, anim.t), e = t * t * (3 - 2 * t);
-  curAge = anim.start * (1 - e);
-  if (t >= 1) { curAge = 0; anim = null; }
+  anim.t += dt / 4;
+  const [from, to] = anim.legs[anim.i], e = smooth(Math.min(1, anim.t));
+  curAge = from + (to - from) * e;
+  if (anim.t >= 1) {
+    anim.i += 1; anim.t = 0;
+    if (anim.i >= anim.legs.length) { curAge = 0; anim = null; }
+  }
   setCard();
 }
+const smooth = t => t * t * (3 - 2 * t);
 $('slider').addEventListener('input', e => {
   if (!world) return;
   setAge(Number($('span').value) - Number(e.target.value), false);
 });
 $('btnToday').addEventListener('click', () => { if (world) setAge(0, false); });
+$('btnPast').addEventListener('click', () => { if (world) setAge(Number($('span').value), false); });
 $('btnPlay').addEventListener('click', play);
 
 /* sliders in the drawer */

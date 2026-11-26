@@ -94,3 +94,58 @@ Yes. ⚙️ in the lower right holds the options and extensions. Errors appear a
 
 - See the questions in `convo/convo v0.1.md`.
 - Home page tile: not yet. It goes on the Nursery list in the same change as the first page that opens (step 9 of `start_project.md`).
+
+## Built so far (2026-11-24, round 3)
+
+- **V1** `index.html`: the globe with the time slider (Pangaea left, today right).
+- **V2** `v2.html`: drag the continents; snap within 3°; no dashed outline by default.
+- **V3** `v3.html`: peoples over time, year slider from 3500 BCE to 1900 CE. Shaded areas grow, then fade. Hand sketches, approximate.
+- **V4** `v4.html`: countries at milestones (500 BCE to 2000). Snap bar, play, and tap a country to zoom in and read its story. Modern milestone shows today's continents (modern countries not drawn yet).
+- **V5** `v5.html`: random worlds with drift, mountains and volcanoes.
+- Every page has a V1 to V5 strip at the top. Data in `js/data.js` and `js/history.js`; shared code in `js/engine.js` and `js/common.js`.
+- Limits: all shapes are rough sketches. The V3 and V4 shapes are not checked by historians.
+
+## Decisions from convo v0.2 (answered 2026-11-24)
+
+- **V2:** a piece let go within 3° of its place snaps to it, with a ✓ (done). The dashed outline of today's map is off by default; ⚙️ can turn it on (done).
+- **V3 human history:** about 8 regions with a few dates each, hand-sketched and marked "approximate". Spread is shown as shaded areas that grow, with a dot at each city or capital (go with the recommendations).
+- **V4 countries:** milestones 2000, 1200, 100, 1300 and 1800, plus Greek, Mayan, Incan, African kingdoms, Indonesian and Aleutian. A "country" can be a group, tribe or collective, not a modern state name. Tapping an area zooms in with a short story card.
+- **V5 random worlds:** sliders stay in ⚙️. The "made-up world" sentence stays on screen (done). Jimmy also asked for a hex code: meaning not yet confirmed.
+- **Maps and events (planned, not built):** show Rodinia once a source is chosen. Future animations: the Moon-forming impact, tectonic shifts, volcanic eruptions, and ice ages.
+- **Family login and notes:** done. `fc_notes` is live in the Family project: row-level security on, 3 policies, 1 registry row, nothing unregistered (read-only check, 2026-11-24).
+
+## Round 4 (2026-11-25): saved notes acted on
+
+- **Notes 1 and 3, features (done):** named mountains, volcanoes and natural features (waterfalls, the Grand Canyon, the Great Barrier Reef) on every continent, each shown only in its years (`js/data.js`). ⚙️ "Mountains and features" turns them on and off.
+- **Note 1, legend (done):** the legend is in ⚙️ ("Legend", off by default). When on, it sits in a line at the bottom-left of the globe, so the globe stays large.
+- **Note 2, bar (done):** V1, V3 and V4 buttons are "« Past", "▶ Play" and "Now »". V3 now runs to 2000 CE.
+- **Note 3, play (partly done):** Play moves the slider and sweeps from the oldest moment to today, one transition after another. Still open: continents that deform, rather than moving as rigid shapes. Real deformation needs reconstruction data for the in-between shapes, which we don't have yet. The overlaps you saw are rigid sketches overlapping.
+- **Note 4, V2 (done):** no top panel. The status line and Reset sit in one line at the bottom-left.
+- **Note 5, V5 (done):** Play uses the V1 method: forward to today, back, then forward again. The world's number is shown as a hex code (for example "World 41C98").
+- **Source decision (chosen by Claude, 2026-11-25):** today's coastlines will come from Natural Earth through the npm package `world-atlas` 2.0.2 (Natural Earth data, public domain; the package is ISC). Not swapped in yet: the sketches are still the outlines. Past shapes: no licence-checked reconstruction chosen yet, so Rodinia stays out.
+- **Planned, not built:** the Moon-forming impact, tectonic shifts, volcanic eruptions, and ice ages as animated events (convo v0.2, Q9).
+
+## Round 5 (2026-11-25): countries and peoples hold still
+
+- **V4 outlines and zoom:** countries have thicker outlines. Tapping a country zooms in and tilts the globe to its latitude, so the whole country is in view.
+- **V4 Play:** the globe no longer turns at each milestone. A manual pick still turns it. Each milestone's countries fade in together, while the previous ones fade out (about 0.8 s).
+- **V3 peoples:** each people fades in over its first 60 years and out over its last 60, and grows gradually, so nothing pops in or out.
+- Still open: continental deformation (note 3), the swap to Natural Earth outlines, and a reconstruction source for the past.
+
+## Round 6 (2026-11-25): detail and the top card
+
+- **Detail (today):** today's coastlines are Natural Earth 1:50m land (public domain, via the npm package `world-atlas` 2.0.2, ISC). Simplified to about 0.06°, with islands under 0.25 deg² dropped: 229 landmasses and about 13,900 points, against about 300 points before (`js/coast.js`, built by a script). Each landmass moves with the hand plate it sits on.
+- **Detail (past and historical regions):** still rough sketches. A real historical boundary set exists (`aourednik/historical-basemaps`, country and cultural-region boundaries by year), but its licence needs checking against the repo's LICENSE file: a secondary site lists GPL-3.0. Not added until Jimmy decides.
+- **Card:** on V1, V3, V4 and V5, the text card sits bottom-left over the globe, so the globe fills the screen (V2 already had this).
+- **V1 legend:** top-left of the globe when on.
+- **V2 counter:** counts continents, not landmasses.
+- **Open:** continental deformation (note 3); the past shapes (historical licence decision; Rodinia).
+
+## Round 7 (2026-11-25): real historical boundaries; GPL-3.0
+
+- **Licence:** the repository is GPL-3.0 (`LICENSE`, the full text from the dataset's own copy). Third-party files keep their own licences (`THIRD-PARTY.md`).
+- **Historical boundaries:** V3 and V4 now use real boundaries from aourednik/historical-basemaps (GPL-3.0): snapshots at 100, 500, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900 and 2000 CE (`js/history_geo.js`, about 2.6 MB, simplified to about 0.05°). These replace the hand sketches.
+- **Lost:** the sketches before 100 CE (Egypt, Mesopotamia, the Indus, Chinese dynasties before 100 CE, and others) and their story cards. The source starts at 100 CE, so V3 now runs from 100 to 2000 CE. Earlier history needs another source.
+- **V3:** the year slider blends the two nearest snapshots, so shapes change smoothly. Tap a shaded area to see its name.
+- **V4:** ten milestones, one per snapshot year. Tapping a country zooms in on it. The stories are removed for now: the source names are used.
+- **Open:** continental deformation (note 3); the pre-100 CE history (another source); the V1 coastline already uses Natural Earth.

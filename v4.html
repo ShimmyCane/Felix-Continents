@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felix Continents V4</title>
+<style>
+  :root { --ink:#2f2d3d; --paper:#fffdf7; --sun:#ffe9a8; --mint:#bfe8d2; --bg:#fff6e6; }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+  h1 { font-size: 20px; margin: 0; }
+  .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .vers { display: flex; gap: 6px; margin-left: auto; }
+  .vers a { min-height: 40px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--ink);
+    border-radius: 12px; background: #fff; color: #2f2d3d; font-weight: 800; text-decoration: none; }
+  .vers a.on { background: var(--mint); }
+  .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
+  .when { font-weight: 700; font-size: 15px; color: #6b5b95; }
+  .name { font-size: 24px; font-weight: 800; line-height: 1.15; }
+  .sentence { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
+  .touch { margin: 6px 0 0; font-size: 15px; min-height: 1.2em; }
+  #stage { flex: 1; min-height: 0; position: relative; margin: 8px 14px; }
+  #globe { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  /* the text card sits over the globe, bottom-left, so the globe fills the screen */
+  #stage .card { position: absolute; left: 8px; bottom: 8px; right: auto; max-width: min(640px, 72%); margin: 0; padding: 6px 12px; z-index: 6; }
+  #stage .name { font-size: 18px; }
+  #stage .when { font-size: 13px; }
+  #stage .sentence { font-size: 14px; margin-top: 2px; }
+  #stage .touch { font-size: 13px; margin-top: 2px; }
+  .timebar { margin: 0 110px 12px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 8px 12px; box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .tbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .big { min-height: 52px; min-width: 96px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font: 700 18px system-ui, sans-serif; cursor: pointer; padding: 0 12px; }
+  .big:active { transform: translateY(2px); }
+  #slider { width: 100%; height: 36px; accent-color: #8a7cf0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 4px; }
+  .gear { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 68px; height: 68px;
+    border-radius: 50%; font-size: 32px; z-index: 30; background: var(--sun); border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+  .drawer { position: fixed; right: 18px; bottom: 100px; width: min(380px, 92vw); max-height: 70vh; overflow-y: auto;
+    z-index: 40; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 20px;
+    box-shadow: 0 6px 0 var(--ink); padding: 14px; }
+  .drawerHead { display: flex; align-items: center; justify-content: space-between; }
+  .mini { min-width: 48px; min-height: 48px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 18px; cursor: pointer; }
+  .drawer p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; }
+  .setting { padding: 8px 0; }
+  .setting > label { display: block; font-weight: 800; margin-bottom: 6px; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+    font-size: 18px; font-weight: 700; cursor: pointer; }
+  .seg button.on { background: var(--mint); color: #2f2d3d; }
+  .toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; }
+  .toggle input { width: 24px; height: 24px; }
+  details { margin-top: 10px; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; background: #fff; color: #2f2d3d; }
+  summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 17px; cursor: pointer; }
+  details p, details li { font-size: 14px; line-height: 1.4; }
+  .notesRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .notesRow button, .notesRow select, .famRow button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 15px; padding: 0 10px; }
+  .famRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .famRow input { min-height: 44px; flex: 1 1 140px; border: 2px solid var(--ink); border-radius: 12px; padding: 0 10px; font-size: 16px; }
+  #noteText { width: 100%; font-size: 16px; border: 2px solid var(--ink); border-radius: 12px; padding: 8px; }
+  #noteList { padding-left: 18px; margin: 6px 0 0; }
+  #noteList li { margin-bottom: 6px; white-space: pre-wrap; }
+  .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 25;
+    background: #fff0ee; color: #2f2d3d; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px;
+    font: 14px monospace; white-space: pre-wrap; }
+  @media print { .gear, .drawer, .errorsPanel, .timebar { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🏰 Felix Continents · V4</h1>
+  <nav class="vers" aria-label="Versions">
+    <a href="index.html">V1</a><a href="v2.html">V2</a><a href="v3.html">V3</a><a href="v4.html" class="on">V4</a><a href="v5.html">V5</a>
+  </nav>
+</header>
+
+<main id="stage"><canvas id="globe" aria-label="Globe with the countries at each milestone"></canvas>
+  <section class="card" aria-live="polite">
+    <div class="when" id="when">milestone</div>
+    <div class="name" id="momName">Countries</div>
+    <p class="sentence" id="momSentence">Snap to a milestone with the bar. Tap a shaded country to zoom in.</p>
+    <p class="touch" id="touchOut">Touch a country to zoom in.</p>
+  </section>
+</main>
+
+<section class="timebar" id="timebar">
+  <div class="tbtns">
+    <button class="big" id="btnStart" type="button">« Past</button>
+    <button class="big" id="btnPlay" type="button">▶ Play</button>
+    <button class="big" id="btnNow" type="button">Now »</button>
+  </div>
+  <input type="range" id="slider" min="0" max="9" step="1" value="0" aria-label="Milestone: from the oldest (left) to 2000 CE (right)">
+  <div class="ticks" id="ticks"></div>
+</section>
+
+<button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
+
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawerHead"><h2 style="margin:0;font-size:20px">Settings</h2><button class="mini" id="closeDrawer" type="button" aria-label="Close">✖</button></div>
+  <p>Drag the globe to turn it. Snap to a milestone to see its countries. Tap a country to zoom in on it.</p>
+
+  <div class="setting"><label>Spin by itself</label>
+    <div class="seg" data-key="spin"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+
+  <details>
+    <summary>👨‍👩‍👧 Family login</summary>
+    <div id="famForm">
+      <div class="famRow"><input id="famEmail" type="email" autocomplete="username" placeholder="Email"></div>
+      <div class="famRow"><input id="famPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <div class="famRow"><button id="famSignIn" type="button">Sign in</button></div>
+    </div>
+    <div id="famOut" hidden>
+      <div class="famRow"><button id="famSignOut" type="button">Sign out</button></div>
+    </div>
+    <div class="famRow"><button id="famCheck" type="button">Check database</button></div>
+    <p id="famStatus"></p>
+    <p id="dbCheck"></p>
+  </details>
+
+  <details>
+    <summary>📝 Notes for improvement</summary>
+    <textarea id="noteText" rows="3" placeholder="What would make this better?"></textarea>
+    <div class="notesRow">
+      <button id="noteSave" type="button">Save note</button>
+      <button id="noteCopy" type="button">Copy notes</button>
+      <select id="noteFilter" aria-label="Show notes"><option value="open">Open</option><option value="all">All</option></select>
+    </div>
+    <ul id="noteList"></ul>
+  </details>
+
+  <details>
+    <summary>About this page</summary>
+    <p>Version 0.5.0. The countries are real boundaries from aourednik/historical-basemaps (GPL-3.0), simplified. The source says to check its maps against other sources before academic use. The shapes are drawn as the source has them for each milestone year, and do not show changes between those years.</p>
+    <p>Built with three.js 0.170.0 (MIT licence).</p>
+  </details>
+
+  <div class="setting" style="margin-top:10px"><label class="toggle"><input type="checkbox" id="showErrors"> Show errors</label></div>
+</aside>
+<div id="errorsPanel" class="errorsPanel" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/coast.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script src="js/history_geo.js"></script>
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+
+const FC = window.FC, E = window.FCEngine, HG = window.FCHistoryGeo;
+const PLATES = FCCoast.expand(FC.plates);
+const geo = E.makeGeo(PLATES);
+const OFF0 = {};
+PLATES.forEach(p => { OFF0[p.id] = [0, 0, 0]; });
+const $ = id => document.getElementById(id);
+const SNAPS = HG.snaps;
+/* the milestones are the snapshot years of the source */
+const MIL = [100, 500, 800, 1000, 1200, 1300, 1500, 1700, 1900, 2000];
+const isModern = i => MIL[i] === 2000;
+const PALETTE = ['#ff9e8a', '#8a7cf0', '#ffb02e', '#7fb8e0', '#b9a6e8', '#8fd1c4', '#f5a3c7', '#d6a25c', '#6fb589',
+  '#e8c36a', '#9fd3e6', '#c79adf', '#ffd0b5', '#a3c97a', '#e7dcc4'];
+const hashName = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const colourOf = name => PALETTE[hashName(name) % PALETTE.length];
+const fmtYear = y => y + ' CE';
+
+const app = FCCommon.init({
+  settingsKey: 'felixContinents.v4.settings',
+  defaults: { spin: 1, showErrors: 0 },
+  startItem: 'milestone-0', startLabel: 'Countries at milestones (V4)',
+  onSetting: () => { dirty = true; }
+});
+const S = app.S;
+
+/* the countries of a milestone: the source's snapshot for that year */
+const countriesAt = i => SNAPS[String(MIL[i])] || [];
+const smooth = t => t * t * (3 - 2 * t);
+
+/* state */
+let idx = 0, zoomed = null, anim = null, dirty = true, dragging = false, focusTarget = null, tiltTarget = null;
+let prevIdx = null, fadeT = 1;   // fadeT runs 0 to 1 after each milestone change (about 0.8 s)
+let baseZ = 3.6;
+
+/* drawing */
+const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
+const ctx = cv.getContext('2d');
+function pathOf(rings, k) {
+  ctx.beginPath();
+  rings.forEach(ring => {
+    ring.forEach((q, i) => { const xy = E.toPx(q[0] + k, q[1]); if (i) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]); });
+    ctx.closePath();
+  });
+}
+function drawSet(list, alpha) {
+  if (alpha <= 0.01) return;
+  list.forEach(it => {
+    ctx.globalAlpha = 0.7 * alpha; ctx.fillStyle = colourOf(it.n);
+    [-360, 0, 360].forEach(k => { pathOf(it.r, k); ctx.fill('evenodd'); });
+    ctx.globalAlpha = alpha; ctx.lineWidth = 4; ctx.strokeStyle = E.INK;
+    [-360, 0, 360].forEach(k => { pathOf(it.r, k); ctx.stroke(); });
+  });
+  ctx.globalAlpha = 1;
+}
+function paint() {
+  ctx.fillStyle = E.OCEAN; ctx.fillRect(0, 0, 2048, 1024);
+  E.drawPlates(ctx, geo, OFF0, true);
+  if (prevIdx !== null && fadeT < 1) drawSet(countriesAt(prevIdx), 1 - fadeT);
+  drawSet(countriesAt(idx), fadeT);
+}
+function setCard() {
+  const list = [...new Set(countriesAt(idx).map(it => it.n))];
+  $('when').textContent = fmtYear(MIL[idx]) + ' · milestone ' + (idx + 1) + ' of ' + MIL.length;
+  $('momName').textContent = list.length + ' named countries in ' + MIL[idx];
+  $('momSentence').textContent = list.slice(0, 12).join(', ') + (list.length > 12 ? ', and more.' : '.');
+  app.setContext({ item: 'milestone-' + idx, label: fmtYear(MIL[idx]) });
+  $('slider').value = String(idx);
+}
+/* a manual pick turns the globe to the middle of the countries shown; Play does not, so the globe holds still */
+function focusMilestone() {
+  tiltTarget = 0.25;
+  const list = countriesAt(idx);
+  if (!list.length) return;
+  let x = 0, y = 0, n = 0;
+  list.forEach(it => { const c = centroid(it.r[0]); const r = c[0] * Math.PI / 180; x += Math.cos(r); y += Math.sin(r); n++; });
+  const L = Math.atan2(y, x) * 180 / Math.PI;
+  focusTarget = -(L + 90) * Math.PI / 180;
+}
+function centroid(ring) {
+  let x = 0, y = 0;
+  ring.forEach(q => { x += q[0]; y += q[1]; });
+  return [x / ring.length, y / ring.length];
+}
+function changeTo(i) {
+  if (i !== idx) { prevIdx = idx; fadeT = 0; }
+  idx = i; zoomed = null;
+}
+function snapTo(i, animate) {
+  changeTo(i);
+  if (!animate) { anim = null; focusMilestone(); }
+  setCard(); dirty = true;
+}
+function play() {
+  anim = { i: 0, wait: 0 };
+  snapTo(0, true);
+}
+function stepAnim(dt) {
+  anim.wait += dt;
+  if (anim.wait >= 2.5) {
+    anim.wait = 0; anim.i += 1;
+    if (anim.i >= MIL.length) { anim = null; return; }
+    changeTo(anim.i); setCard(); dirty = true;
+  }
+}
+$('slider').addEventListener('input', e => snapTo(Number(e.target.value), false));
+$('btnStart').addEventListener('click', () => snapTo(0, false));
+$('btnNow').addEventListener('click', () => snapTo(MIL.length - 1, false));
+$('btnPlay').addEventListener('click', play);
+$('ticks').innerHTML = MIL.map(y => '<span>' + y + '</span>').join('');
+
+/* the globe */
+let renderer, scene, camera, group, sphere, tex, stageEl, canvasEl, raycaster;
+const pointer = { down: false, x: 0, y: 0, moved: 0 };
+function resize() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  baseZ = camera.aspect < 0.9 ? 4.6 : 3.6;
+  camera.position.z = zoomed ? baseZ * 0.62 : baseZ;
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+function countryAt(lon, lat) {
+  return countriesAt(idx).find(it => it.r.some(ring => E.insidePts(lon, lat, ring, E.bbox(ring)))) || null;
+}
+function zoomIn(it) {
+  zoomed = it;
+  const c = centroid(it.r[0]);
+  focusTarget = -(c[0] + 90) * Math.PI / 180;
+  tiltTarget = Math.max(-60, Math.min(60, c[1])) * Math.PI / 180;
+  $('momName').textContent = it.n;
+  $('momSentence').textContent = 'A country on the source map in ' + fmtYear(MIL[idx]) + '. Tap the ocean to zoom back out.';
+  $('touchOut').textContent = 'Zoomed in on ' + it.n + '.';
+  dirty = true;
+}
+function zoomOut() {
+  zoomed = null; tiltTarget = 0.25;
+  $('touchOut').textContent = 'Touch a country to zoom in.';
+  setCard(); dirty = true;
+}
+function tapAt(clientX, clientY) {
+  const rect = canvasEl.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObject(sphere, false);
+  if (!hits.length) return;
+  const p = sphere.worldToLocal(hits[0].point.clone()).normalize();
+  const lat = Math.asin(Math.max(-1, Math.min(1, p.y))) * 180 / Math.PI;
+  let lon = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
+  if (lon < -180) lon += 360;
+  const it = countryAt(lon, lat);
+  if (it) zoomIn(it); else if (zoomed) zoomOut();
+  else $('touchOut').textContent = 'No named country here in ' + MIL[idx] + '. Touch a shaded country.';
+}
+function initGlobe() {
+  stageEl = $('stage'); canvasEl = $('globe');
+  renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xfff6e6, 1);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  group = new THREE.Group(); group.rotation.x = 0.25; group.rotation.y = -(30 + 90) * Math.PI / 180; scene.add(group);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 2, 4); scene.add(sun);
+  tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0 }));
+  group.add(sphere);
+  group.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.2, side: THREE.BackSide })));
+  raycaster = new THREE.Raycaster();
+  resize();
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stageEl);
+  canvasEl.addEventListener('pointerdown', e => {
+    pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved = 0;
+    canvasEl.setPointerCapture(e.pointerId);
+  });
+  canvasEl.addEventListener('pointermove', e => {
+    if (!pointer.down) return;
+    const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved += Math.abs(dx) + Math.abs(dy);
+    if (pointer.moved > 6) { dragging = true; focusTarget = null; tiltTarget = null; }
+    group.rotation.y += dx * 0.005;
+    group.rotation.x = Math.max(-1.2, Math.min(1.2, group.rotation.x + dy * 0.004));
+  });
+  const endPointer = e => {
+    if (pointer.down && pointer.moved <= 6) tapAt(e.clientX, e.clientY);
+    pointer.down = false; dragging = false;
+  };
+  canvasEl.addEventListener('pointerup', endPointer);
+  canvasEl.addEventListener('pointercancel', () => { pointer.down = false; dragging = false; });
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (anim) stepAnim(dt);
+  if (fadeT < 1) { fadeT = Math.min(1, fadeT + dt / 0.8); dirty = true; }
+  if (focusTarget !== null && !dragging) {
+    const diff = ((focusTarget - group.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    group.rotation.y += diff * Math.min(1, dt * 2.5);
+    if (Math.abs(diff) < 0.002) focusTarget = null;
+  } else if (S.spin && !dragging && !anim) group.rotation.y += dt * 0.12;
+  if (tiltTarget !== null && !dragging) {
+    group.rotation.x += (tiltTarget - group.rotation.x) * Math.min(1, dt * 2.5);
+    if (Math.abs(tiltTarget - group.rotation.x) < 0.002) tiltTarget = null;
+  }
+  camera.position.z += ((zoomed ? baseZ * 0.62 : baseZ) - camera.position.z) * Math.min(1, dt * 4);
+  if (dirty) { paint(); tex.needsUpdate = true; dirty = false; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+try {
+  initGlobe();
+  setCard();
+  focusMilestone();
+  requestAnimationFrame(frame);
+} catch (err) {
+  app.logError('Could not start the globe: ' + (err && err.message ? err.message : err));
+  $('touchOut').textContent = 'The globe could not start on this device. Open ⚙️ and turn on Show errors.';
+}
+</script>
+</body>
+</html>
