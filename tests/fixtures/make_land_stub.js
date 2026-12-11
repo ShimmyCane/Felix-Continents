@@ -118,7 +118,9 @@ function dissolve(list) {
   const u = pc.union(list[0], ...list.slice(1));
   const area = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(s / 2); };
   // drop zero-area slivers that the planar union can leave as holes, then flip to the d3 clockwise convention
-  return u.map(poly => poly.filter((r, i) => i === 0 || area(r) > 1e-3)).filter(poly => area(poly[0]) > 1e-4).map(rev);
+  const polys = u.map(poly => poly.filter((r, i) => i === 0 || area(r) > 1e-3)).filter(poly => area(poly[0]) > 1e-4).map(rev);
+  // stub only: a planar sliver with very long edges can be read as the other side of the sphere; drop those
+  return polys.filter(poly => { const a = d3.geoArea({ type: 'Polygon', coordinates: poly }); return a > 0 && a < 2 * Math.PI; });
 }
 function group(key) {
   const m = {};

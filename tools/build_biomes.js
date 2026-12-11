@@ -205,8 +205,12 @@ function fillHolesAndGrow(B0) {
   }
   const afterHoles = B.slice();
   // coast and islands: grow outwards over the open sea
-  for (let pass = 0; pass < GROW_SEA_CELLS; pass++) B = growOnce(B, ocean).B;
-  return { B, afterHoles, ocean };
+  let ring1 = null;
+  for (let pass = 0; pass < GROW_SEA_CELLS; pass++) {
+    B = growOnce(B, ocean).B;
+    if (pass === 0) { ring1 = new Uint8Array(W * H); for (let i = 0; i < B.length; i++) ring1[i] = B[i] && !afterHoles[i] ? 1 : 0; }
+  }
+  return { B, afterHoles, ocean, ring1 };
 }
 
 /* ---------- soft fields, labels ---------- */
@@ -383,7 +387,6 @@ function densify(ring) {
   return out;
 }
 
-const round = v => Math.round(v / ROUND_DEG) / (1 / ROUND_DEG) === 0 ? 0 : Math.round(v / ROUND_DEG) * ROUND_DEG;
 const r2 = v => { const q = Math.round(v / ROUND_DEG); return q === 0 ? 0 : +(q * ROUND_DEG).toFixed(2); };
 
 function ringArea(ring) {   // planar signed area (square degrees), positive = counter-clockwise (y up)
@@ -489,7 +492,7 @@ function build(log) {
   const { cls, count } = loadKoppen();
   log('Koppen land cells read: ' + count);
   const { B: B0, counts } = classify(cls);
-  const { B, afterHoles, ocean } = fillHolesAndGrow(B0);
+  const { B, afterHoles, ocean, ring1 } = fillHolesAndGrow(B0);
   const tally = a => { const t = new Array(BIOME_ORDER.length + 1).fill(0); for (const v of a) t[v]++; return t; };
   log('cells per biome, raw     : ' + JSON.stringify(tally(B0)));
   log('cells per biome, grown   : ' + JSON.stringify(tally(B)));
@@ -529,26 +532,29 @@ function build(log) {
   }
   report.forEach((r, i) => { r.expectedArea = exp[i + 1]; });
 
-  // coverage: every cell of the grown grid must be inside some polygon, and mostly the right one
+  // coverage: every land cell (and filled lake cell) must be covered at its centre and four corners (a little inside);
+  // the first ring grown over the sea should be covered at its centre; the outer rim is spill and may be missed
   const coords = features.map(f => ({ coordinates: f.geometry.coordinates }));
   const step = 0.125;
   const { img, w } = paint(coords, step);
-  let cells = 0, covered = 0, same = 0;
-  const uncovered = [];
+  const at = (lon, lat) => img[Math.floor((90 - lat) / step) * w + Math.min(w - 1, Math.floor((lon + 180) / step))];
+  const cov = { landCells: 0, landCovered: 0, landSame: 0, ring1Cells: 0, ring1Covered: 0, rimCells: 0, rimCovered: 0, uncovered: [] };
+  const q = 0.45 * CELL;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const b = B[y * W + x];
+    const i = y * W + x, b = B[i];
     if (!b) continue;
-    cells++;
-    // sample the cell centre
     const lon = -180 + (x + 0.5) * CELL, lat = 90 - (y + 0.5) * CELL;
-    const px = Math.min(w - 1, Math.floor((lon + 180) / step)), py = Math.floor((90 - lat) / step);
-    const v = img[py * w + px];
-    if (v) { covered++; if (v === b) same++; } else if (uncovered.length < 20) uncovered.push([lat, lon]);
+    if (afterHoles[i]) {
+      cov.landCells++;
+      const pts = [[lon, lat], [lon - q, lat - q], [lon + q, lat - q], [lon - q, lat + q], [lon + q, lat + q]];
+      const vs = pts.map(p => at(Math.max(-179.99, Math.min(179.99, p[0])), Math.max(-89.99, Math.min(89.99, p[1]))));
+      if (vs.every(v => v)) cov.landCovered++; else if (cov.uncovered.length < 20) cov.uncovered.push([lat, lon]);
+      if (vs[0] === b) cov.landSame++;
+    } else if (ring1[i]) { cov.ring1Cells++; if (at(lon, lat)) cov.ring1Covered++; }
+    else { cov.rimCells++; if (at(lon, lat)) cov.rimCovered++; }
   }
-  return { features, report, coverage: { cells, covered, same, uncovered }, counts, B, B0, afterHoles, ocean, lab, count };
+  return { features, report, coverage: cov, counts, B, B0, afterHoles, ocean, lab, count };
 }
-
-function jsonNum(x) { return x; }
 
 function writeFile(result, outFile) {
   const today = new Date().toISOString().slice(0, 10);
@@ -630,9 +636,11 @@ function main() {
       r.area.toFixed(4).padStart(10), r.expectedArea.toFixed(4).padStart(9), r.maxPolyArea.toFixed(4).padStart(9), String(r.crossings).padStart(9), String(r.inverted).padStart(8));
   }
   const c = result.coverage;
-  console.log('\ncoverage: ' + c.covered + '/' + c.cells + ' grid cells covered (' + (100 * c.covered / c.cells).toFixed(2) + '%), same biome ' + (100 * c.same / c.cells).toFixed(2) + '%');
-  if (c.uncovered.length) console.log('first uncovered [lat, lon]:', JSON.stringify(c.uncovered));
-  const bad = result.report.some(r => r.crossings || r.inverted) || c.covered !== c.cells;
+  const pct = (a, b) => (100 * a / b).toFixed(2) + '%';
+  console.log('\ncoverage: land+lake cells ' + c.landCovered + '/' + c.landCells + ' fully covered (' + pct(c.landCovered, c.landCells) + '), centre in the right biome ' + pct(c.landSame, c.landCells));
+  console.log('          first ring over the sea ' + c.ring1Covered + '/' + c.ring1Cells + ' (' + pct(c.ring1Covered, c.ring1Cells) + '), outer rim ' + c.rimCovered + '/' + c.rimCells + ' (' + pct(c.rimCovered, c.rimCells) + ', spill: fine)');
+  if (c.uncovered.length) console.log('first uncovered land cells [lat, lon]:', JSON.stringify(c.uncovered));
+  const bad = result.report.some(r => r.crossings || r.inverted) || c.landCovered !== c.landCells;
   const size = writeFile(result, out);
   console.log('wrote ' + out + ' (' + size + ' bytes) in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
   if (bad) { console.error('CHECKS FAILED: see crossings / inverted / coverage above'); process.exitCode = 1; }
