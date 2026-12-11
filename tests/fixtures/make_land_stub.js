@@ -51,7 +51,7 @@ let anon = 0;
 all.forEach(f => {
   const name = f.properties.name;
   const id = f.id != null ? String(f.id) : '-99' + (++anon);
-  const base = contOf[name];
+  const base = contOf[name] || (name === 'Russia' ? 'asia' : null);
   if (!base) throw new Error('no continent for ' + name);
   if (name === 'Russia') {
     const west = pc.intersection(polysOf(f.geometry), box(-181, -91, 60, 91));
@@ -116,7 +116,9 @@ const geomOf = polys => ({ type: 'MultiPolygon', coordinates: polys });
 /* dissolve by group (planar union, then reverse rings back to the d3 clockwise convention) */
 function dissolve(list) {
   const u = pc.union(list[0], ...list.slice(1));
-  return u.map(rev);                      // polygon-clipping returns counter-clockwise exteriors; d3 wants clockwise
+  const area = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(s / 2); };
+  // drop zero-area slivers that the planar union can leave as holes, then flip to the d3 clockwise convention
+  return u.map(poly => poly.filter((r, i) => i === 0 || area(r) > 1e-3)).filter(poly => area(poly[0]) > 1e-4).map(rev);
 }
 function group(key) {
   const m = {};
