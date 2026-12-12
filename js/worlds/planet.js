@@ -247,6 +247,7 @@
       o.enter = function () { S.stepId = s.id; ui.card.hide(); if (userEnter) userEnter(); };
       o.exit = function () { if (userExit) userExit(); stopPulse(); highlight(null); S.stepId = 'free'; };
       if (extra.done) o.done = extra.done;
+      if (extra.autoNext === false) o.autoNext = false;
       return o;
     }
     var runSteps = [
@@ -258,7 +259,7 @@
         done: function () { return S.game.finished; }
       }),
       stepAt(3, { enter: function () { S.oceans = {}; S.oceanCount = 0; }, done: function () { return S.oceanCount >= 2; } }),
-      stepAt(4, { enter: function () { mountPoles(); }, done: function () { return S.poles.north && S.poles.south; } }),
+      stepAt(4, { autoNext: false, enter: function () { mountPoles(); }, done: function () { return S.poles.north && S.poles.south; } }),
       stepAt(5, {
         enter: function () { S.zoomPhase = g.view.zoom >= ZOOMED ? 2 : 1; S.countryTapped = false; showPins(true); if (S.zoomPhase === 2) later(0, function () { ui.guide.say({ text: L.steps[5].zoomed, emoji: '🧭' }); }); },
         done: function () { return S.countryTapped; }
