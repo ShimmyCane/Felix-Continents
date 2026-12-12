@@ -9,13 +9,13 @@ const base = '?hideui=1' + (STUB ? '&stub=1' : '');
 const WAIT = 'window.__globeDemo && window.__globeDemo.ready';
 
 const PLACES = [  // name, lon, lat, continent
-  ['Mexico City', -99.13, 19.43, 'north-america'], ['Washington', -77.04, 38.9, 'north-america'], ['Vancouver', -123.1, 49.3, 'north-america'], ['Anchorage', -149.9, 61.2, 'north-america'], ['Nuuk', -51.7, 64.2, 'north-america'],
+  ['Mexico City', -99.13, 19.43, 'north-america'], ['Washington', -77.04, 38.9, 'north-america'], ['Calgary', -114.07, 51.05, 'north-america'], ['Anchorage', -149.9, 61.2, 'north-america'], ['Thule inland', -45, 72, 'north-america'],
   ['Brasilia', -47.93, -15.78, 'south-america'], ['Buenos Aires', -58.4, -34.6, 'south-america'], ['Lima', -77.04, -12.05, 'south-america'], ['Bogota', -74.07, 4.71, 'south-america'], ['Santiago', -70.65, -33.45, 'south-america'], ['Manaus', -60, -3.1, 'south-america'],
   ['Moscow', 37.62, 55.75, 'europe'], ['Paris', 2.35, 48.86, 'europe'], ['Madrid', -3.7, 40.4, 'europe'], ['Berlin', 13.4, 52.5, 'europe'], ['Rome', 12.5, 41.9, 'europe'], ['Stockholm', 18.07, 59.33, 'europe'],
   ['Novosibirsk', 82.92, 55.03, 'asia'], ['Beijing', 116.4, 39.9, 'asia'], ['Delhi', 77.2, 28.6, 'asia'], ['Tokyo', 139.7, 35.7, 'asia'], ['Amman', 35.93, 31.95, 'asia'], ['Riyadh', 46.7, 24.7, 'asia'], ['Bangkok', 100.5, 13.75, 'asia'],
   ['Cairo', 31.24, 30.04, 'africa'], ['Nairobi', 36.8, -1.29, 'africa'], ['Johannesburg', 28.05, -26.2, 'africa'], ['Kano', 8.5, 12, 'africa'], ['Addis Ababa', 38.75, 9.03, 'africa'], ['Kinshasa', 15.3, -4.3, 'africa'],
   ['Alice Springs', 133.9, -23.7, 'oceania'], ['Canberra', 149.13, -35.28, 'oceania'], ['Mount Hagen', 144.2, -5.9, 'oceania'],
-  ['Antarctica A', 0, -80, 'antarctica'], ['Antarctica B', 100, -75, 'antarctica'], ['Antarctica C', -60, -82, 'antarctica']
+  ['Antarctica A', 0, -80, 'antarctica'], ['Antarctica B', 100, -75, 'antarctica'], ['Antarctica C', 60, -80, 'antarctica']
 ];
 
 /* a small CDP touch driver: start / move / end with several fingers, one CDP session */
