@@ -323,7 +323,7 @@
   }
 
   MODES.bump = {
-    id: 'bump', cam: [-300, 340], travel: 120, moveKey: 'bump', mantleTop: 60, tapStep: 0.12,
+    id: 'bump', cam: [-350, 330], travel: 120, moveKey: 'bump', mantleTop: 60, tapStep: 0.12,
     init: function (xs) {
       xs.decor = makeDecor(11, [[-120, 'tree', 0, 1.05], [-62, 'house', 0, 1], [6, 'tree', 1, 0.95], [64, 'house', 2, 1.05], [122, 'tree', 2, 1], [178, 'tree', 0, 0.8]], false)
         .concat(makeDecor(23, [[-110, 'house', 3, 1], [-54, 'tree', 1, 1.05], [10, 'house', 1, 1.05], [70, 'tree', 0, 0.95], [126, 'house', 2, 0.95], [182, 'tree', 2, 0.85]], true));
@@ -376,15 +376,6 @@
       drawWater(xs, ctx, X, S, n, L);
       // the three lower bands: continent colours on land, ocean colours where the sea floor is
       drawLayers(xs, ctx, X, G, n, [P.land.sand, P.land.rust, P.land.rock], L);
-      // the sea-floor tint: draw the ocean-coloured version over the part that is basin
-      if (M.dfrac > 0.02) {
-        ctx.save();
-        ctx.beginPath(); ctx.rect(XC - M.coastHalf - 8, -400, 2 * M.coastHalf + 16, 1200); ctx.clip();
-        ctx.globalAlpha = clamp(M.dfrac * 1.2, 0, 0.55);
-        bandPath(ctx, X, G[1], G[4], n); ctx.fillStyle = P.sea.rust; ctx.fill();
-        ctx.restore();
-        linePath(ctx, X, G[4], n); ctx.lineWidth = L; ctx.strokeStyle = P.ink; ctx.stroke();
-      }
       // grass / rock / snow strip
       var gr = P.grass, sea = P.sea.sand, H = M.H, rk = P.rockGrey;
       drawStrip(ctx, X, G[0], G[1], n, function (j) {
@@ -422,6 +413,188 @@
       }
       // flag on the peak
       if (M.g > 0.35) drawFlag(ctx, px, py + 2, clamp((M.g - 0.35) / 0.3, 0, 1) * 1.1, xs.t, xs.rm ? 0 : 1, P.move.bump, P, L);
+    }
+  };
+
+
+  /* ================= DIVE: ocean plate goes under a continent (Andes, Japan) ================= */
+  var DV = { XB: 450, R: 140, YC: 67, X0: -300, S0: 770, DMAX: 360, XV: 740, XT: 470 };
+  function divePath(p) {
+    var th = 33 * Math.PI / 180 * sstep(0, 0.4, p), n = 220, i, x = DV.X0, y = DV.YC, s = 0, ph, o = { n: n, x: new Float32Array(n), y: new Float32Array(n), nx: new Float32Array(n), ny: new Float32Array(n) };
+    var sb = DV.XB - DV.X0;
+    for (i = 0; i < n; i++) {
+      ph = s <= sb ? 0 : Math.min(th, (s - sb) / DV.R);
+      o.x[i] = x; o.y[i] = y; o.nx[i] = Math.sin(ph); o.ny[i] = -Math.cos(ph);
+      x += Math.cos(ph) * STEP; y += Math.sin(ph) * STEP; s += STEP;
+    }
+    return o;
+  }
+  function diveRibbon(p, ctx) {
+    var pa = divePath(p), tip = Math.min(pa.n - 1, Math.floor((DV.S0 + DV.DMAX * p) / STEP)), D = [21, 11, -5, -21], k, i, f;
+    var R = { pa: pa, tip: tip, pts: [[], [], [], []] };
+    for (i = 0; i <= tip; i++) {
+      f = Math.pow(Math.min(1, (tip - i) * STEP / 34), 0.6);
+      for (k = 0; k < 4; k++) R.pts[k].push(pa.x[i] + pa.nx[i] * D[k] * f, pa.y[i] + pa.ny[i] * D[k] * f);
+    }
+    R.iT = 0; while (R.iT < tip && R.pts[0][R.iT * 2] < DV.XT) R.iT++;
+    return R;
+  }
+  function ribbonBand(ctx, A, B) {
+    var i; ctx.beginPath(); ctx.moveTo(A[0], A[1]);
+    for (i = 2; i < A.length; i += 2) ctx.lineTo(A[i], A[i + 1]);
+    for (i = B.length - 2; i >= 0; i -= 2) ctx.lineTo(B[i], B[i + 1]);
+    ctx.closePath();
+  }
+  MODES.dive = {
+    id: 'dive', cam: [-260, 380], travel: DV.DMAX, moveKey: 'bump', mantleTop: 60, tapStep: 0.12,
+    init: function (xs) {
+      xs.decor = makeDecor(31, [[612, 'tree', 0, 0.8], [890, 'house', 1, 1], [945, 'tree', 2, 1], [1000, 'house', 3, 1]], false);
+      xs.weed = [200, 290, 380, 470, 560, 650]; xs.o = { cx: [], cy: [] };
+    },
+    handles: function (xs) {
+      var bob = xs.rm ? 0 : Math.sin(xs.t * 2.4) * 3;
+      return [{ id: 'L', x: 140 + DV.DMAX * xs.p, y: -78 + bob, dir: 1, vdir: 0 }];
+    },
+    onProgress: function (xs, old, p) {
+      var k = sstep(0.62, 0.95, p);
+      if (k > 0.04 && !xs.volcano) {
+        xs.volcano = true; xs._emit({ type: 'volcano' }); xs._sound('pop', 1); xs._milestone('volcano-born');
+        for (var i = 0; i < 6; i++) xs._spawn({ k: 'puff', x: DV.XV, y: LAND_Y - 12, vx: (i - 3) * 12, vy: -50 - i * 6, ttl: 1.8, r0: 6, r1: 24 });
+      }
+      if (k <= 0.01 && xs.volcano && p < 0.55) xs.volcano = false;
+      if (Math.abs(k - xs.lastMtn) >= 0.05) { xs.lastMtn = k; xs._emit({ type: 'mountain', height: k }); }
+    },
+    step: function (xs, dt) {
+      var p = xs.p, mv = clamp(xs.moveSpeed * 0.3, 0, 0.28) * sstep(0.05, 0.2, p);
+      xs.qTrem = mv > 0.03 ? mv : 0;
+      if (xs.qTrem > 0.08 && xs.t - xs.lastTrem > 1.2) { xs.lastTrem = xs.t; xs._emit({ type: 'quake', size: xs.qTrem }); xs.nQuakes++; }
+      var cx = xs.o.cx, cy = xs.o.cy, j;
+      if (xs.moveSpeed > 0.1 && cx.length && Math.random() < dt * 9) {
+        j = Math.floor(Math.random() * cx.length);
+        xs._spawn({ k: 'spark', x: cx[j] + (Math.random() - 0.5) * 8, y: cy[j] + (Math.random() - 0.5) * 8, ttl: 0.5, r0: 6, r1: 13, rot: Math.random() * 3, vr: 2 });
+      }
+      if (xs.volcano && !xs.rm) {
+        var Hv = 120 * sstep(0.62, 0.95, p), top = LAND_Y - Hv;
+        if (Math.random() < dt * 2.5) xs._spawn({ k: 'puff', x: DV.XV + (Math.random() - 0.5) * 10, y: top - 4, vx: 12 + Math.random() * 16, vy: -38 - Math.random() * 20, ttl: 2.4, r0: 6, r1: 26, c: Math.random() < 0.4 ? '#cfc9dd' : '#ffffff' });
+        if (xs.p > 0.75 && Math.random() < dt * 1.2) xs._spawn({ k: 'lava', x: DV.XV, y: top, vx: (Math.random() - 0.5) * 70, vy: -110 - Math.random() * 40, ay: 260, ttl: 1.1, r0: 5, r1: 3 });
+      }
+    },
+    caption: function (xs) {
+      if (xs.p < 0.01) return xs.hintOn ? 'Push!' : '';
+      return xs.volcano ? 'Dive! Pop!' : 'Dive!';
+    },
+    state: function (xs) {
+      var R = diveRibbon(xs.p), tx = R.pts[0][R.iT * 2];
+      return { mountainHeight: sstep(0.62, 0.95, xs.p), gap: clamp(1 - xs.p * 3, 0, 1), trench: sstep(0, 0.4, xs.p) };
+    },
+    aria: function (xs) { return 'The ocean floor bends and dives under a continent. ' + (xs.volcano ? 'Hot rock rises and a volcano pops up.' : 'A trench forms.'); },
+    draw: function (xs, ctx) {
+      var P = xs.P, p = xs.p, L = xs.lw(3), R = diveRibbon(p), pa = R.pa, T = R.pts[0], i, k;
+      var x0 = xs.vx0 - 40, x1 = xs.vx1 + 40, iT = R.iT, tx = T[iT * 2], ty = T[iT * 2 + 1], cxs = [], cys = [];
+      // slope of the continent from the land corner down to the trench
+      var slope = function (x) { return lerp(LAND_Y, ty, sstep(585, tx, x)); };
+      // water
+      ctx.beginPath(); ctx.moveTo(x0, 0);
+      var xc = 585 - (585 - tx) * 0.5 * (1 - Math.sqrt(Math.max(0, 1 - (0 - LAND_Y) / (ty - LAND_Y))) * 0 );
+      for (i = 0; i <= 20; i++) { var xx = lerp(x0, 560, i / 20); ctx.lineTo(xx, xs.rm ? 0 : Math.sin(xx * 0.05 + xs.t * 1.4) * 2.2); }
+      for (xx = 560; xx >= tx; xx -= 6) ctx.lineTo(xx, Math.max(slope(xx), 0));
+      for (i = iT; i >= 0; i--) ctx.lineTo(T[i * 2], T[i * 2 + 1]);
+      ctx.lineTo(x0, T[1]); ctx.closePath(); ctx.fillStyle = P.water; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.lineWidth = 4 / xs.s; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath();
+      for (xx = x0; xx < 560; xx += 8) { var wy = 10 + Math.sin(xx * 0.09) * 1.5; if (xx === x0) ctx.moveTo(xx, wy); else ctx.lineTo(xx, wy); } ctx.stroke(); ctx.restore();
+      ctx.beginPath(); for (xx = x0; xx < 560; xx += 8) { var wy2 = xs.rm ? 0 : Math.sin(xx * 0.05 + xs.t * 1.4) * 2.2; if (xx === x0) ctx.moveTo(xx, wy2); else ctx.lineTo(xx, wy2); }
+      ctx.lineWidth = L * 0.9; ctx.strokeStyle = P.ink; ctx.stroke();
+      // the ocean plate (a ribbon that follows the bending path)
+      var cols = [P.sea.sand, P.sea.rust, P.sea.rock], pt = R.pts;
+      ctx.beginPath(); ctx.moveTo(pt[0][0], pt[0][1]);
+      for (i = 2; i < pt[0].length; i += 2) ctx.lineTo(pt[0][i], pt[0][i + 1]);
+      for (i = pt[3].length - 2; i >= 0; i -= 2) ctx.lineTo(pt[3][i], pt[3][i + 1]);
+      ctx.closePath(); ctx.fillStyle = 'rgba(47,45,61,0.22)'; ctx.save(); ctx.translate(0, 7 / xs.s); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.clip();
+      for (k = 0; k < 3; k++) { ribbonBand(ctx, pt[k], pt[k + 1]); ctx.fillStyle = cols[k]; ctx.fill(); }
+      var g = ctx.createLinearGradient(0, 120, 0, 300); g.addColorStop(0, 'rgba(255,130,70,0)'); g.addColorStop(1, 'rgba(255,120,60,0.85)');
+      ctx.fillStyle = g; ctx.fillRect(x0, 100, 1400, 400);
+      ctx.restore();
+      ctx.lineJoin = 'round';
+      for (k = 1; k < 3; k++) { ctx.beginPath(); for (i = 0; i < pt[k].length; i += 2) { if (i) ctx.lineTo(pt[k][i], pt[k][i + 1]); else ctx.moveTo(pt[k][0], pt[k][1]); } ctx.lineWidth = L * 0.8; ctx.strokeStyle = 'rgba(47,45,61,0.8)'; ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(pt[0][0], pt[0][1]);
+      for (i = 2; i < pt[0].length; i += 2) ctx.lineTo(pt[0][i], pt[0][i + 1]);
+      for (i = pt[3].length - 2; i >= 0; i -= 2) ctx.lineTo(pt[3][i], pt[3][i + 1]);
+      ctx.closePath(); ctx.lineWidth = L; ctx.strokeStyle = P.ink; ctx.stroke();
+      // seaweed riding on the plate
+      for (k = 0; k < xs.weed.length; k++) {
+        var si = (xs.weed[k] - DV.X0 + DV.DMAX * p) / STEP, ii = Math.floor(si);
+        if (ii < 0 || ii >= R.tip - 6 || ii >= iT) continue;
+        var bx = pa.x[ii] + pa.nx[ii] * 21, by = pa.y[ii] + pa.ny[ii] * 21, sw = xs.rm ? 0 : Math.sin(xs.t * 2 + k) * 4;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + sw - 6, by - 14, bx + sw, by - 26);
+        ctx.lineWidth = L * 2.6; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.lineWidth = L * 1.4; ctx.strokeStyle = '#59c28f'; ctx.stroke();
+      }
+      // contact line points (for quake sparks)
+      for (i = iT; i <= R.tip && i < pa.n; i++) { cxs.push(pa.x[i] + pa.nx[i] * 21); cys.push(pa.y[i] + pa.ny[i] * 21); if (cys[cys.length - 1] > 116) break; }
+      xs.o.cx = cxs; xs.o.cy = cys;
+      // the continent
+      var ex = cxs.length ? cxs[cxs.length - 1] : tx, ey = cys.length ? cys[cys.length - 1] : ty, by2 = TC + LAND_Y;
+      var path = function () {
+        ctx.beginPath(); ctx.moveTo(x1, LAND_Y); ctx.lineTo(585, LAND_Y);
+        for (var xq = 585; xq >= tx; xq -= 6) ctx.lineTo(xq, slope(xq));
+        ctx.lineTo(tx, ty);
+        for (var q = 0; q < cxs.length; q++) ctx.lineTo(cxs[q], Math.min(cys[q], by2));
+        ctx.lineTo(ex, by2); ctx.lineTo(x1, by2); ctx.closePath();
+      };
+      path(); ctx.fillStyle = 'rgba(47,45,61,0.22)'; ctx.save(); ctx.translate(0, 7 / xs.s); ctx.fill(); ctx.restore();
+      path(); ctx.save(); ctx.clip();
+      var ys = [LAND_Y, LAND_Y + 12, LAND_Y + 48, LAND_Y + 98, by2], cc = [P.grass, P.land.sand, P.land.rust, P.land.rock];
+      for (k = 0; k < 4; k++) { ctx.fillStyle = cc[k]; ctx.fillRect(tx - 20, ys[k], x1 - tx + 40, ys[k + 1] - ys[k] + 1); }
+      ctx.lineWidth = L * 0.8; ctx.strokeStyle = 'rgba(47,45,61,0.8)'; ctx.beginPath();
+      for (k = 1; k < 4; k++) { ctx.moveTo(tx - 20, ys[k]); ctx.lineTo(x1, ys[k]); } ctx.stroke();
+      ctx.beginPath(); for (var xq2 = 585; xq2 >= tx; xq2 -= 6) { if (xq2 === 585) ctx.moveTo(xq2, slope(xq2)); else ctx.lineTo(xq2, slope(xq2)); }
+      ctx.lineWidth = 24; ctx.strokeStyle = P.grass; ctx.stroke();
+      ctx.restore();
+      path(); ctx.lineWidth = L; ctx.strokeStyle = P.ink; ctx.stroke();
+      // hot spots, magma conduit
+      var hsI = [Math.floor((DV.S0 - 20 + 180) / STEP) + 0, Math.floor((DV.S0 + 250) / STEP), Math.floor((DV.S0 + 320) / STEP)];
+      var sp = [];
+      for (k = 0; k < 3; k++) { i = hsI[k]; if (i < R.tip - 6) sp.push([pa.x[i] + pa.nx[i] * 38, pa.y[i] + pa.ny[i] * 38]); }
+      var gM = sstep(0.45, 0.7, p), Hv = 120 * sstep(0.62, 0.95, p), topV = LAND_Y - Hv;
+      if (sp.length >= 2) {
+        var h = sp[1], pulse = xs.rm ? 0.5 : (Math.sin(xs.t * 5) + 1) / 2;
+        if (gM > 0) {
+          var segs = 14, m2 = Math.floor(segs * gM), pts = [];
+          for (i = 0; i <= m2; i++) { var u = i / segs; pts.push([lerp(h[0], DV.XV, u) + Math.sin(u * 9) * 14 * (1 - u), lerp(h[1], topV + 6, u)]); }
+          if (pts.length > 1) {
+            ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+            ctx.lineWidth = 15 + L * 2; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.lineWidth = 15; ctx.strokeStyle = P.magma; ctx.stroke();
+            ctx.lineWidth = 6; ctx.strokeStyle = '#ffd86a'; ctx.stroke();
+          }
+        }
+        for (k = 0; k < sp.length; k++) {
+          var hp = (xs.rm ? 0 : Math.sin(xs.t * 5 + k * 2) + 1) / 2;
+          ctx.beginPath(); ctx.arc(sp[k][0], sp[k][1], 15 + hp * 4, 0, TAU); ctx.fillStyle = 'rgba(255,230,120,0.45)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(sp[k][0], sp[k][1], 10, 0, TAU); fillStroke(ctx, '#ffd23f', P.ink, L);
+        }
+      }
+      // the volcano cone
+      if (Hv > 1) {
+        var hw = 30 + 70 * (Hv / 120), cx0 = DV.XV, sf = LAND_Y + 1;
+        ctx.beginPath(); ctx.moveTo(cx0 - hw, sf); ctx.quadraticCurveTo(cx0 - hw * 0.35, sf - Hv * 0.5, cx0 - 15, topV);
+        ctx.quadraticCurveTo(cx0, topV + 12, cx0 + 15, topV); ctx.quadraticCurveTo(cx0 + hw * 0.35, sf - Hv * 0.5, cx0 + hw, sf); ctx.closePath();
+        fillStroke(ctx, '#c98b6b', P.ink, L);
+        ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx0 - hw, topV, hw, Hv + 4); ctx.restore();
+        if (Hv > 60) {
+          var lv = clamp((Hv - 60) / 60, 0, 1);
+          ctx.beginPath(); ctx.moveTo(cx0 - 10, topV + 4); ctx.quadraticCurveTo(cx0 - 22, topV + 30 * lv, cx0 - 20 - 6 * lv, topV + 20 + 50 * lv);
+          ctx.lineWidth = 9 + L * 2; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.lineWidth = 9; ctx.strokeStyle = P.lava; ctx.stroke();
+        }
+      }
+      // decor on land
+      for (i = 0; i < xs.decor.length; i++) { var it = xs.decor[i]; if (it.X > xs.vx1 + 60) continue; drawDecorItem(xs, ctx, it, it.X, LAND_Y + 1.5, 0, L); }
+      // a little boat on the sea
+      var bw = xs.rm ? 0 : Math.sin(xs.t * 1.3) * 0.04;
+      ctx.save(); ctx.translate(250, 2); ctx.rotate(bw);
+      ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -52); ctx.lineWidth = L * 1.4; ctx.strokeStyle = P.ink; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3, -50); ctx.lineTo(30, -14); ctx.lineTo(3, -14); ctx.closePath(); fillStroke(ctx, '#ffffff', P.ink, L);
+      ctx.beginPath(); ctx.moveTo(-30, -6); ctx.lineTo(34, -6); ctx.lineTo(24, 8); ctx.lineTo(-20, 8); ctx.closePath(); fillStroke(ctx, P.move.bump, P.ink, L);
+      ctx.restore();
     }
   };
 

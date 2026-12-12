@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cross-section toy demo</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);font-family:var(--font)}
+#bar{position:fixed;left:0;right:0;bottom:0;padding-left:90px;z-index:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px;pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar button{min-height:48px;padding:0 14px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);font:800 16px var(--font);box-shadow:var(--shadow)}
+#bar button.on{background:var(--mint)}
+#bar label{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:8px 10px;font-weight:700}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bar">
+<button data-m="bump">Bump</button><button data-m="dive">Dive</button><button data-m="pull">Pull</button><button data-m="slide">Slide</button><button data-m="rain">Rain</button>
+<label>Progress <input id="sl" type="range" min="0" max="1" step="0.01" value="0"></label>
+<label><input id="gen" type="checkbox" checked> Gentle</label>
+<button id="play">Play</button>
+</div>
+<script src="../js/core/theme.js"></script>
+<script>
+/* test stub: records sound calls so tests can check them (the real FC.audio is another module) */
+window.FC = window.FC || {}; FC.audio = { calls: [], play: function (n, o) { this.calls.push({ name: n, opts: o }); } };
+window.__events = [];
+</script>
+<script src="../js/sim/crosssection.js"></script>
+<script>
+var xs = window.__xs = new FC.CrossSection(document.getElementById('c'), { theme: FC.theme, gentle: true, onEvent: function (e) { window.__events.push(e); if (e.type === 'progress') document.getElementById('sl').value = e.p; } });
+document.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { xs.setMode(b.dataset.m); document.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+document.getElementById('sl').oninput = function (e) { xs.pause(); xs.setProgress(+e.target.value); };
+document.getElementById('gen').onchange = function (e) { xs.setGentle(e.target.checked); };
+document.getElementById('play').onclick = function () { xs.play(4000); };
+document.querySelector('[data-m="bump"]').classList.add('on');
+</script></body></html>

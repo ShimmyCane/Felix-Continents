@@ -63,7 +63,7 @@
   function show() {
     if (!ui.modal) return null;
     handle = ui.modal.open({ title: 'My passport', className: 'passport-sheet', onClose: function () { handle = null; justStamped = null; },
-      build: function () { renderSheet(); } });
+      build: function (b, h) { handle = h; renderSheet(); } });
     return handle;
   }
   function hide() { if (handle) handle.close(); }

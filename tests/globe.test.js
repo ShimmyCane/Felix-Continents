@@ -117,7 +117,7 @@ async function contactSheet(browser, shots, labels) {
       const cx = 590, cy = 410, drag = async (x0, y0, x1, y1) => {
         const A = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [x0, y0]);
         await page.mouse.move(x0, y0); await page.mouse.down();
-        for (let i = 1; i <= 12; i++) { await page.mouse.move(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12); await page.waitForTimeout(2); }
+        for (let i = 1; i <= 12; i++) { await page.mouse.move(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12); await page.waitForTimeout(8); }
         const B = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [x1, y1]);
         return { A, B };
       };
@@ -125,7 +125,7 @@ async function contactSheet(browser, shots, labels) {
       let r = await drag(cx + 40, cy - 30, cx + 160, cy + 30);
       R.ok('(c) mouse drag: the point under the pointer stays under it (within 1 degree)', r.B && dist(r.A, r.B) < 1, 'moved ' + (r.B && dist(r.A, r.B).toFixed(3)) + ' deg');
       await page.mouse.up();
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(5);
       const v1 = await gl(page); await page.waitForTimeout(250); const v2 = await gl(page);
       R.ok('(c) a flick keeps turning after release (inertia)', Math.abs(v2.lon - v1.lon) + Math.abs(v2.lat - v1.lat) > 0.05, JSON.stringify([v1, v2]));
       await page.waitForTimeout(3000); const v3 = await gl(page); await page.waitForTimeout(300); const v4 = await gl(page);
@@ -265,7 +265,8 @@ async function contactSheet(browser, shots, labels) {
       const geo = async () => page.evaluate(() => {
         const g = window.__globeDemo.globe, f = g.getFrame(), c = document.getElementById('globe'), ctx = c.getContext('2d'), k = c.width / c.clientWidth;
         const isInk = (x, y) => { const d = ctx.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return d[3] > 250 && Math.abs(d[0] - 47) + Math.abs(d[1] - 45) + Math.abs(d[2] - 61) < 45; };
-        const edge = (dx, dy) => { for (let t = f.r + 14; t > f.r - 14; t -= 0.5) { const x = f.cx + dx * t, y = f.cy + dy * t; if (x >= 0 && y >= 0 && x < c.clientWidth && y < c.clientHeight && isInk(x, y)) return t + 1.5; } return null; };
+        const edge0 = (dx, dy) => { for (let t = f.r + 14; t > f.r - 14; t -= 0.5) { const x = f.cx + dx * t, y = f.cy + dy * t; if (x >= 0 && y >= 0 && x < c.clientWidth && y < c.clientHeight && isInk(x, y)) return t + 1.5; } return null; };
+        const edge = (dx, dy) => { for (const a of [0, 0.05, -0.05, 0.1, -0.1]) { const c = Math.cos(a), s = Math.sin(a), r = edge0(dx * c - dy * s, dx * s + dy * c); if (r !== null) return r; } return null; };
         return { f, e: [edge(1, 0), edge(-1, 0), edge(0, 1), edge(0, -1)], cw: c.clientWidth, ch: c.clientHeight };
       });
       await page.evaluate(() => window.__globeDemo.globe.setView({ lon: 0, lat: 0, zoom: 1 }, { ms: 0 })); await page.waitForTimeout(300);

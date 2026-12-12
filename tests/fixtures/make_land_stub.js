@@ -160,7 +160,7 @@ function build(k, tol) {
   const out = {
     meta: { source: 'world-atlas 2.0.2 countries-110m (Natural Earth, public domain); stub assignment by hand', licence: 'ISC (world-atlas); Natural Earth public domain', generated: '2026-12-11', simplify: tol ? 'Douglas-Peucker ' + tol + ' deg' : 'none', stub: true },
     continents: fc(Object.keys(contPolys).map(c => feature(c, { name: NAMES[c] }, shape(contPolys[c], k, tol)))),
-    countries: fc(countries.map(c => ({ type: 'Feature', id: c.id, properties: { name: c.name, continent: c.continent, plate: c.plate, country: c.country || c.id }, geometry: geomOf(shape(c.polys, k, tol)) })).filter(f => f.geometry.coordinates.length)),
+    countries: fc(countries.map(c => ({ type: 'Feature', id: c.id, properties: { name: c.name, continent: c.continent, plate: c.plate, country: c.country || c.id }, geometry: geomOf(shape(c.polys, k, tol).filter(poly => { const a = d3.geoArea({ type: 'Polygon', coordinates: poly }); return a > 0 && a < 2 * Math.PI; })) })).filter(f => f.geometry.coordinates.length)),
     plates: fc(Object.keys(platePolys).map(p => feature(p, { name: PNAMES[p] }, shape(platePolys[p], k, tol)))),
     seaIce: { type: 'Feature', id: 'sea-ice', properties: { id: 'sea-ice', name: 'Arctic sea ice' }, geometry: geomOf(shape(cap(), k, 0)) },
     lakes: fc([lake('superior', 'Lake Superior', [-87.5, 47.6], 3.3, 1.3), lake('victoria', 'Lake Victoria', [33, -1.3], 1.6, 1.6), lake('baikal', 'Lake Baikal', [108, 53.5], 2.2, 0.55), lake('caspian', 'Caspian Sea', [50.5, 41.5], 2.4, 4.8)]),
