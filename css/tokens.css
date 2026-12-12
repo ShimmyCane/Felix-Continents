@@ -1,0 +1,35 @@
+/* Felix Continents design tokens. Mirrors js/core/theme.js: change both together.
+ * Pastel colours, bold dark outlines, offset shadows, big touch targets. */
+:root {
+  --ink: #2f2d3d;
+  --ink-soft: #5b5870;
+  --paper: #fffdf7;
+  --cream: #fff6e6;
+  --sun: #ffe9a8;
+  --mint: #bfe8d2;
+  --grape: #8a7cf0;
+  --coral: #ff8a7a;
+  --sky: #6ec3ee;
+
+  --ocean-rim: #8fcbe8;
+  --ocean-mid: #b5e3f8;
+  --ocean-light: #d7f1fc;
+
+  --move-bump: #ff7a6b;
+  --move-pull: #4fb3ee;
+  --move-slide: #ffbe3d;
+
+  --line: 3px;
+  --radius: 18px;
+  --shadow: 0 4px 0 var(--ink);
+  --shadow-press: 0 1px 0 var(--ink);
+
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --touch-min: 48px;
+  --touch-kid: 68px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }

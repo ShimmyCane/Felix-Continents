@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Globe demo (G1)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff6e6; color: #2f2d3d; font-family: system-ui, sans-serif; }
+  canvas#globe { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  #bar { position: fixed; left: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 64%; z-index: 2; }
+  #bar button { min-height: 40px; min-width: 40px; padding: 0 10px; border: 3px solid #2f2d3d; border-radius: 14px; background: #fffdf7; font: 700 14px system-ui, sans-serif; color: #2f2d3d; cursor: pointer; }
+  #bar button.on { background: #bfe8d2; }
+  #bar .sep { width: 10px; }
+  #info { position: fixed; left: 8px; bottom: 8px; z-index: 2; max-width: 70%; padding: 6px 10px; border: 3px solid #2f2d3d; border-radius: 14px; background: #fffdf7; font: 600 14px system-ui, sans-serif; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<div id="bar"></div>
+<div id="info">Drag, pinch, wheel, double tap. Tap a place.</div>
+
+<script src="../vendor/d3-array.min.js"></script>
+<script src="../vendor/d3-geo.min.js"></script>
+<script src="../js/core/theme.js"></script>
+<script src="../js/core/geomath.js"></script>
+<script src="../js/data/land.js"></script>
+<script>
+  /* the real data when it exists; the test stub when it does not (or with ?stub=1) */
+  if (typeof FC.data.landGeo !== 'function' || /[?&]stub=1/.test(location.search)) document.write('<script src="fixtures/land_stub.js"><\/script>');
+</script>
+<script src="fixtures/layers_fixture.js"></script>
+<script src="../js/globe/globe.js"></script>
+<script src="../js/globe/layers.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var canvas = document.getElementById('globe');
+  var globe = new FC.Globe(canvas, { theme: FC.theme, minZoom: 1, maxZoom: +(q.get('maxZoom') || 8), autoSpin: q.get('spin') === '1', autoSpinMaxZoom: q.get('spin') === '1' ? 99 : undefined, lod: q.get('lod') || 'auto', profile: q.get('profile') === '1' });
+  var fx = FC.fixtures, L = FC.layers, built = {};
+  var order = ['ocean', 'graticule', 'seaIce', 'land', 'biomes', 'countries', 'lines', 'dots', 'labels', 'pins', 'sunlight'];
+  var want = q.get('layers') ? q.get('layers').split(',') : ['ocean', 'graticule', 'seaIce', 'land', 'countries', 'labels', 'lines', 'dots', 'pins'];
+  var opts = {
+    biomes: { data: fx.biomes },
+    pins: { items: fx.pins, onTap: function (it) { info('pin: ' + it.id); } },
+    lines: { items: fx.lines }, dots: { items: fx.dots }, sunlight: { lat: 0 }
+  };
+  order.forEach(function (name) {
+    if (typeof L[name] !== 'function') return;
+    var layer = L[name](opts[name] || {});
+    built[name] = layer;
+    if (want.indexOf(name) >= 0) globe.addLayer(layer);
+  });
+  function info(t) { document.getElementById('info').textContent = t; }
+  globe.on('tap', function (i) {
+    (window.__taps = window.__taps || []).push({ continent: i.continent, country: i.country, ocean: i.ocean, plate: i.plate, pin: i.pin && i.pin.id, lonlat: i.lonlat, double: !!i.double });
+    info('tap: ' + (i.continent || i.ocean || 'nothing') + (i.country ? ' / ' + i.country.name : '') + (i.plate ? ' [' + i.plate + ']' : '') + (i.pin ? ' pin ' + i.pin.id : ''));
+  });
+  var bar = document.getElementById('bar');
+  function btn(label, fn, cls) { var b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = function () { fn(b); }; bar.appendChild(b); return b; }
+  FC.theme.continentOrder.forEach(function (id) { btn(FC.theme.continents[id].animal, function () { globe.flyTo(id); }); });
+  bar.appendChild(Object.assign(document.createElement('span'), { className: 'sep' }));
+  btn('N', function () { globe.setView({ lon: 0, lat: 88, zoom: 1 }, { ms: 700 }); });
+  btn('S', function () { globe.setView({ lon: 0, lat: -88, zoom: 1 }, { ms: 700 }); });
+  btn('1x', function () { globe.setView({ zoom: 1 }, { ms: 400 }); });
+  btn('2.4x', function () { globe.setView({ zoom: 2.4 }, { ms: 400 }); });
+  btn('4x', function () { globe.setView({ zoom: 4 }, { ms: 400 }); });
+  btn('pose', function (b) { var on = b.classList.toggle('on'); globe.setPose(on ? fx.pose : null); });
+  bar.appendChild(Object.assign(document.createElement('span'), { className: 'sep' }));
+  order.forEach(function (name) {
+    if (!built[name]) return;
+    btn(name, function (b) { var on = !globe.getLayer(name); if (on) globe.addLayer(built[name]); else globe.removeLayer(name); b.classList.toggle('on', on); }, want.indexOf(name) >= 0 ? 'on' : '');
+  });
+  if (q.get('view')) { var p = q.get('view').split(','); globe.setView({ lon: +p[0], lat: +p[1], zoom: +(p[2] || 1) }, { ms: 0 }); }
+  if (q.get('hideui') === '1') { bar.style.display = 'none'; document.getElementById('info').style.display = 'none'; }
+  window.__globeDemo = { globe: globe, layers: built, ready: true, fixtures: fx };
+})();
+</script>
+</body>
+</html>

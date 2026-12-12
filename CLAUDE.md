@@ -1,15 +1,15 @@
 # Felix Continents — Claude Code pointer
 
-Purpose: a 3-D globe in three.js that Felix can spin, with today's continents and a ⚙️ time slider that takes him back through geological history in animated moments (Pangaea, mountains, volcanoes, drift, oceans, simple climate).
+Purpose: an early-geography class for young children, made of five worlds (Our Planet, Moving Land, Shaky Ground, Land & Life, Sun Wind & Rain) on a vector globe (Canvas 2D, vendored d3-geo). Small seed lessons, go-further links behind a grown-up gate.
 
 Track: A. Family play
 
-- Design: `schematic.md` (versions V1 to V5, moments, climate, data)
+- Design: `schematic.md` (Round 8 worlds on top; old rounds are history), contract `docs/architecture.md`, plan `todo.md`, curriculum `research/`, old versions `archive/`
 - Q&A history: `convo/` (never compact; start a new version instead)
 - AI notes: `04 AI/Felix Continents/brief.md` and `lessons.md`
 - Shared conventions: root `CLAUDE.md` (public repo, privacy)
 
-How to run: not built yet. Once built, open `index.html` (no server or build; works from `file://`).
+How to run: open `index.html` (no server or build; works from `file://`). Tests: `node tests/<name>.test.js` (Playwright tests need Chromium). Data builders: `tools/`.
 
 Project rules:
 - Public repo. First names only; no photos, school or location details.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Felix Continents V5</title>
+<title>Felix Continents V4</title>
 <style>
   :root { --ink:#2f2d3d; --paper:#fffdf7; --sun:#ffe9a8; --mint:#bfe8d2; --bg:#fff6e6; }
   [hidden] { display: none !important; }
@@ -13,14 +13,23 @@
     font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
   h1 { font-size: 20px; margin: 0; }
   .top { padding: 12px 16px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .card { margin: 8px 14px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
-    padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
+  .vers { display: flex; gap: 6px; margin-left: auto; }
+  .vers a { min-height: 40px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--ink);
+    border-radius: 12px; background: #fff; color: #2f2d3d; font-weight: 800; text-decoration: none; }
+  .vers a.on { background: var(--mint); }
+  .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
   .when { font-weight: 700; font-size: 15px; color: #6b5b95; }
   .name { font-size: 24px; font-weight: 800; line-height: 1.15; }
   .sentence { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
   .touch { margin: 6px 0 0; font-size: 15px; min-height: 1.2em; }
   #stage { flex: 1; min-height: 0; position: relative; margin: 8px 14px; }
   #globe { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  /* the text card sits over the globe, bottom-left, so the globe fills the screen */
+  #stage .card { position: absolute; left: 8px; bottom: 8px; right: auto; max-width: min(640px, 72%); margin: 0; padding: 6px 12px; z-index: 6; }
+  #stage .name { font-size: 18px; }
+  #stage .when { font-size: 13px; }
+  #stage .sentence { font-size: 14px; margin-top: 2px; }
+  #stage .touch { font-size: 13px; margin-top: 2px; }
   .timebar { margin: 0 110px 12px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
     padding: 8px 12px; box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; gap: 6px; }
   .tbtns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -41,20 +50,14 @@
   .setting { padding: 8px 0; }
   .setting > label { display: block; font-weight: 800; margin-bottom: 6px; }
   .seg { display: flex; gap: 8px; }
-  .seg button, .genBtn { flex: 1; min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
+  .seg button { flex: 1; min-height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: #2f2d3d;
     font-size: 18px; font-weight: 700; cursor: pointer; }
   .seg button.on { background: var(--mint); color: #2f2d3d; }
-  .genBtn { width: 100%; margin-top: 10px; background: var(--sun); }
-  .sl { display: flex; align-items: center; gap: 10px; }
-  .sl input { flex: 1; height: 36px; accent-color: #8a7cf0; }
-  .sl output { min-width: 4.5em; text-align: right; font-weight: 700; }
   .toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; }
   .toggle input { width: 24px; height: 24px; }
   details { margin-top: 10px; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; background: #fff; color: #2f2d3d; }
   summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 17px; cursor: pointer; }
   details p, details li { font-size: 14px; line-height: 1.4; }
-  details a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; margin: 6px 0; border: 3px solid var(--ink);
-    border-radius: 16px; background: var(--mint); color: #2f2d3d; font-weight: 700; text-decoration: none; }
   .notesRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
   .notesRow button, .notesRow select, .famRow button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-size: 15px; padding: 0 10px; }
   .famRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
@@ -65,69 +68,44 @@
   .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 25;
     background: #fff0ee; color: #2f2d3d; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px;
     font: 14px monospace; white-space: pre-wrap; }
-  .vers { display: flex; gap: 6px; margin-left: auto; }
-  .vers a { min-height: 40px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--ink);
-    border-radius: 12px; background: #fff; color: #2f2d3d; font-weight: 800; text-decoration: none; }
-  .vers a.on { background: var(--mint); }
-  /* the text card sits over the globe, bottom-left, so the globe fills the screen */
-  #stage .card { position: absolute; left: 8px; bottom: 8px; right: auto; max-width: min(640px, 72%); margin: 0; padding: 6px 12px; z-index: 6; }
-  #stage .name { font-size: 18px; }
-  #stage .when { font-size: 13px; }
-  #stage .sentence { font-size: 14px; margin-top: 2px; }
-  #stage .touch { font-size: 13px; margin-top: 2px; }
   @media print { .gear, .drawer, .errorsPanel, .timebar { display: none !important; } }
 </style>
 </head>
 <body>
-<header class="top"><h1>🎲 Felix Continents · V5</h1>
+<header class="top">
+  <h1>🏰 Felix Continents · V4</h1>
   <nav class="vers" aria-label="Versions">
-    <a href="index.html">V1</a><a href="v2.html">V2</a><a href="v3.html">V3</a><a href="v4.html">V4</a><a href="v5.html" class="on">V5</a>
-  </nav>
+    <a href="v1.html">V1</a><a href="v2.html">V2</a><a href="v3.html">V3</a><a href="v4.html" class="on">V4</a><a href="v5.html">V5</a>
+  <a href="../index.html" title="Back to the new Felix Continents">⌂ New</a></nav>
 </header>
 
-
-<main id="stage"><canvas id="globe" aria-label="Globe with a random world"></canvas>  <section class="card" aria-live="polite">
-  <div class="when" id="when">now</div>
-  <div class="name" id="worldName">Make a world</div>
-  <p class="sentence" id="worldSentence">Tap ⚙️ and press “Make a new world”. The continents, mountains and volcanoes are invented, then they drift over time.</p>
-  <p class="touch" id="touchOut">Touch the globe to see a name.</p>
-</section>
+<main id="stage"><canvas id="globe" aria-label="Globe with the countries at each milestone"></canvas>
+  <section class="card" aria-live="polite">
+    <div class="when" id="when">milestone</div>
+    <div class="name" id="momName">Countries</div>
+    <p class="sentence" id="momSentence">Snap to a milestone with the bar. Tap a shaded country to zoom in.</p>
+    <p class="touch" id="touchOut">Touch a country to zoom in.</p>
+  </section>
 </main>
 
 <section class="timebar" id="timebar">
   <div class="tbtns">
-    <button class="big" id="btnPast" type="button">« Past</button>
+    <button class="big" id="btnStart" type="button">« Past</button>
     <button class="big" id="btnPlay" type="button">▶ Play</button>
-    <button class="big" id="btnToday" type="button">Now »</button>
+    <button class="big" id="btnNow" type="button">Now »</button>
   </div>
-  <input type="range" id="slider" min="0" max="400" step="1" value="400" aria-label="Time: from the past (left) to today (right)">
-  <div class="ticks"><span id="tickLeft">400 million years ago</span><span>Today</span></div>
+  <input type="range" id="slider" min="0" max="9" step="1" value="0" aria-label="Milestone: from the oldest (left) to 2000 CE (right)">
+  <div class="ticks" id="ticks"></div>
 </section>
 
 <button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
 
 <aside class="drawer" id="drawer" hidden>
   <div class="drawerHead"><h2 style="margin:0;font-size:20px">Settings</h2><button class="mini" id="closeDrawer" type="button" aria-label="Close">✖</button></div>
-  <p>Each new world is made at random, so no two are the same.</p>
-
-  <div class="setting"><label>Make a world</label>
-    <div class="sl"><span style="min-width:6.5em">Continents</span><input id="plates" type="range" min="3" max="12" step="1" value="7"><output id="platesOut">7</output></div>
-    <div class="sl"><span style="min-width:6.5em">Drift speed</span><input id="speed" type="range" min="5" max="40" step="1" value="18"><output id="speedOut">18</output></div>
-    <div class="sl"><span style="min-width:6.5em">Years back</span><input id="span" type="range" min="100" max="500" step="50" value="400"><output id="spanOut">400</output></div>
-    <button class="genBtn" id="genBtn" type="button">🎲 Make a new world</button>
-  </div>
+  <p>Drag the globe to turn it. Snap to a milestone to see its countries. Tap a country to zoom in on it.</p>
 
   <div class="setting"><label>Spin by itself</label>
     <div class="seg" data-key="spin"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
-  <div class="setting"><label>Climate colours</label>
-    <div class="seg" data-key="climate"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
-
-  <details>
-    <summary>🧭 Other versions</summary>
-    <a href="index.html">V1: the globe and its moments</a>
-    <a href="v2.html">V2: drag the continents</a>
-    <p>V3 (people and their spread) and V4 (countries over time) are not built yet.</p>
-  </details>
 
   <details>
     <summary>👨‍👩‍👧 Family login</summary>
@@ -157,7 +135,7 @@
 
   <details>
     <summary>About this page</summary>
-    <p>Version 0.3.0. The continents, mountains and volcanoes in a random world are invented. They are not a model of the real Earth. The drift is a simple straight-line move. The climate is the same simple model as V1.</p>
+    <p>Version 0.5.0. The countries are real boundaries from aourednik/historical-basemaps (GPL-3.0), simplified. The source says to check its maps against other sources before academic use. The shapes are drawn as the source has them for each milestone year, and do not show changes between those years.</p>
     <p>Built with three.js 0.170.0 (MIT licence).</p>
   </details>
 
@@ -166,161 +144,121 @@
 <div id="errorsPanel" class="errorsPanel" hidden></div>
 
 <script src="js/data.js"></script>
+<script src="js/coast.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/common.js"></script>
+<script src="js/history_geo.js"></script>
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
-const E = window.FCEngine;
+const FC = window.FC, E = window.FCEngine, HG = window.FCHistoryGeo;
+const PLATES = FCCoast.expand(FC.plates);
+const geo = E.makeGeo(PLATES);
+const OFF0 = {};
+PLATES.forEach(p => { OFF0[p.id] = [0, 0, 0]; });
 const $ = id => document.getElementById(id);
-const ANIM_SECONDS = 8;
+const SNAPS = HG.snaps;
+/* the milestones are the snapshot years of the source */
+const MIL = [100, 500, 800, 1000, 1200, 1300, 1500, 1700, 1900, 2000];
+const isModern = i => MIL[i] === 2000;
+const PALETTE = ['#ff9e8a', '#8a7cf0', '#ffb02e', '#7fb8e0', '#b9a6e8', '#8fd1c4', '#f5a3c7', '#d6a25c', '#6fb589',
+  '#e8c36a', '#9fd3e6', '#c79adf', '#ffd0b5', '#a3c97a', '#e7dcc4'];
+const hashName = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const colourOf = name => PALETTE[hashName(name) % PALETTE.length];
+const fmtYear = y => y + ' CE';
 
 const app = FCCommon.init({
-  settingsKey: 'felixContinents.v3.settings',
-  defaults: { spin: 1, climate: 1, showErrors: 0 },
-  startItem: 'random-world', startLabel: 'Random world (V5)',
+  settingsKey: 'felixContinents.v4.settings',
+  defaults: { spin: 1, showErrors: 0 },
+  startItem: 'milestone-0', startLabel: 'Countries at milestones (V4)',
   onSetting: () => { dirty = true; }
 });
 const S = app.S;
 
-/* seeded random, so a world can be remade from its number */
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-let world = null;   // { seed, plates, features, geo, name }
-let geo = null;
-function makeWorld(seed, n, speed, span) {
-  const rnd = mulberry32(seed);
-  const plates = [];
-  for (let i = 0; i < n; i++) {
-    const clon = rnd() * 360 - 180, clat = Math.asin(rnd() * 1.4 - 0.7) * 180 / Math.PI;
-    const R = 12 + rnd() * 16, poly = [];
-    for (let j = 0; j < 12; j++) {
-      const th = 2 * Math.PI * j / 12 + (rnd() - 0.5) * 0.4, rr = R * (0.55 + 0.6 * rnd());
-      poly.push([clon + rr * Math.cos(th), Math.max(-85, Math.min(85, clat + rr * Math.sin(th) * 0.8))]);
-    }
-    const dir = rnd() * 2 * Math.PI, mag = speed * (0.5 + rnd() * 0.8);
-    plates.push({ id: 'P' + i, name: 'Continent ' + (i + 1), poly, clon, clat, R,
-      v: [Math.cos(dir) * mag, Math.sin(dir) * mag * 0.5, (rnd() - 0.5) * 40] });
-  }
-  // mountains where two continents are close (they are pushing together)
-  const features = [];
-  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-    const a = plates[i], b = plates[j];
-    const d = Math.hypot(a.clon - b.clon, a.clat - b.clat);
-    if (d < (a.R + b.R) * 1.0) {
-      let best = a.poly[0], bd = 1e9;
-      a.poly.forEach(q => { const dd = Math.hypot(q[0] - b.clon, q[1] - b.clat); if (dd < bd) { bd = dd; best = q; } });
-      features.push({ name: 'Mountains', kind: 'mountain', plate: a.id, lon: best[0], lat: best[1], from: 200, to: 0 });
-    }
-  }
-  for (let k = 0; k < 2; k++) {
-    const p = plates[Math.floor(rnd() * n)], q = p.poly[Math.floor(rnd() * p.poly.length)];
-    features.push({ name: 'Volcanoes', kind: 'volcano', plate: p.id, lon: q[0], lat: q[1], from: 150, to: 0 });
-  }
-  return { seed, plates, features, geo: E.makeGeo(plates), name: 'World ' + seed.toString(16).toUpperCase() };
-}
-const offsetsAt = age => { const out = {}; world.plates.forEach(p => { out[p.id] = [-p.v[0] * age / 100, -p.v[1] * age / 100, p.v[2] * age / 100]; }); return out; };
+/* the countries of a milestone: the source's snapshot for that year */
+const countriesAt = i => SNAPS[String(MIL[i])] || [];
+const smooth = t => t * t * (3 - 2 * t);
 
-/* time: age in million years (0 = today). The slider runs from the past (left) to today (right). */
-let curAge = 0, anim = null, dirty = true, dragging = false, focusTarget = null;
-const worldCache = {};
-function getWorld(age) {
-  const key = Math.round(age);
-  if (!worldCache[key]) worldCache[key] = E.computeWorld(world.geo, world.features, offsetsAt(key), { age: key, sea: 0, ice: false });
-  return worldCache[key];
-}
+/* state */
+let idx = 0, zoomed = null, anim = null, dirty = true, dragging = false, focusTarget = null, tiltTarget = null;
+let prevIdx = null, fadeT = 1;   // fadeT runs 0 to 1 after each milestone change (about 0.8 s)
+let baseZ = 3.6;
+
+/* drawing */
 const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
 const ctx = cv.getContext('2d');
+function pathOf(rings, k) {
+  ctx.beginPath();
+  rings.forEach(ring => {
+    ring.forEach((q, i) => { const xy = E.toPx(q[0] + k, q[1]); if (i) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]); });
+    ctx.closePath();
+  });
+}
+function drawSet(list, alpha) {
+  if (alpha <= 0.01) return;
+  list.forEach(it => {
+    ctx.globalAlpha = 0.7 * alpha; ctx.fillStyle = colourOf(it.n);
+    [-360, 0, 360].forEach(k => { pathOf(it.r, k); ctx.fill('evenodd'); });
+    ctx.globalAlpha = alpha; ctx.lineWidth = 4; ctx.strokeStyle = E.INK;
+    [-360, 0, 360].forEach(k => { pathOf(it.r, k); ctx.stroke(); });
+  });
+  ctx.globalAlpha = 1;
+}
 function paint() {
-  if (!anim) {
-    const age = Math.round(curAge), off = offsetsAt(age);
-    E.drawGrid(ctx, getWorld(age).codes, !!S.climate);
-    E.drawPlates(ctx, world.geo, off, false);
-    E.drawFeatures(ctx, world.geo, world.features, age, off);
-  } else {
-    const off = offsetsAt(curAge);
-    ctx.fillStyle = E.OCEAN; ctx.fillRect(0, 0, 2048, 1024);
-    E.drawPlates(ctx, world.geo, off, true);
-    E.drawFeatures(ctx, world.geo, world.features, curAge, off);
-  }
+  ctx.fillStyle = E.OCEAN; ctx.fillRect(0, 0, 2048, 1024);
+  E.drawPlates(ctx, geo, OFF0, true);
+  if (prevIdx !== null && fadeT < 1) drawSet(countriesAt(prevIdx), 1 - fadeT);
+  drawSet(countriesAt(idx), fadeT);
 }
 function setCard() {
-  const age = Math.round(curAge);
-  $('when').textContent = age === 0 ? 'now' : 'about ' + age + ' million years ago';
-  $('worldName').textContent = world ? world.name : 'Make a world';
-  app.setContext({ item: 'age-' + age, label: world ? world.name + ', ' + (age === 0 ? 'today' : age + ' Ma ago') : 'random world' });
-  $('slider').value = String(Number($('span').value) - age);
+  const list = [...new Set(countriesAt(idx).map(it => it.n))];
+  $('when').textContent = fmtYear(MIL[idx]) + ' · milestone ' + (idx + 1) + ' of ' + MIL.length;
+  $('momName').textContent = list.length + ' named countries in ' + MIL[idx];
+  $('momSentence').textContent = list.slice(0, 12).join(', ') + (list.length > 12 ? ', and more.' : '.');
+  app.setContext({ item: 'milestone-' + idx, label: fmtYear(MIL[idx]) });
+  $('slider').value = String(idx);
 }
-function focusOn() {
-  let x = 0, y = 0;
-  world.plates.forEach(p => { const r = p.clon * Math.PI / 180; x += Math.cos(r); y += Math.sin(r); });
+/* a manual pick turns the globe to the middle of the countries shown; Play does not, so the globe holds still */
+function focusMilestone() {
+  tiltTarget = 0.25;
+  const list = countriesAt(idx);
+  if (!list.length) return;
+  let x = 0, y = 0, n = 0;
+  list.forEach(it => { const c = centroid(it.r[0]); const r = c[0] * Math.PI / 180; x += Math.cos(r); y += Math.sin(r); n++; });
   const L = Math.atan2(y, x) * 180 / Math.PI;
   focusTarget = -(L + 90) * Math.PI / 180;
 }
-function setAge(a, animate) {
-  curAge = a; dirty = true;
-  if (!animate) anim = null;
-  setCard();
+function centroid(ring) {
+  let x = 0, y = 0;
+  ring.forEach(q => { x += q[0]; y += q[1]; });
+  return [x / ring.length, y / ring.length];
 }
-/* V1 method: from the current time, forward to today, back, then forward again to today */
-function play() {
-  if (!world) return;
-  const a = curAge > 0 ? curAge : Number($('span').value);   // at today, start from the far past
-  anim = { legs: [[a, 0], [0, a], [a, 0]], i: 0, t: 0 };
+function changeTo(i) {
+  if (i !== idx) { prevIdx = idx; fadeT = 0; }
+  idx = i; zoomed = null;
+}
+function snapTo(i, animate) {
+  changeTo(i);
+  if (!animate) { anim = null; focusMilestone(); }
   setCard(); dirty = true;
 }
+function play() {
+  anim = { i: 0, wait: 0 };
+  snapTo(0, true);
+}
 function stepAnim(dt) {
-  anim.t += dt / 4;
-  const [from, to] = anim.legs[anim.i], e = smooth(Math.min(1, anim.t));
-  curAge = from + (to - from) * e;
-  if (anim.t >= 1) {
-    anim.i += 1; anim.t = 0;
-    if (anim.i >= anim.legs.length) { curAge = 0; anim = null; }
+  anim.wait += dt;
+  if (anim.wait >= 2.5) {
+    anim.wait = 0; anim.i += 1;
+    if (anim.i >= MIL.length) { anim = null; return; }
+    changeTo(anim.i); setCard(); dirty = true;
   }
-  setCard();
 }
-const smooth = t => t * t * (3 - 2 * t);
-$('slider').addEventListener('input', e => {
-  if (!world) return;
-  setAge(Number($('span').value) - Number(e.target.value), false);
-});
-$('btnToday').addEventListener('click', () => { if (world) setAge(0, false); });
-$('btnPast').addEventListener('click', () => { if (world) setAge(Number($('span').value), false); });
+$('slider').addEventListener('input', e => snapTo(Number(e.target.value), false));
+$('btnStart').addEventListener('click', () => snapTo(0, false));
+$('btnNow').addEventListener('click', () => snapTo(MIL.length - 1, false));
 $('btnPlay').addEventListener('click', play);
-
-/* sliders in the drawer */
-function bindSlider(id, outId, fmt) {
-  const el = $(id), out = $(outId);
-  const show = () => { out.textContent = fmt ? fmt(el.value) : el.value; };
-  el.addEventListener('input', show); show();
-}
-bindSlider('plates', 'platesOut'); bindSlider('speed', 'speedOut'); bindSlider('span', 'spanOut');
-$('span').addEventListener('input', () => {
-  // keep the slider's left end in step with the years-back setting
-  $('slider').max = $('span').value;
-  $('tickLeft').textContent = $('span').value + ' million years ago';
-  $('slider').value = String(Number($('span').value) - Math.round(curAge));
-});
-function generate() {
-  const seed = Math.floor(Math.random() * 1e6) + 1;
-  world = makeWorld(seed, Number($('plates').value), Number($('speed').value), Number($('span').value));
-  geo = world.geo;
-  Object.keys(worldCache).forEach(k => delete worldCache[k]);
-  $('slider').max = $('span').value;
-  $('tickLeft').textContent = $('span').value + ' million years ago';
-  anim = null; curAge = 0;
-  $('worldSentence').textContent = 'A made-up world with ' + world.plates.length + ' continents. Drift speed ' + $('speed').value + '°. Move the time bar to see it drift.';
-  focusOn();
-  setCard();
-  dirty = true;
-}
-$('genBtn').addEventListener('click', generate);
+$('ticks').innerHTML = MIL.map(y => '<span>' + y + '</span>').join('');
 
 /* the globe */
 let renderer, scene, camera, group, sphere, tex, stageEl, canvasEl, raycaster;
@@ -329,35 +267,42 @@ function resize() {
   const w = stageEl.clientWidth, h = stageEl.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / Math.max(1, h);
-  camera.position.z = camera.aspect < 0.9 ? 4.6 : 3.6;
+  baseZ = camera.aspect < 0.9 ? 4.6 : 3.6;
+  camera.position.z = zoomed ? baseZ * 0.62 : baseZ;
   camera.updateProjectionMatrix();
   dirty = true;
 }
-function nameAt(lon, lat) {
-  const age = curAge, off = offsetsAt(age);
-  let best = null, bd = 7;
-  world.features.forEach(f => {
-    if (!(f.to <= age && age <= f.from)) return;
-    const p = world.geo.xf(f.plate, f.lon, f.lat, off[f.plate]);
-    const d = Math.hypot(E.dlon(p[0], lon), p[1] - lat);
-    if (d < bd) { bd = d; best = f; }
-  });
-  if (best) return best.name;
-  const p = world.geo.plateAt(lon, lat, off);
-  return p ? p.name : 'the ocean';
+function countryAt(lon, lat) {
+  return countriesAt(idx).find(it => it.r.some(ring => E.insidePts(lon, lat, ring, E.bbox(ring)))) || null;
+}
+function zoomIn(it) {
+  zoomed = it;
+  const c = centroid(it.r[0]);
+  focusTarget = -(c[0] + 90) * Math.PI / 180;
+  tiltTarget = Math.max(-60, Math.min(60, c[1])) * Math.PI / 180;
+  $('momName').textContent = it.n;
+  $('momSentence').textContent = 'A country on the source map in ' + fmtYear(MIL[idx]) + '. Tap the ocean to zoom back out.';
+  $('touchOut').textContent = 'Zoomed in on ' + it.n + '.';
+  dirty = true;
+}
+function zoomOut() {
+  zoomed = null; tiltTarget = 0.25;
+  $('touchOut').textContent = 'Touch a country to zoom in.';
+  setCard(); dirty = true;
 }
 function tapAt(clientX, clientY) {
-  if (!world) { $('touchOut').textContent = 'Make a world first (⚙️ → Make a new world).'; return; }
   const rect = canvasEl.getBoundingClientRect();
   const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   const hits = raycaster.intersectObject(sphere, false);
-  if (!hits.length) { $('touchOut').textContent = 'Touch the globe to see a name.'; return; }
+  if (!hits.length) return;
   const p = sphere.worldToLocal(hits[0].point.clone()).normalize();
   const lat = Math.asin(Math.max(-1, Math.min(1, p.y))) * 180 / Math.PI;
   let lon = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
   if (lon < -180) lon += 360;
-  $('touchOut').textContent = 'You touched: ' + nameAt(lon, lat);
+  const it = countryAt(lon, lat);
+  if (it) zoomIn(it); else if (zoomed) zoomOut();
+  else $('touchOut').textContent = 'No named country here in ' + MIL[idx] + '. Touch a shaded country.';
 }
 function initGlobe() {
   stageEl = $('stage'); canvasEl = $('globe');
@@ -366,7 +311,7 @@ function initGlobe() {
   renderer.setClearColor(0xfff6e6, 1);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  group = new THREE.Group(); group.rotation.x = 0.25; scene.add(group);
+  group = new THREE.Group(); group.rotation.x = 0.25; group.rotation.y = -(30 + 90) * Math.PI / 180; scene.add(group);
   scene.add(new THREE.AmbientLight(0xffffff, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 2, 4); scene.add(sun);
   tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -385,7 +330,7 @@ function initGlobe() {
     if (!pointer.down) return;
     const dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.moved += Math.abs(dx) + Math.abs(dy);
-    if (pointer.moved > 6) { dragging = true; focusTarget = null; }
+    if (pointer.moved > 6) { dragging = true; focusTarget = null; tiltTarget = null; }
     group.rotation.y += dx * 0.005;
     group.rotation.x = Math.max(-1.2, Math.min(1.2, group.rotation.x + dy * 0.004));
   });
@@ -399,19 +344,26 @@ function initGlobe() {
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (anim) { stepAnim(dt); dirty = true; }
+  if (anim) stepAnim(dt);
+  if (fadeT < 1) { fadeT = Math.min(1, fadeT + dt / 0.8); dirty = true; }
   if (focusTarget !== null && !dragging) {
     const diff = ((focusTarget - group.rotation.y + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     group.rotation.y += diff * Math.min(1, dt * 2.5);
     if (Math.abs(diff) < 0.002) focusTarget = null;
   } else if (S.spin && !dragging && !anim) group.rotation.y += dt * 0.12;
+  if (tiltTarget !== null && !dragging) {
+    group.rotation.x += (tiltTarget - group.rotation.x) * Math.min(1, dt * 2.5);
+    if (Math.abs(tiltTarget - group.rotation.x) < 0.002) tiltTarget = null;
+  }
+  camera.position.z += ((zoomed ? baseZ * 0.62 : baseZ) - camera.position.z) * Math.min(1, dt * 4);
   if (dirty) { paint(); tex.needsUpdate = true; dirty = false; }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 try {
   initGlobe();
-  generate();
+  setCard();
+  focusMilestone();
   requestAnimationFrame(frame);
 } catch (err) {
   app.logError('Could not start the globe: ' + (err && err.message ? err.message : err));
