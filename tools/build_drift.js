@@ -19,7 +19,7 @@
  * PUBLISHED FACTS USED (source, and "fetched" = page opened, "search" = seen in search results only):
  *   - South America against Africa: finite rotation 44 N, 30.6 W, 57 deg (Bullard, Everett and Smith 1965; Smith and Hallam 1970).
  *     Seen in a search-result table (virtualexplorer.com.au "Breakup of South America and Africa"; search). The fit used 500-fathom margins.
- *     Used only as the starting guess. Fitted to today's coastlines it became 47.3 N, 27.6 W, 54.2 deg (coasts, not shelf edges).
+ *     Used only as the starting guess. Fitted to today's coastlines it became 47.1 N, 24.2 W, 51.6 deg (coasts, not shelf edges).
  *   - Central Atlantic opening: rifting 200 to 170 Ma, CAMP about 200 to 201 Ma (en.wikipedia.org/wiki/Atlantic_Ocean, fetched;
  *     en.wikipedia.org/wiki/Pangaea, fetched: "began to break apart about 175 Ma", Laurasia/Gondwana rifting about 190 Ma).
  *   - South Atlantic: rifting began about 190 Ma, fully open about 83 Ma; Madagascar/Africa oldest ocean floor about 150 Ma;
@@ -62,15 +62,15 @@ const STAGES = [
 
 /* ---- TABLE 1: Pangaea rotation of each plate relative to its parent, Euler pole [lat, lon, angle deg] (OUR FIT, see above) ---- */
 const REL = {
-  SA: [47.34, -27.62, 54.17],   // start: Bullard et al. 1965 (44 N, 30.6 W, 57); refitted to coastlines
-  NA: [77.19, -50.24, 60.13],   // North America to Africa. Tie points Florida and Nova Scotia against NW Africa, then polished
-  GL: [63.59, -146.45, 12.08],  // Greenland to North America (closes Davis Strait and Labrador Sea). Start 67.5 N, 118.5 W, 13.8
-  EA: [-20.97, -148.16, 8.23],  // Europe and Asia to Africa (a small turn: Europe against Greenland and Canada, Tethys left open). Was fitted as 72.2 S, 150.0 E, 63.65 deg relative to North America
-  AN: [1.59, -29.56, 52.64],    // Antarctica to Africa (Queen Maud Land against Natal and Mozambique)
-  MG: [1.25, -86.97, 4.89],     // Madagascar to Africa (slid north against Tanzania to Mozambique)
-  AR: [17.95, 103.11, 2.55],    // Arabia to Africa (Red Sea closed)
-  IN: [2.73, -164.79, 91.4],    // India to Antarctica (west coast against Madagascar, south against Antarctica)
-  AU: [0.12, -142.14, 32.68]    // Australia to Antarctica (south coast against Wilkes Land)
+  SA: [47.14, -24.16, 51.6],   // start: Bullard et al. 1965 (44 N, 30.6 W, 57); refitted to coastlines
+  NA: [75.61, -51.44, 58.6],   // North America to Africa. Tie points Florida and Nova Scotia against NW Africa, then polished
+  GL: [51.94, -157.89, 13.98],  // Greenland to North America (closes Davis Strait and Labrador Sea). Start 67.5 N, 118.5 W, 13.8
+  EA: [-23.54, -146.81, 7.39],  // Europe and Asia to Africa (a small turn: Europe against Greenland and Canada, Tethys left open). First fitted relative to North America, then re-chained to Africa so Eurasia keeps close to Africa at every age
+  AN: [1.58, -29.9, 52.43],    // Antarctica to Africa (Queen Maud Land against Natal and Mozambique)
+  MG: [-28.43, -54.19, 5.76],   // Madagascar to Africa (slid north-west against Tanzania to Mozambique; chosen by a scan of shifts and yaws for the least sea within 300 km of both)
+  AR: [29.83, 102.87, 1.74],    // Arabia to Africa (Red Sea closed)
+  IN: [2.68, -164.8, 91.57],    // India to Antarctica (west coast against Madagascar, south against Antarctica)
+  AU: [-0.64, -142.67, 32.49]    // Australia to Antarctica (south coast against Wilkes Land)
 };
 
 /* ---- TABLE 2: timing curves. KNOTS[id] = [[age Ma, f], ...] (f = share of the Pangaea rotation still undone; 1 at 250, 0 today).
@@ -79,11 +79,11 @@ const KNOTS = {
   NA: [[250, 1], [195, 1], [180, 0.93], [100, 0.52], [66, 0.34], [0, 0]],      // Central Atlantic opens from about 195 Ma, then about steady (2 to 3 cm a year)
   SA: [[250, 1], [135, 1], [100, 0.74], [66, 0.48], [0, 0]],                    // South Atlantic opens from about 135 Ma (rift 190, ocean by 83 Ma)
   GL: [[250, 1], [100, 1], [66, 0.6], [35, 0], [0, 0]],                          // Labrador Sea and Baffin Bay open about 80 to 35 Ma (own timing: Greenland leaves North America)
-  EA: [[250, 1], [180, 0.9], [100, 0.55], [66, 0.4], [0, 0]],                  // Eurasia moves little against Africa (about 8 deg in all), the North Atlantic opens because North America leaves
-  AN: [[250, 1], [180, 0.95], [130, 0.5], [100, 0.28], [66, 0.12], [0, 0]],     // Antarctica leaves Africa from about 180 Ma (East Gondwana), mostly done by 100 Ma
+  EA: [[250, 1], [180, 0.9], [100, 0.55], [66, 0.22], [50, 0], [0, 0]],                  // Eurasia moves little against Africa (about 8 deg in all), the North Atlantic opens because North America leaves
+  AN: [[250, 1], [180, 0.95], [130, 0.5], [100, 0.28], [66, 0.1], [50, 0], [0, 0]],  // Antarctica leaves Africa from about 180 Ma (East Gondwana), mostly done by 100 Ma, home by 50 (slow spreading after that is left out, so India and Australia, which ride on it, stay simple)
   MG: [[250, 1], [180, 0.9], [150, 0.6], [120, 0], [0, 0]],                      // Madagascar slides south along East Africa about 165 to 120 Ma, then stays
   AR: [[250, 1], [35, 1], [15, 0], [0, 0]],                                      // Arabia leaves Africa about 30 to 15 Ma (Red Sea)
-  IN: [[250, 1], [130, 1], [100, 0.88], [90, 0.8], [66, 0.56], [50, 0.15], [40, 0], [0, 0]],  // stays in Gondwana to about 130 Ma, leaves Madagascar about 90, races north, reaches Asia about 50 Ma (rigid shape: fully home by 40)
+  IN: [[250, 1], [130, 1], [100, 0.88], [90, 0.8], [66, 0.5], [50, 0.14], [40, 0], [0, 0]],  // stays in Gondwana to about 130 Ma, leaves Madagascar about 90, races north, reaches Asia about 50 Ma (rigid shape: fully home by 40; Asia home by 50, so they never overlap)
   AU: [[250, 1], [132, 1], [100, 0.97], [66, 0.85], [45, 0.62], [0, 0]]          // Australia: slow spreading from about 96 Ma, fast from about 45 Ma
 };
 
@@ -93,7 +93,7 @@ const EVENTS = [
   { id: 'madagascar-leaves', age: 150, plate: 'MG', name: 'Madagascar sets off', blurb: 'Madagascar slides away from Africa, about 150 million years ago.' },
   { id: 'south-atlantic', age: 130, plate: 'SA', name: 'The South Atlantic opens', blurb: 'South America leaves Africa, about 130 million years ago.' },
   { id: 'india-sets-off', age: 90, plate: 'IN', name: 'India sails north', blurb: 'India leaves Madagascar and races north, about 90 million years ago.' },
-  { id: 'india-meets-asia', age: 50, plate: 'IN', name: 'India meets Asia', blurb: 'India bumps Asia. The Himalayas start to rise, about 50 million years ago.' },
+  { id: 'india-meets-asia', age: 50, plate: 'IN', name: 'India meets Asia', blurb: 'India bumps Asia and the Himalayas rise, about 50 million years ago.' },
   { id: 'australia-leaves', age: 40, plate: 'AU', name: 'Australia leaves Antarctica', blurb: 'Australia sails north, away from Antarctica, about 40 million years ago.' },
   { id: 'arabia-leaves', age: 25, plate: 'AR', name: 'Arabia leaves Africa', blurb: 'The Red Sea opens, about 25 million years ago.' }
 ];
@@ -303,6 +303,9 @@ function main() {
     console.log(s.id.padEnd(10), 'maxOverlap%', r.maxOverlapPct, 'pieces', r.components, 'closingGap%', r.closingGapPct, ' overlaps:', metrics.stages[s.id].overlaps.map((o) => o.pair + ' ' + o.pct).join(', '));
     if (s.id === 'pangaea') metrics.pangaeaPairs = r.pairs.filter((p) => p.overlapKm2 > 0 || p.gapKm2 > 0);
   });
+  metrics.indiaAsiaOverlapPct = {};   // India and Asia are the one pair allowed to overlap: measured between 60 Ma and today
+  [60, 55, 50, 45, 40, 35, 30, 20, 10, 5, 0].forEach((a) => { const P = poseAt(a), mk = masks(grid, rast, P, ['IN', 'EA']); metrics.indiaAsiaOverlapPct[a] = +(100 * areaOf(grid, mk.IN, mk.EA) / areaOf(grid, mk.IN)).toFixed(3); });
+  console.log('India/Asia overlap % by age', JSON.stringify(metrics.indiaAsiaOverlapPct));
   metrics.keyPlaces = keyPlaces(poseAt);
   console.log('key places', JSON.stringify(metrics.keyPlaces));
   // speed: biggest angular step of any plate over 0.5 Ma (degrees)
@@ -324,7 +327,7 @@ function main() {
       { what: 'Deccan palaeolatitude about 24.6 S (Das et al. 2021)', url: 'https://iris.unito.it/retrieve/328936e6-cd47-482e-8d72-b5b2176640c4/Das%20et%20al.%2c%202021_paleomag_deccan.pdf', seen: 'search' },
       { what: 'Red Sea and Gulf of Aden rifting about 30 to 11 Ma', url: 'https://se.copernicus.org/articles/15/807/2024/', seen: 'search' }
     ],
-    metrics: { grid: metrics.grid, stages: metrics.stages, keyPlaces: metrics.keyPlaces, maxStepDegPer0_5Ma: metrics.maxStepDegPer0_5Ma }
+    metrics: { grid: metrics.grid, stages: metrics.stages, indiaAsiaOverlapPct: metrics.indiaAsiaOverlapPct, keyPlaces: metrics.keyPlaces, maxStepDegPer0_5Ma: metrics.maxStepDegPer0_5Ma }
   };
   const poseLines = STAGES.map((s) => '    ' + s.id + ': { ' + PLATES.map((id) => id + ': ' + fmtQ(poses[s.id][id])).join(', ') + ' }').join(',\n');
   const src = '/* Felix Continents: rigid plate poses through time (classic script; sets FC.data.drift).\n' +

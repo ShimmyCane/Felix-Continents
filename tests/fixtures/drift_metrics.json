@@ -4,25 +4,20 @@
  "stages": {
   "pangaea": {
    "age": 250,
-   "maxOverlapPct": 0.653,
+   "maxOverlapPct": 0.494,
    "components": 1,
-   "closingGapPct": 21.4,
-   "closingGapKm2": 31295147,
+   "closingGapPct": 21.69,
+   "closingGapKm2": 31756456,
    "overlaps": [
     {
-     "pair": "NA-GL",
-     "pct": 0.161,
-     "km2": 3460
-    },
-    {
      "pair": "NA-AF",
-     "pct": 0.209,
-     "km2": 45810
+     "pct": 0.103,
+     "km2": 22617
     },
     {
      "pair": "AF-MG",
-     "pct": 0.127,
-     "km2": 753
+     "pct": 0.381,
+     "km2": 2266
     },
     {
      "pair": "AF-AN",
@@ -31,139 +26,129 @@
     },
     {
      "pair": "AR-EA",
-     "pct": 0.12,
-     "km2": 4234
+     "pct": 0.119,
+     "km2": 4212
     },
     {
      "pair": "EA-AU",
-     "pct": 0.653,
-     "km2": 58345
+     "pct": 0.494,
+     "km2": 44206
     },
     {
      "pair": "IN-AN",
-     "pct": 0.318,
-     "km2": 14035
+     "pct": 0.368,
+     "km2": 16313
     },
     {
      "pair": "AU-AN",
-     "pct": 0.114,
-     "km2": 10171
+     "pct": 0.073,
+     "km2": 6547
     }
    ],
    "gaps": [
     {
      "pair": "NA-GL",
-     "pct": 15.06,
-     "km2": 323497
+     "pct": 11.79,
+     "km2": 253066
     },
     {
      "pair": "NA-AF",
-     "pct": 4.09,
-     "km2": 897497
+     "pct": 3.08,
+     "km2": 676213
     },
     {
      "pair": "NA-EA",
-     "pct": 1.44,
-     "km2": 315525
+     "pct": 1.83,
+     "km2": 402431
     },
     {
      "pair": "GL-EA",
-     "pct": 27.88,
-     "km2": 599004
+     "pct": 14.14,
+     "km2": 303570
     },
     {
      "pair": "SA-AF",
-     "pct": 9.1,
-     "km2": 1613768
+     "pct": 5.48,
+     "km2": 970944
     },
     {
      "pair": "SA-AN",
-     "pct": 5.81,
-     "km2": 710718
+     "pct": 3.2,
+     "km2": 392106
     },
     {
      "pair": "AF-MG",
-     "pct": 86.71,
-     "km2": 515087
+     "pct": 84.82,
+     "km2": 504728
     },
     {
      "pair": "AF-AR",
-     "pct": 22.86,
-     "km2": 809468
+     "pct": 27.71,
+     "km2": 982164
     },
     {
      "pair": "AF-EA",
-     "pct": 1.98,
-     "km2": 583362
+     "pct": 2.3,
+     "km2": 677337
     },
     {
      "pair": "AF-IN",
-     "pct": 2.43,
-     "km2": 107059
+     "pct": 4.25,
+     "km2": 188350
     },
     {
      "pair": "MG-IN",
-     "pct": 81.22,
-     "km2": 482470
+     "pct": 61.76,
+     "km2": 367482
     },
     {
      "pair": "MG-AN",
-     "pct": 76.27,
-     "km2": 453075
+     "pct": 51.65,
+     "km2": 307312
     },
     {
      "pair": "AR-EA",
-     "pct": 21.94,
-     "km2": 776859
-    },
-    {
-     "pair": "AR-IN",
-     "pct": 1.39,
-     "km2": 49068
+     "pct": 16.23,
+     "km2": 575431
     },
     {
      "pair": "EA-AU",
-     "pct": 21.58,
-     "km2": 1927869
+     "pct": 21.16,
+     "km2": 1892349
     },
     {
      "pair": "IN-AU",
-     "pct": 7.05,
-     "km2": 311180
+     "pct": 6.84,
+     "km2": 303297
     },
     {
      "pair": "IN-AN",
-     "pct": 24.8,
-     "km2": 1094521
+     "pct": 27.27,
+     "km2": 1209934
     },
     {
      "pair": "AU-AN",
-     "pct": 9.45,
-     "km2": 844736
+     "pct": 9.72,
+     "km2": 869491
     }
    ]
   },
   "breaking": {
    "age": 180,
-   "maxOverlapPct": 0.367,
+   "maxOverlapPct": 0.409,
    "components": 1,
-   "closingGapPct": 21.05,
-   "closingGapKm2": 30817389,
+   "closingGapPct": 21.93,
+   "closingGapKm2": 32105757,
    "overlaps": [
     {
-     "pair": "NA-GL",
-     "pct": 0.125,
-     "km2": 2679
-    },
-    {
      "pair": "NA-AF",
-     "pct": 0.07,
-     "km2": 15432
+     "pct": 0.041,
+     "km2": 8913
     },
     {
      "pair": "AF-MG",
-     "pct": 0.126,
-     "km2": 753
+     "pct": 0.384,
+     "km2": 2266
     },
     {
      "pair": "AF-AN",
@@ -172,146 +157,136 @@
     },
     {
      "pair": "AR-EA",
-     "pct": 0.08,
-     "km2": 2821
+     "pct": 0.059,
+     "km2": 2102
     },
     {
      "pair": "EA-AU",
-     "pct": 0.367,
-     "km2": 32766
+     "pct": 0.409,
+     "km2": 36613
     },
     {
      "pair": "IN-AN",
-     "pct": 0.349,
-     "km2": 15467
+     "pct": 0.331,
+     "km2": 14590
     },
     {
      "pair": "AU-AN",
-     "pct": 0.111,
-     "km2": 9876
+     "pct": 0.071,
+     "km2": 6312
     }
    ],
    "gaps": [
     {
      "pair": "NA-GL",
-     "pct": 14.81,
-     "km2": 318242
+     "pct": 11.8,
+     "km2": 253270
     },
     {
      "pair": "NA-AF",
-     "pct": 2.83,
-     "km2": 622377
-    },
-    {
-     "pair": "NA-EA",
-     "pct": 1.75,
-     "km2": 383916
+     "pct": 4,
+     "km2": 879349
     },
     {
      "pair": "GL-EA",
-     "pct": 30.63,
-     "km2": 658265
+     "pct": 18.15,
+     "km2": 389725
     },
     {
      "pair": "SA-AF",
-     "pct": 9.1,
-     "km2": 1613768
+     "pct": 5.48,
+     "km2": 970944
     },
     {
      "pair": "SA-AN",
-     "pct": 7.94,
-     "km2": 973455
+     "pct": 5.72,
+     "km2": 700164
     },
     {
      "pair": "AF-MG",
-     "pct": 88.33,
-     "km2": 527615
+     "pct": 83.02,
+     "km2": 490322
     },
     {
      "pair": "AF-AR",
-     "pct": 22.86,
-     "km2": 809468
+     "pct": 27.71,
+     "km2": 982164
     },
     {
      "pair": "AF-EA",
-     "pct": 2.37,
-     "km2": 698203
+     "pct": 2.62,
+     "km2": 769857
     },
     {
      "pair": "AF-IN",
-     "pct": 2.19,
-     "km2": 96954
+     "pct": 3.8,
+     "km2": 167484
     },
     {
      "pair": "MG-IN",
-     "pct": 85.66,
-     "km2": 511690
+     "pct": 66.33,
+     "km2": 391784
     },
     {
      "pair": "MG-AN",
-     "pct": 64.55,
-     "km2": 385554
+     "pct": 31.44,
+     "km2": 185688
     },
     {
      "pair": "AR-EA",
-     "pct": 22.77,
-     "km2": 806536
+     "pct": 17,
+     "km2": 602554
     },
     {
      "pair": "EA-AU",
-     "pct": 24.08,
-     "km2": 2151779
+     "pct": 18.69,
+     "km2": 1672499
     },
     {
      "pair": "IN-AU",
-     "pct": 7.05,
-     "km2": 312375
+     "pct": 6.67,
+     "km2": 294195
     },
     {
      "pair": "IN-AN",
-     "pct": 26.96,
-     "km2": 1193758
+     "pct": 24.48,
+     "km2": 1079860
     },
     {
      "pair": "AU-AN",
-     "pct": 9.56,
-     "km2": 854773
+     "pct": 10.17,
+     "km2": 910001
     }
    ]
   },
   "wide": {
    "age": 100,
-   "maxOverlapPct": 0.8,
-   "components": 4,
-   "closingGapPct": 20.35,
-   "closingGapKm2": 29807433,
+   "maxOverlapPct": 0.196,
+   "components": 5,
+   "closingGapPct": 20.22,
+   "closingGapKm2": 29623635,
    "overlaps": [
     {
-     "pair": "NA-GL",
-     "pct": 0.158,
-     "km2": 3406
-    },
-    {
-     "pair": "GL-EA",
-     "pct": 0.8,
-     "km2": 17204
-    },
-    {
      "pair": "IN-AN",
-     "pct": 0.187,
-     "km2": 8264
+     "pct": 0.196,
+     "km2": 8670
     }
    ],
    "gaps": [
     {
      "pair": "NA-GL",
-     "pct": 14.8,
-     "km2": 318193
+     "pct": 11.26,
+     "km2": 242437
     },
     {
      "pair": "GL-EA",
-     "pct": 48.19,
-     "km2": 1035781
+     "pct": 46.67,
+     "km2": 1004446
+    },
+    {
+     "pair": "SA-AN",
+     "pct": 1.41,
+     "km2": 173477
     },
     {
      "pair": "AF-MG",
@@ -320,64 +295,79 @@
     },
     {
      "pair": "AF-AR",
-     "pct": 22.86,
-     "km2": 809468
+     "pct": 27.71,
+     "km2": 982164
     },
     {
      "pair": "AF-EA",
-     "pct": 3.71,
-     "km2": 1090322
+     "pct": 3.87,
+     "km2": 1136756
     },
     {
      "pair": "AF-IN",
-     "pct": 4.75,
-     "km2": 209674
+     "pct": 5.05,
+     "km2": 223411
     },
     {
      "pair": "AR-EA",
-     "pct": 25.6,
-     "km2": 906511
+     "pct": 19.87,
+     "km2": 704285
     },
     {
      "pair": "IN-AU",
-     "pct": 4.34,
-     "km2": 191382
+     "pct": 4.66,
+     "km2": 206250
     },
     {
      "pair": "IN-AN",
-     "pct": 13.89,
-     "km2": 613304
+     "pct": 14.31,
+     "km2": 633521
     },
     {
      "pair": "AU-AN",
-     "pct": 11.75,
-     "km2": 1050272
+     "pct": 12.69,
+     "km2": 1133730
     }
    ]
   },
   "dinosaurs": {
    "age": 66,
-   "maxOverlapPct": 0.47,
-   "components": 5,
-   "closingGapPct": 19.76,
-   "closingGapKm2": 28942958,
+   "maxOverlapPct": 0.181,
+   "components": 4,
+   "closingGapPct": 20.23,
+   "closingGapKm2": 29633847,
    "overlaps": [
     {
      "pair": "NA-GL",
-     "pct": 0.47,
-     "km2": 10092
+     "pct": 0.047,
+     "km2": 1004
+    },
+    {
+     "pair": "GL-EA",
+     "pct": 0.056,
+     "km2": 1205
+    },
+    {
+     "pair": "AR-EA",
+     "pct": 0.181,
+     "km2": 6428
     }
    ],
    "gaps": [
     {
      "pair": "NA-GL",
-     "pct": 18.7,
-     "km2": 401831
+     "pct": 15.96,
+     "km2": 342958
     },
     {
      "pair": "GL-EA",
-     "pct": 37.43,
-     "km2": 804249
+     "pct": 48.56,
+     "km2": 1043536
+    },
+    {
+     "pair": "SA-AN",
+     "pct": 2.46,
+     "km2": 301333
     },
     {
      "pair": "AF-MG",
@@ -386,23 +376,23 @@
     },
     {
      "pair": "AF-AR",
-     "pct": 22.86,
-     "km2": 809468
+     "pct": 27.71,
+     "km2": 982164
     },
     {
      "pair": "AF-EA",
-     "pct": 4.17,
-     "km2": 1226807
+     "pct": 4.42,
+     "km2": 1300924
     },
     {
      "pair": "AR-EA",
-     "pct": 26.7,
-     "km2": 945724
+     "pct": 22.47,
+     "km2": 796434
     },
     {
      "pair": "AU-AN",
-     "pct": 11.58,
-     "km2": 1037505
+     "pct": 9.69,
+     "km2": 866328
     }
    ]
   },
@@ -476,180 +466,193 @@
   {
    "a": "NA",
    "b": "GL",
-   "overlapKm2": 3460,
-   "overlapPct": 0.161,
-   "gapKm2": 323497,
-   "gapPct": 15.06
+   "overlapKm2": 0,
+   "overlapPct": 0,
+   "gapKm2": 253066,
+   "gapPct": 11.79
   },
   {
    "a": "NA",
    "b": "AF",
-   "overlapKm2": 45810,
-   "overlapPct": 0.209,
-   "gapKm2": 897497,
-   "gapPct": 4.09
+   "overlapKm2": 22617,
+   "overlapPct": 0.103,
+   "gapKm2": 676213,
+   "gapPct": 3.08
   },
   {
    "a": "NA",
    "b": "EA",
-   "overlapKm2": 1088,
-   "overlapPct": 0.005,
-   "gapKm2": 315525,
-   "gapPct": 1.44
+   "overlapKm2": 1655,
+   "overlapPct": 0.008,
+   "gapKm2": 402431,
+   "gapPct": 1.83
   },
   {
    "a": "GL",
    "b": "EA",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 599004,
-   "gapPct": 27.88
+   "gapKm2": 303570,
+   "gapPct": 14.14
   },
   {
    "a": "SA",
    "b": "AF",
-   "overlapKm2": 1546,
-   "overlapPct": 0.009,
-   "gapKm2": 1613768,
-   "gapPct": 9.1
+   "overlapKm2": 0,
+   "overlapPct": 0,
+   "gapKm2": 970944,
+   "gapPct": 5.48
   },
   {
    "a": "SA",
    "b": "AN",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 710718,
-   "gapPct": 5.81
+   "gapKm2": 392106,
+   "gapPct": 3.2
   },
   {
    "a": "AF",
    "b": "MG",
-   "overlapKm2": 753,
-   "overlapPct": 0.127,
-   "gapKm2": 515087,
-   "gapPct": 86.71
+   "overlapKm2": 2266,
+   "overlapPct": 0.381,
+   "gapKm2": 504728,
+   "gapPct": 84.82
   },
   {
    "a": "AF",
    "b": "AR",
-   "overlapKm2": 675,
-   "overlapPct": 0.019,
-   "gapKm2": 809468,
-   "gapPct": 22.86
+   "overlapKm2": 0,
+   "overlapPct": 0,
+   "gapKm2": 982164,
+   "gapPct": 27.71
   },
   {
    "a": "AF",
    "b": "EA",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 583362,
-   "gapPct": 1.98
+   "gapKm2": 677337,
+   "gapPct": 2.3
   },
   {
    "a": "AF",
    "b": "IN",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 107059,
-   "gapPct": 2.43
+   "gapKm2": 188350,
+   "gapPct": 4.25
   },
   {
    "a": "AF",
    "b": "AN",
    "overlapKm2": 4336,
    "overlapPct": 0.035,
-   "gapKm2": 17466,
-   "gapPct": 0.14
+   "gapKm2": 29457,
+   "gapPct": 0.24
   },
   {
    "a": "MG",
    "b": "IN",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 482470,
-   "gapPct": 81.22
+   "gapKm2": 367482,
+   "gapPct": 61.76
   },
   {
    "a": "MG",
    "b": "AN",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 453075,
-   "gapPct": 76.27
+   "gapKm2": 307312,
+   "gapPct": 51.65
   },
   {
    "a": "AR",
    "b": "EA",
-   "overlapKm2": 4234,
-   "overlapPct": 0.12,
-   "gapKm2": 776859,
-   "gapPct": 21.94
+   "overlapKm2": 4212,
+   "overlapPct": 0.119,
+   "gapKm2": 575431,
+   "gapPct": 16.23
   },
   {
    "a": "AR",
    "b": "IN",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 49068,
-   "gapPct": 1.39
+   "gapKm2": 11302,
+   "gapPct": 0.32
   },
   {
    "a": "EA",
    "b": "AU",
-   "overlapKm2": 58345,
-   "overlapPct": 0.653,
-   "gapKm2": 1927869,
-   "gapPct": 21.58
+   "overlapKm2": 44206,
+   "overlapPct": 0.494,
+   "gapKm2": 1892349,
+   "gapPct": 21.16
   },
   {
    "a": "IN",
    "b": "AU",
    "overlapKm2": 0,
    "overlapPct": 0,
-   "gapKm2": 311180,
-   "gapPct": 7.05
+   "gapKm2": 303297,
+   "gapPct": 6.84
   },
   {
    "a": "IN",
    "b": "AN",
-   "overlapKm2": 14035,
-   "overlapPct": 0.318,
-   "gapKm2": 1094521,
-   "gapPct": 24.8
+   "overlapKm2": 16313,
+   "overlapPct": 0.368,
+   "gapKm2": 1209934,
+   "gapPct": 27.27
   },
   {
    "a": "AU",
    "b": "AN",
-   "overlapKm2": 10171,
-   "overlapPct": 0.114,
-   "gapKm2": 844736,
-   "gapPct": 9.45
+   "overlapKm2": 6547,
+   "overlapPct": 0.073,
+   "gapKm2": 869491,
+   "gapPct": 9.72
   }
  ],
+ "indiaAsiaOverlapPct": {
+  "0": 0,
+  "5": 0,
+  "10": 0,
+  "20": 0,
+  "30": 0,
+  "35": 0,
+  "40": 0,
+  "45": 4.125,
+  "50": 0.337,
+  "55": 0.626,
+  "60": 0.07
+ },
  "keyPlaces": {
   "pangaea": {
-   "atlanticNorthKm": 1821,
-   "atlanticSouthKm": 1227,
-   "deccanLat": -4.3,
-   "indiaToAsiaKm": 2996
+   "atlanticNorthKm": 2050,
+   "atlanticSouthKm": 1036,
+   "deccanLat": -4.6,
+   "indiaToAsiaKm": 3117
   },
   "breaking": {
-   "atlanticNorthKm": 2081,
-   "atlanticSouthKm": 1227,
-   "deccanLat": -6.9,
-   "indiaToAsiaKm": 3338
+   "atlanticNorthKm": 2301,
+   "atlanticSouthKm": 1036,
+   "deccanLat": -7.2,
+   "indiaToAsiaKm": 3450
   },
   "wide": {
-   "atlanticNorthKm": 3734,
-   "atlanticSouthKm": 1781,
-   "deccanLat": -34.5,
-   "indiaToAsiaKm": 6294
+   "atlanticNorthKm": 3863,
+   "atlanticSouthKm": 1849,
+   "deccanLat": -34.7,
+   "indiaToAsiaKm": 6362
   },
   "dinosaurs": {
-   "atlanticNorthKm": 4467,
-   "atlanticSouthKm": 2926,
-   "deccanLat": -19.1,
-   "indiaToAsiaKm": 4374
+   "atlanticNorthKm": 4551,
+   "atlanticSouthKm": 3014,
+   "deccanLat": -15.5,
+   "indiaToAsiaKm": 4067
   },
   "today": {
    "atlanticNorthKm": 5798,
@@ -658,6 +661,6 @@
    "indiaToAsiaKm": 0
   }
  },
- "maxStepDegPer0_5Ma": 1.335,
+ "maxStepDegPer0_5Ma": 1.031,
  "maxStepWho": "IN@57"
 }

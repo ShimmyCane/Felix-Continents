@@ -131,7 +131,7 @@
     function setTargets(list) {
       var G = S.game;
       G.targets = (list || []).filter(function (id) { return CONTINENTS.indexOf(id) >= 0; });
-      G.idx = 0; G.locked = false; G.misses = 0; G.correct = 0; G.finished = false; stopPulse(); highlight(null); renderChip();
+      G.round = (G.round || 0) + 1; G.idx = 0; G.locked = false; G.misses = 0; G.correct = 0; G.finished = false; stopPulse(); highlight(null); renderChip();
     }
     function gameTap(info) {
       var G = S.game, t = target(); if (!t || G.finished || G.locked) return;
@@ -146,8 +146,10 @@
         } else {
           ui.toast(fill((C.right && C.right.continent) || 'Yes! That is {name}.', contShort(t)), { ms: 1500 });
           g.flyTo(t, { zoom: 1.35, ms: reduced() ? 0 : 700 });
+          var round = G.round;
           later(1500, function () {
-            G.idx++; G.locked = false; renderChip(); announce();
+            if (round !== G.round || G.finished) return;
+            G.idx = Math.min(G.idx + 1, G.targets.length - 1); G.locked = false; renderChip(); announce();
             g.setView({ zoom: 1 }, { ms: reduced() ? 0 : 600 });
           });
         }
