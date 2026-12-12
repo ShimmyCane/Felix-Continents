@@ -13,6 +13,7 @@ function load(files) {
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
   files.forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+  ctx.window.__global = ctx;
   return ctx.window;
 }
 
@@ -33,19 +34,19 @@ const lonlatOk = p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'num
 const near = (p, lon, lat, tol) => Math.abs(p[0] - lon) <= tol && Math.abs(p[1] - lat) <= tol;
 
 // ---------- counts ----------
-t.eq(F.landmarks.length >= 52, true, 'at least 52 landmarks (' + F.landmarks.length + ')');
+t.ok(F.landmarks.length >= 52, 'at least 52 landmarks (' + F.landmarks.length + ')');
 CONTINENTS.forEach(c => {
   const n = F.landmarks.filter(l => l.continent === c).length;
   t.ok(c === 'antarctica' ? n >= 4 : n >= 8, c + ' has enough landmarks (' + n + ')');
 });
-t.eq(F.rivers.length, 12, '12 rivers');
-t.eq(F.volcanoes.length, 25, '25 volcanoes');
-t.eq(F.quakes.length, 15, '15 quakes');
-t.eq(F.boundaries.length, 16, '16 boundaries');
+t.eq('12 rivers', F.rivers.length, 12);
+t.eq('25 volcanoes', F.volcanoes.length, 25);
+t.eq('15 quakes', F.quakes.length, 15);
+t.eq('16 boundaries', F.boundaries.length, 16);
 
 // ---------- unique ids ----------
 const ids = [].concat(F.landmarks, F.rivers, F.volcanoes, F.quakes, F.boundaries).map(e => e.id);
-t.eq(new Set(ids).size, ids.length, 'all ids are unique across the five lists');
+t.eq('all ids are unique across the five lists', new Set(ids).size, ids.length);
 
 // ---------- landmarks ----------
 F.landmarks.forEach(l => {
@@ -58,7 +59,7 @@ F.landmarks.forEach(l => {
   t.ok(words(l.blurb) <= 12, w0 + 'blurb at most 12 words (' + words(l.blurb) + ')');
   t.ok(!l.fact || words(l.fact) <= 14, w0 + 'fact at most 14 words');
   t.ok(l.level >= 1 && l.level <= 3 && ZOOM[l.level] === l.minZoom, w0 + 'level matches minZoom');
-  if (l.kind === 'wonder') t.eq(l.level, 3, w0 + 'wonders are level 3');
+  if (l.kind === 'wonder') t.eq(w0 + 'wonders are level 3', l.level, 3);
   if (l.since !== undefined || l.until !== undefined) {
     t.ok(l.kind === 'mountain' || l.kind === 'volcano', w0 + 'since/until only on mountains or volcanoes');
     t.ok(typeof l.since === 'number' && l.since > 0 && (l.until === undefined || (l.until >= 0 && l.until <= l.since)), w0 + 'since/until sane');
@@ -132,14 +133,14 @@ t.ok(near(pin('kilimanjaro').lonlat, 37.36, -3.07, 0.05), 'Kilimanjaro');
 t.ok(near(pin('fuji').lonlat, 138.73, 35.36, 0.05), 'Fuji');
 t.ok(near(pin('vinson').lonlat, -85.62, -78.53, 0.05), 'Vinson');
 t.ok(near(pin('uluru').lonlat, 131.04, -25.34, 0.05), 'Uluru');
-t.eq(pin('everest').since, 50, 'Everest since 50 Ma');
-t.eq(pin('fuji').since, 0.1, 'Fuji since 0.1 Ma');
+t.eq('Everest since 50 Ma', pin('everest').since, 50);
+t.eq('Fuji since 0.1 Ma', pin('fuji').since, 0.1);
 
 // ---------- every land pin falls on the right continent and plate (needs the real land.js) ----------
 try {
   const land = load(['vendor/d3-array.min.js', 'vendor/d3-geo.min.js', 'js/data/land.js']);
   const geo = land.FC.data.landGeo && land.FC.data.landGeo('lo');
-  const d3 = land.d3;
+  const d3 = land.__global.d3;
   if (!geo || !d3 || !geo.countries) throw new Error('land.js is still a placeholder');
   const feats = geo.countries.features || geo.countries;
   const EXEMPT = { reef: 1, lake: 1 };
@@ -150,8 +151,8 @@ try {
     const hit = feats.filter(f => d3.geoContains(f, p))[0];
     if (!hit) { t.ok(false, id + ': pin is inside some country polygon'); return; }
     checked++;
-    if (continent) t.eq(hit.properties.continent, continent, id + ': continent matches land.js (' + hit.properties.country + ')');
-    if (strictPlate) t.eq(hit.properties.plate, plate, id + ': plate matches land.js (' + hit.properties.country + ')');
+    if (continent) t.eq(id + ': continent matches land.js (' + hit.properties.country + ')', hit.properties.continent, continent);
+    if (strictPlate) t.eq(id + ': plate matches land.js (' + hit.properties.country + ')', hit.properties.plate, plate);
   };
   F.landmarks.forEach(l => check(l.id, l.kind, l.lonlat, l.continent, l.plate, true));
   F.volcanoes.forEach(v => check(v.id, 'volcano', v.lonlat, null, v.plate, v.plate !== 'PA'));
