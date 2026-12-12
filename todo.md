@@ -94,4 +94,4 @@ Orchestrator review of wave 1 (me, before wave 2):
 
 ## Status line
 
-2026-12-11 17:00 UTC: wave 1 running (D1, D3, D4, G1, X1, U1), D2 running. The research agents R-A and R-B were stuck on an approval prompt for an environment tool; they have been told to carry on with web search and Wikipedia only (this session cannot open most official sites; see convo question 7b). Nothing from wave 1 has been committed yet.
+2026-12-12: all five worlds built and pushed; tests pass except globe pole-ink and frame-time checks. Remaining: content review, a11y/offline QA, link check, globe centre offset.

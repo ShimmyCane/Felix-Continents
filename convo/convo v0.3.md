@@ -88,8 +88,32 @@ Your message came through voice dictation, so some words were unclear. This is h
 
 ## 7. What I decided on your behalf
 
-(Filled in at the end of the build: every assumption a reviewer would want to veto.)
+- Five worlds, not versions: Our Planet, Moving Land, Shaky Ground, Land & Life, Sun Wind & Rain. Old V1 to V5 are in `archive/`.
+- New vector globe engine (question 16). No three.js, no network, works from `file://`.
+- Gentle mode is on by default; links for grown-ups sit behind a 1.5 second press-and-hold; read-aloud is a button.
+- "More gases" in your message was taken to mean volcano gases and steam (Shaky Ground). Tell me if you meant something else.
+- Your earthquake is deliberately not named or pinned anywhere in this public repo.
+- Nothing was written to the family database. Notes 3 and 6 stay open until you say.
+- Lakes are not cut out of the land data; there is no separate Pacific plate; the Köppen colours are kept with licence "unclear" (question 19).
+- Small extra steps: the Land, Sun and Moving worlds each end with a short "bridge" step to the next world.
 
 ## 8. What was built, what was not
 
-(Filled in at the end of the build: done, partly done, not done, with the proof.)
+Built and passing their own tests (headless Chromium, real touch at 1180x820, 768x1024, 390x844): globe engine, slice-of-the-Earth toy, app shell, land / biome / landmark / drift data, all five worlds with lessons, research folder.
+Known gaps:
+- Globe test: 5 of 78 checks fail (four pole-ink metric checks that screenshots do not confirm, and a software frame-time check). Real iPad speed is untested.
+- Zoom buttons overlap the globe on a phone, and the tray covers the lower globe at 1180x820; needs a centre offset in the globe code.
+- Fast double taps can drop the second tap.
+- Moving Land: Madagascar and Red Sea fits are weak; the card says 2,500 km Atlantic growth but the drawing shows about 1,900 km (pick one). Land is coloured by plate so Europe and Asia share a colour.
+- Sinai counts as Africa when tapped.
+- Research links are mostly unverified ("search" status): official sites cannot be opened from my sandbox (question 7b).
+- Some plant and animal facts on Land & Life cards, and the Oceania reef line, are common knowledge, not sourced from `research/`.
+- Plate-boundary lines are hand-drawn (about 2 degrees error). Only the Africa to South America rotation is published; others are my fits.
+- Not done: content/reading-level review (C1), accessibility and offline QA pass, link check.
+
+More questions from the agents:
+24. Should the "Safe" button in Shaky Ground stay visible all the time, or only after the last step?
+25. Moving Land card says Atlantic grows about 2,500 km in 100 million years but the drawing is about 1,900 km. Which number should win?
+26. Is "grows about as fast as a fingernail" fine for the ridge (about 2.5 cm a year)?
+27. Biome and plant/animal cards use some common-knowledge facts. OK, or do you want each sourced?
+    A:
