@@ -245,14 +245,17 @@ function refit(geo) {
   const poses = () => { const P = { AF: M.qIdentity() }; ORDER.forEach((id) => { if (id !== 'AF') P[id] = M.qMul(P[PARENT[id]], rel[id]); }); return P; };
   const cen = {}; { const P0 = poses(); PLATES.forEach((id) => { const s = [0, 0, 0]; let n = 0; for (let j = 0; j < rast.H; j += 6) for (let i = 0; i < rast.W; i += 6) if (rast.ras[j * rast.W + i] === PLATES.indexOf(id) + 1) { const v = M.toVec(-180 + (i + 0.5) * 360 / rast.W, 90 - (j + 0.5) * 180 / rast.H); s[0] += v[0]; s[1] += v[1]; s[2] += v[2]; n++; } cen[id] = M.toLonLat(s); });
     ids.forEach((id) => { cen[id + '0'] = M.qRotateLonLat(P0[id], cen[id]); }); }
-  const leash = { SA: 3, NA: 5, EA: 7, GL: 6, AN: 10, MG: 6, AR: 7, IN: 14, AU: 14 };
+  const leash = { SA: 3, NA: 4, EA: 4, GL: 4, AN: 5, MG: 5, AR: 4, IN: 6, AU: 6 };
+  const NEIGHBOURS = [['NA', 'AF'], ['SA', 'AF'], ['NA', 'SA'], ['NA', 'GL'], ['NA', 'EA'], ['GL', 'EA'], ['EA', 'AF'], ['AR', 'AF'], ['AR', 'EA'], ['MG', 'AF'], ['MG', 'IN'], ['MG', 'AN'],
+    ['AN', 'AF'], ['AN', 'SA'], ['IN', 'AN'], ['AU', 'AN'], ['IN', 'AU'], ['IN', 'AF'], ['SA', 'AN']];
   const total = (grid) => {
-    const P = poses(), mk = masks(grid, rast, P), any = new Uint8Array(grid.n); let ov = 0;
-    PLATES.forEach((A, a) => { for (let k = 0; k < grid.n; k++) any[k] |= mk[A][k]; for (let b = a + 1; b < 10; b++) ov += areaOf(grid, mk[A], mk[PLATES[b]]); });
+    const P = poses(), mk = masks(grid, rast, P), any = new Uint8Array(grid.n), dil = {}; let ov = 0, gap = 0;
+    PLATES.forEach((A, a) => { for (let k = 0; k < grid.n; k++) any[k] |= mk[A][k]; for (let b = a + 1; b < 10; b++) ov += areaOf(grid, mk[A], mk[PLATES[b]]); dil[A] = dilate(grid, mk[A], 300); });
+    NEIGHBOURS.forEach((pr) => { const x = dil[pr[0]], y = dil[pr[1]]; for (let k = 0; k < grid.n; k++) if (!any[k] && x[k] && y[k]) gap += grid.area[k]; });
     let pen = 0; ids.forEach((id) => { const d = M.distance(M.qRotateLonLat(P[id], cen[id]), cen[id + '0']); if (d > leash[id]) pen += 1e6 * (d - leash[id]) ** 2; });
-    return 30 * ov + closingGap(grid, any, 300) + pen;
+    return 30 * ov + gap + 0.2 * closingGap(grid, any, 300) + pen;
   };
-  [[makeGrid(180), 3, 40, 4, 1], [makeGrid(360), 3, 40, 1.5, 0.2]].forEach((st) => {
+  [[makeGrid(360), 4, 40, 1.5, 0.2], [makeGrid(720), 2, 30, 0.6, 0.1]].forEach((st) => {
     const [grid, rounds, its, s0, s1] = st; let best = total(grid);
     for (let r = 0; r < rounds; r++) { ids.forEach((id) => { for (let t = 0; t < its; t++) {
       const s = s0 * Math.pow(s1 / s0, (r * its + t) / (rounds * its)), old = rel[id];
