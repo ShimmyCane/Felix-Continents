@@ -95,3 +95,16 @@ Orchestrator review of wave 1 (me, before wave 2):
 ## Status line
 
 2026-12-12: all five worlds built and pushed; tests pass except globe pole-ink and frame-time checks. Remaining: content review, a11y/offline QA, link check, globe centre offset.
+
+## Round 9 (from Jimmy's answers to convo v0.3, 2026-12-12)
+
+- [x] LICENSE: GPL-3.0 (keep all); THIRD-PARTY.md updated
+- [x] fc_notes: both open notes marked done (read back)
+- [x] Note for the Index follow-up: `docs/note-for-index-reaper.md`
+- [x] Hosts list for approval: `research/hosts_to_allow.md`
+- [ ] Earth-systems research and model spec (winds, currents, El Niño, terrain, sun distance, moon, living things) in `research/06_earth_systems/`; replaces Köppen data with our own procedural climate (also fixes the licence doubt)
+- [ ] Ice ages, eruptions, Moon impact, Rodinia: animate as stops on Our Planet / the time machine (not extra worlds)
+- [ ] Atlantic growth figure: research and make card and drawing agree
+- [ ] Source or trim common-knowledge facts on cards
+- [ ] Cities when zoomed past a level
+- Later (Jimmy said later): questions 8 to 11, 24

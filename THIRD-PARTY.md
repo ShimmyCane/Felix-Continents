@@ -1,7 +1,7 @@
 # Third-party code and data
 
 Everything here is open licence. The page loads no code or data from the network: all of it is in this repo, so `index.html` works from `file://`.
-The licence of this repo itself is an open question (see `convo/convo v0.3.md`): `schematic.md` round 7 says GPL-3.0 and a `LICENSE` file, but no `LICENSE` file has ever been committed.
+This repo is GPL-3.0 (`LICENSE`, chosen by Jimmy 2026-12-12).
 
 ## Used by the new app (round 8)
 
