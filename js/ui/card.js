@@ -29,9 +29,13 @@
       left = dom.clamp(a.x - w / 2, m, Math.max(m, vw - w - m));
       var above = a.y - h - 20 >= top;
       var below = a.y + 20 + h <= vh - m;
-      if (above || below) {
-        t = above ? a.y - h - 20 : a.y + 20;
-        el.classList.add(above ? 'tail-down' : 'tail-up');
+      var obs = ['guide', 'tray'].map(function (id) { var o = dom.$(id); return o && !o.hidden && o.offsetWidth ? o.getBoundingClientRect() : null; }).filter(Boolean);
+      var clear = function (tt) { return obs.every(function (q) { return tt >= q.bottom + 4 || tt + h <= q.top - 4 || left >= q.right + 4 || left + w <= q.left - 4; }); };
+      var tAbove = a.y - h - 20, tBelow = a.y + 20;
+      var useAbove = above && clear(tAbove), useBelow = below && clear(tBelow);       // never sit on the guide's Next button
+      if (useAbove || useBelow) {
+        t = useAbove ? tAbove : tBelow;
+        el.classList.add(useAbove ? 'tail-down' : 'tail-up');
         el.style.setProperty('--tail-x', dom.clamp(a.x - left, 28, w - 28) + 'px');
         el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(t) + 'px';
         return;

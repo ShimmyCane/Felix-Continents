@@ -52,6 +52,16 @@ async function contrast(page, pairs) {
   }, pairs);
 }
 
+/* the shell is tested against stand-in worlds (FC.ui.placeholderWorld) so it does not depend on any real lesson text */
+async function useStubWorlds(page) {
+  await page.evaluate(() => {
+    ['planet', 'moving', 'shaky', 'land', 'weather'].forEach(id => { const old = FC.worlds.get(id) || {};
+      FC.worlds.register({ id, title: old.title || id, emoji: old.emoji, tagline: old.tagline, color: old.color, enter(ctx) { FC.ui.placeholderWorld(ctx, id); }, exit() {} }); });
+    FC.app.go('planet', { force: true });
+  });
+  await page.waitForTimeout(300);
+}
+
 (async () => {
   const browser = await launch();
   try {
@@ -73,6 +83,7 @@ async function contrast(page, pairs) {
       const dock = await rectOf(page, '.dock'), tray = await rectOf(page, '.tray'), toast = await rectOf(page, '.toast');
       R.ok(size + ': tray above dock', tray.b <= dock.t - 8, tray.b + ' vs ' + dock.t);
       R.ok(size + ': toast above dock', toast.b <= dock.t, toast.b + ' vs ' + dock.t);
+      await page.waitForTimeout(350);   // let the pop-in animation (overshoots to 1.025) finish before measuring
       const guide = await rectOf(page, '.guide');
       if (size === 'ipadLandscape') R.ok('landscape: guide max 38% wide, not over globe centre', guide.w <= vp.width * 0.38 + 1 && guide.r < vp.width / 2 - 50, JSON.stringify(guide));
       else R.ok(size + ': guide spans the top', guide.w >= vp.width - 40 && guide.t < 80, JSON.stringify(guide));
@@ -96,6 +107,7 @@ async function contrast(page, pairs) {
     /* ---- 2. worlds, dock, guide, dots, lesson, finale, passport, go-further ---- */
     {
       const { ctx, page, errors } = await open(browser, 'ipadLandscape');
+      await useStubWorlds(page);
       const ids = await page.evaluate(() => [...document.querySelectorAll('.dock-btn')].map(b => b.dataset.world));
       R.eq('dock order', ids, ['planet', 'moving', 'shaky', 'land', 'weather']);
       R.eq('starts on planet', await page.evaluate(() => __fc.world()), 'planet');
@@ -237,7 +249,7 @@ async function contrast(page, pairs) {
       await page.click('.panel[data-panel="version"] .panel-head');
       R.eq('version', await text(page, '#versionText'), '0.5.0');
       // grown-ups: links with the same gate, start again with a confirm
-      await page.evaluate(() => { FC.data.lessons.planet = { goFurther: [{ type: 'read', title: 'Drawer link', source: 'x.org', url: 'https://x.org/' }], grownups: { goal: 'Know the continents', misconceptions: ['A'], ask: ['B?'] } }; });
+      await page.evaluate(() => { FC.data.lessons.planet = Object.assign({}, FC.data.lessons.planet, { goFurther: [{ type: 'read', title: 'Drawer link', source: 'x.org', url: 'https://x.org/' }], grownups: { goal: 'Know the continents', misconceptions: ['A'], ask: ['B?'] } }); });
       await page.click('.panel[data-panel="grownups"] .panel-head'); await page.click('.panel[data-panel="grownups"] .panel-head'); await page.click('.panel[data-panel="grownups"] .panel-head');
       R.ok('grown-ups: curriculum and gated link', await page.evaluate(() => /Know the continents/.test(document.getElementById('grownupsBody').textContent) && !!document.querySelector('#grownupsBody .hold-btn')));
       await page.evaluate(() => FC.ui.passport.stamp('planet'));
@@ -316,11 +328,13 @@ async function contrast(page, pairs) {
     /* ---- 6. reduced motion ---- */
     {
       const { ctx, page } = await open(browser, 'ipadLandscape', { reduced: true });
+      await useStubWorlds(page);
       R.ok('device reduced motion -> setting on, class on, no spin', await page.evaluate(() => FC.settings.S.reduceMotion === 1 && document.documentElement.classList.contains('reduce-motion') && __globeCalls.filter(c => c.fn === 'setAutoSpin').pop().args[0] === false));
       await page.click('[data-slot="nav-next"]');
       R.ok('no pop animation, no confetti', await page.evaluate(() => { FC.ui.confetti(100, 100); return getComputedStyle(document.getElementById('guide')).animationName === 'none' && FC.ui.confetti.count() === 0; }));
       await ctx.close();
       const b = await open(browser, 'ipadLandscape');
+      await useStubWorlds(b.page);
       R.ok('normal: confetti appears then ends', await b.page.evaluate(() => { FC.ui.confetti(100, 100); return FC.ui.confetti.count() > 0; }));
       await b.page.waitForTimeout(1700);
       R.eq('confetti is gone after about 1.2 s', await b.page.evaluate(() => FC.ui.confetti.count()), 0);
@@ -333,6 +347,7 @@ async function contrast(page, pairs) {
     /* ---- 7. keyboard order and focus ring, contrast ---- */
     {
       const { ctx, page } = await open(browser, 'ipadLandscape');
+      await useStubWorlds(page);
       const seen = [];
       for (let i = 0; i < 16; i++) {
         await page.keyboard.press('Tab');
@@ -357,7 +372,7 @@ async function contrast(page, pairs) {
       await page.keyboard.press('Escape');
       await page.evaluate(() => FC.ui.goFurther.show([{ type: 'read', title: 'T', source: 'S', url: 'https://a.org/', level: 'eli5', minutes: 3, note: 'N' }, { type: 'make', title: 'M', url: 'https://b.org/' }, { type: 'watch', title: 'W', url: 'https://c.org/' }, { type: 'ask', title: 'Why is the sea salty?', note: 'Ask out loud.' }, { type: 'read', title: 'Bad', url: 'javascript:alert(1)' }]));
       R.eq('contrast: go further', await contrast(page, [['title', '.gf-title'], ['source', '.gf-source'], ['note', '.gf-note'], ['chip', '.chip'], ['hold', '.hold-label'], ['kind', '.gf-kind']]), []);
-      R.eq('sheet: 5 cards, 3 hold buttons (ask and bad url have none)', await page.evaluate(() => [document.querySelectorAll('.gf-card').length, document.querySelectorAll('.hold-btn').length, [...document.querySelectorAll('.gf-kind')].map(k => k.textContent.trim()).join('|')]), [5, 3, '📖Read|🧪Make|🎬Watch|💬Ask|💬Ask']);
+      R.eq('sheet: 5 cards, 3 hold buttons (ask and bad url have none)', await page.evaluate(() => [document.querySelectorAll('.gf-sheet .gf-card').length, document.querySelectorAll('.gf-sheet .hold-btn').length, [...document.querySelectorAll('.gf-sheet .gf-kind')].map(k => k.textContent.trim()).join('|')]), [5, 3, '📖Read|🧪Make|🎬Watch|💬Ask|💬Ask']);
       R.ok('sheet: no sideways scroll', await noHScroll(page));
       await ctx.close();
     }
@@ -365,6 +380,7 @@ async function contrast(page, pairs) {
     /* ---- 8. touch (CDP touch events): dock, gear, zoom, next, hold gate ---- */
     {
       const { ctx, page } = await open(browser, 'ipadLandscape', { touch: true });
+      await useStubWorlds(page);
       const tap = async sel => { const r = await rectOf(page, sel); await page.touchscreen.tap(r.l + r.w / 2, r.t + r.h / 2); };
       await tap('.dock-btn[data-world="moving"]');
       R.eq('touch: dock tap switches world', await page.evaluate(() => __fc.world()), 'moving');

@@ -100,7 +100,7 @@ async function lesson(browser, sizeName) {
   await sh('3_mountain');
   await tapLL(page, 37.36, -3.07, 2);                            // Kilimanjaro
   R.eq(T + 'mountain pin tap counted', (await st(page)).mountainTaps, 1);
-  R.ok(T + 'Kilimanjaro card shows the height from facts.md', await page.evaluate(() => /5,895/.test(document.getElementById('infoCard').textContent)));
+  { const ct = await page.evaluate(() => document.getElementById('infoCard').textContent + '|hidden=' + document.getElementById('infoCard').hidden); R.ok(T + 'Kilimanjaro card shows the height from facts.md', /5,895/.test(ct), ct); }
   await sh('4_mountain_card');
   await waitStep(page, 3); R.ok(T + 'step 2 done', true);
   /* step 3: plain */

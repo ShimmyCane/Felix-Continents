@@ -121,12 +121,13 @@
     var speak = I.label + '. Plants: ' + I.plants.join(', ') + '. Animals: ' + I.animals.join(', ').replace(/[^\x20-\x7e]/g, '').replace(/\s+,/g, ',') + '. Weather: ' + I.weather + (I.extra ? ' ' + I.extra : '');
     ui.card.show({ title: t.name || I.label, emoji: t.emoji, color: t.color, body: body, anchor: S.mode === 'finds' || S.mode === 'match' ? null : canvasXY(info), speak: speak });
     S.cardCount++;
-    if (S.mode === 'finds') S.after(2600, function () { if (ui.card.isOpen()) ui.card.hide(); });
+    var mine = S.cardSeq = (S.cardSeq || 0) + 1;                  // an old timer must not close a newer card
+    if (S.mode === 'finds') S.after(2600, function () { if (S && S.cardSeq === mine && ui.card.isOpen()) ui.card.hide(); });
   }
   function mountainCard(it, info) {
     var t = th().mountain || {}, lm = it.lm || {}, body = '<p>' + (lm.blurb || 'A very high, steep part of the land.') + '</p>' + (TALL_FACT[it.id] && lm.fact ? '<p>' + lm.fact + '</p>' : '');
     FC.ui.card.show({ title: lm.name || 'Mountain', emoji: '⛰️', color: t.color, body: body, anchor: canvasXY(info) });
-    S.mountainTaps++;
+    S.mountainTaps++; S.cardSeq = (S.cardSeq || 0) + 1;
   }
 
   /* ----- the hint pulse: a pulsing pin on the right answer ----- */
