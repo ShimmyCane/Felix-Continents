@@ -131,13 +131,13 @@
     function setTargets(list) {
       var G = S.game;
       G.targets = (list || []).filter(function (id) { return CONTINENTS.indexOf(id) >= 0; });
-      G.idx = 0; G.misses = 0; G.correct = 0; G.finished = false; stopPulse(); highlight(null); renderChip();
+      G.idx = 0; G.locked = false; G.misses = 0; G.correct = 0; G.finished = false; stopPulse(); highlight(null); renderChip();
     }
     function gameTap(info) {
-      var G = S.game, t = target(); if (!t || G.finished) return;
+      var G = S.game, t = target(); if (!t || G.finished || G.locked) return;
       var c = continentOf(info, true);
       if (c === t) {
-        stopPulse(); G.misses = 0; G.correct++; play('chime');
+        stopPulse(); G.misses = 0; G.correct++; G.locked = true; play('chime');
         ui.confetti(screenPos(info).x, screenPos(info).y, { count: 14 });
         highlight(t); later(900, function () { highlight(null); });
         if (G.correct >= G.targets.length) {
@@ -147,7 +147,7 @@
           ui.toast(fill((C.right && C.right.continent) || 'Yes! That is {name}.', contShort(t)), { ms: 1500 });
           g.flyTo(t, { zoom: 1.35, ms: reduced() ? 0 : 700 });
           later(1500, function () {
-            G.idx++; renderChip(); announce();
+            G.idx++; G.locked = false; renderChip(); announce();
             g.setView({ zoom: 1 }, { ms: reduced() ? 0 : 600 });
           });
         }

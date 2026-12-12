@@ -75,7 +75,7 @@
     '.w-shaky-seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}',
     '.w-shaky-seg button{min-height:52px;min-width:52px;padding:0 12px;font-size:17px;display:inline-flex;align-items:center;gap:6px}',
     '.w-shaky-seg button.is-on{background:var(--sun)}',
-    '@media (max-width:520px){.w-shaky-seg .t{display:none}.w-shaky-chip{font-size:15px;padding:0 9px}.w-shaky-move{font-size:16px}.w-shaky-move .e{font-size:24px}}',
+    '@media (max-width:520px){.w-shaky-seg{gap:5px}.w-shaky-seg button{min-width:44px;padding:0 6px}.w-shaky-moves{gap:5px}.w-shaky-move{padding:0 3px;gap:3px;font-size:15px!important}.w-shaky-seg .t{display:none}.w-shaky-chip{font-size:15px;padding:0 9px}.w-shaky-move{font-size:16px}.w-shaky-move .e{font-size:24px}}',
     '@media (prefers-reduced-motion:reduce){.w-shaky-scene.is-shaking .w-shaky-world{animation:none}.w-shaky-move.is-pulse{animation:none;background:var(--sun)}}'
   ].join('\n');
 
@@ -180,7 +180,7 @@
       var bottom = (br ? br.top : vh - 120) - 10, right = vw - m - (zr ? zr.width + 18 : 0);
       var cands = [], a;
       a = { l: m, t: Math.max(top + 4, gr ? gr.bottom + 8 : 0), r: right, b: bottom }; cands.push(a);
-      if (gr) cands.push({ l: gr.right + 12, t: top + 4, r: right, b: bottom });
+      if (gr) cands.push({ l: gr.right + 16, t: top + 4, r: right, b: bottom });
       var best = null, bs = -1;
       cands.forEach(function (c) { var w = c.r - c.l, hh = c.b - c.t; if (w < 160 || hh < 120) return; var sc = Math.min(w / 1000, hh / 700); if (sc > bs) { bs = sc; best = c; } });
       if (!best) best = { l: m, t: top + 4, r: vw - m, b: Math.max(top + 140, bottom) };
@@ -189,7 +189,7 @@
       st.fitRect = { l: best.l, t: best.t, w: w, h: hh };
       if (st.toy) st.toy.resize();
     }
-    function refit() { if (st.fitRaf) return; st.fitRaf = requestAnimationFrame(function () { st.fitRaf = 0; if (S === st) fit(); }); }
+    function refit() { setTimeout(function () { if (S === st && st.fitRaf === 0) fit(); }, 450); if (st.fitRaf) return; st.fitRaf = requestAnimationFrame(function () { st.fitRaf = 0; if (S === st) fit(); }); }
     st.refit = refit; st.fit = fit;
     window.addEventListener('resize', refit);
     ctx.cleanup(function () { window.removeEventListener('resize', refit); });

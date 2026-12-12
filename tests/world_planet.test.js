@@ -20,8 +20,9 @@ const step = page => page.evaluate(() => window.__fc.step());
 const waitStep = (page, n) => page.waitForFunction(n => window.__fc.step() === n, n, { timeout: 5000 }).then(() => true, () => false);
 const view = (page, lon, lat, zoom) => page.evaluate(([lo, la, z]) => window.__fc.globe.setView({ lon: lo, lat: la, zoom: z }, { ms: 0 }), [lon, lat, zoom]);
 const proj = (page, lon, lat) => page.evaluate(([lo, la]) => { const p = window.__fc.globe.project([lo, la]); const r = document.getElementById('globe').getBoundingClientRect(); return p ? [r.left + p[0], r.top + p[1]] : null; }, [lon, lat]);
+let tapN = 0;
 async function tapPlace(page, lon, lat, zoom) {          // centre the place, then touch it
-  await view(page, lon, lat, zoom || 1); await page.waitForTimeout(80);
+  await page.waitForTimeout(450); tapN++; await view(page, lon + (tapN % 2 ? 14 : -14), lat, zoom || 1); await page.waitForTimeout(80);
   const p = await proj(page, lon, lat); if (!p) return null; await tap(page, p[0], p[1]); return p;
 }
 const cardTitle = page => page.evaluate(() => { const c = document.getElementById('infoCard'); return c && !c.hidden ? (c.querySelector('.info-title') || {}).textContent : null; });
@@ -68,6 +69,7 @@ async function playLesson(browser, size) {
     await page.waitForTimeout(i ? 1700 : 100);
     await tapPlace(page, c[0], c[1], 1);
     await page.waitForTimeout(150);
+    if (process.env.DBG) console.log(key, seq[i], JSON.stringify(await page.evaluate(() => window.__fc.planet.game())), await page.evaluate(() => window.__fc.planet.state().tapLog.slice(-2)));
   }
   const gm = await page.evaluate(() => window.__fc.planet.game());
   R.ok(key + ': game finished after five correct', gm.finished && gm.correct === 5, JSON.stringify(gm));

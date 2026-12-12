@@ -119,8 +119,9 @@
     if (!ui || !ui.card) return;
     var body = '<p><b>Plants:</b> ' + I.plants.join(', ') + '</p><p><b>Animals:</b> ' + I.animals.join(', ') + '</p><p><b>Weather:</b> ' + I.weather + '</p>' + (I.extra ? '<p>' + I.extra + '</p>' : '');
     var speak = I.label + '. Plants: ' + I.plants.join(', ') + '. Animals: ' + I.animals.join(', ').replace(/[^\x20-\x7e]/g, '').replace(/\s+,/g, ',') + '. Weather: ' + I.weather + (I.extra ? ' ' + I.extra : '');
-    ui.card.show({ title: t.name || I.label, emoji: t.emoji, color: t.color, body: body, anchor: canvasXY(info), speak: speak });
+    ui.card.show({ title: t.name || I.label, emoji: t.emoji, color: t.color, body: body, anchor: S.mode === 'finds' || S.mode === 'match' ? null : canvasXY(info), speak: speak });
     S.cardCount++;
+    if (S.mode === 'finds') S.after(2600, function () { if (ui.card.isOpen()) ui.card.hide(); });
   }
   function mountainCard(it, info) {
     var t = th().mountain || {}, lm = it.lm || {}, body = '<p>' + (lm.blurb || 'A very high, steep part of the land.') + '</p>' + (TALL_FACT[it.id] && lm.fact ? '<p>' + lm.fact + '</p>' : '');
