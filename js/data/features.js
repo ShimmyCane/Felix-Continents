@@ -166,7 +166,7 @@
     L('aoraki', 'mountain', 'Aoraki / Mount Cook', 170.14, -43.6, 'oceania', 'AU', '🏔️', 2,
       'Aoraki is the tallest peak in New Zealand.', { since: 5 }),
     L('great-barrier-reef', 'reef', 'Great Barrier Reef', 148.0, -18.5, 'oceania', 'AU', '🐠', 1,
-      'The Great Barrier Reef is a huge reef full of colourful fish.', { fact: 'It stretches about 2,300 kilometres.' }),
+      'The Great Barrier Reef is a huge reef home to more than 1,500 kinds of fish.', { fact: 'It stretches about 2,300 kilometres.' }),
     L('daintree', 'forest', 'Daintree Rainforest', 145.4, -16.2, 'oceania', 'AU', '🌴', 2,
       'The Daintree is one of the oldest rainforests on Earth.'),
     L('simpson-desert', 'desert', 'Simpson Desert', 137.4, -24.57, 'oceania', 'AU', '🏜️', 2,

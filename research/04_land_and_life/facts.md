@@ -61,3 +61,22 @@ Meanings and thresholds: L-01 to L-13 (Wikipedia, fetched). Biome order and ids:
 **Honest limits (say them on the About card).** This is climate, not land cover: farms, towns and mountains are not shown. Köppen classes describe usual weather, so the edges are blurry, and any one place may differ. Mountains are pins, not a colour.
 
 **Flagged for the owner.** (1) D4's grid is Kottek/Rubel 1986 to 2010 and its licence status is "unclear" (L-15). Beck et al. 2018 (L-14) offers a 1 km grid whose rights are listed as "CC BY" in one catalogue; the exact licence needs checking before a switch. (2) Wikipedia's page does not print the publication years of Peel or Beck, so I cite them only from search.
+
+## C. Sources for the plants, animals and places on the Land & Life cards (added 2026-12-12 by W4)
+
+All rows: **fetched** = I opened the Wikipedia page and read the quoted sentence (the page was read only up to its first 100,000 characters). Wikipedia is the only host that opens from the build environment.
+
+| ID | Claim used on a card | Quote or finding | Source URL | Status |
+|---|---|---|---|---|
+| L-27 | Cold woods have pine trees | "The forests of the taiga are largely coniferous, dominated by larch, spruce, fir and pine." | https://en.wikipedia.org/wiki/Taiga | fetched |
+| L-28 | Bears and wolves live in cold woods | "Brown bears are among the largest and most widespread taiga omnivores." Wolves appear only in a list of predators (timber wolves, Mongolian wolves). | https://en.wikipedia.org/wiki/Taiga | fetched (wolves: list entry only) |
+| L-29 | Tundra has moss and lichen; reindeer live there | "low-growing plants such as moss" (heath and lichen follow); "reindeer lichen" is listed; "Notable animals include reindeer (caribou)". | https://en.wikipedia.org/wiki/Tundra | fetched |
+| L-30 | Jungle has tall trees and vines; monkeys and parrots live there | Canopy trees "typically 30-45 m in height"; "large woody vines which climb into the trees"; spider monkey, king colobus; grey parrot and scarlet macaw in the canopy. | https://en.wikipedia.org/wiki/Tropical_rainforest | fetched |
+| L-31 | Flatlands have grass and a few trees; bison and zebras live on grasslands | "Grasses and scattered trees are common"; temperate grasslands: "large herbivores such as bison, gazelles, zebras, rhinoceroses, and wild horses". | https://en.wikipedia.org/wiki/Grassland | fetched |
+| L-32 | Deserts have cactus and shrubs | "Cacti are present in both North and South America"; "Most shrubs have spiny leaves" (cold deserts). Camels: the page only mentions caravans of camels on Sahara trade routes, so the card names the camel from eli5 idea 6 only. Lizards: only a passing mention, so lizards are NOT on the card. | https://en.wikipedia.org/wiki/Desert | fetched |
+| L-33 | Polar bears live in the north | "native to the Arctic and nearby areas". | https://en.wikipedia.org/wiki/Polar_bear | fetched |
+| L-34 | Penguins live in the south, none in the Arctic | "live almost exclusively in the Southern Hemisphere"; "there are no penguins found in the Arctic". The page does not say "Antarctica only"; the card says penguins and the match game uses the ice colour in the south (Antarctica). | https://en.wikipedia.org/wiki/Penguin | fetched |
+| L-35 | Great Barrier Reef is a huge reef near Australia (Oceania card line "A great reef grows nearby") | "located in the Coral Sea, off the coast of Queensland, Australia"; "stretching for over 2,300 kilometres"; "More than 1,500 fish species live on the reef, including the clownfish". "Colourful" is only in a photo caption about corals. | https://en.wikipedia.org/wiki/Great_Barrier_Reef | fetched |
+
+Still only "search" status (not opened): oak, maple, deer, owls for the Woods card come from L-23 (kids.nceas.ucsb.edu/biomes/). Weather one-liners are paraphrases of L-02 to L-11 and L-23.
+Note for the owner: js/data/features.js says the reef is "full of colourful fish"; the sourced wording is "more than 1,500 fish species" (L-35). The planet lesson line "A great reef grows nearby" is supported as written, so I did not change js/data/lessons/planet.js.

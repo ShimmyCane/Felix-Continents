@@ -22,7 +22,7 @@
   var T = {
     fitDone: say('They fit like puzzle pieces!'),
     oneYear: say('A plate moves a few centimetres in a year. A fingernail grows about as much.'),
-    speedCard: say('A few centimetres a year, for 100 million years, adds up to about 2,500 kilometres!'),
+    speedCard: say('The Atlantic grows about 2.5 centimetres a year. In 100 million years, that is about 2,500 kilometres!'),
     speedTitle: say('Slow, but it adds up'),
     pangaeaTitle: say('Pangaea'),
     pangaeaBody: say('Say it: pan-JEE-uh. The land is one big land, about 250 million years ago.'),
@@ -481,7 +481,7 @@
               setAge(100, false);
               tween(0, 6500, function () {
                 if (!S || S.step !== 'speed') return;
-                play('pop'); quickCard({ title: T.speedTitle, emoji: '🐌', body: '<p>' + T.speedCard + '</p>', speak: 'A few centimetres a year, for 100 million years, adds up to about 2,500 kilometres!' }, 6000);
+                play('pop'); quickCard({ title: T.speedTitle, emoji: '🐌', body: '<p>' + T.speedCard + '</p>', speak: T.speedCard.replace('2.5 centimetres', 'two and a half centimetres') }, 6000);
               }, { linear: true });
               d.resolve();
             } }

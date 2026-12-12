@@ -16,7 +16,7 @@
     forest:     { label: 'Woods',      plants: ['oak trees', 'maple trees'],             animals: ['🦌 deer', '🦉 owls'],            weather: 'Mild, with four seasons.' },
     rainforest: { label: 'Jungle',     plants: ['tall trees', 'vines'],                  animals: ['🐒 monkeys', '🦜 parrots'],      weather: 'Hot and wet, with rain nearly every day.' },
     grass:      { label: 'Flatlands',  plants: ['grass', 'a few trees'],                 animals: ['🦬 bison', '🦓 zebras'],         weather: 'Warm, with less rain than the woods.', extra: 'Wide, flat, grassy land is called a plain.' },
-    desert:     { label: 'Desert',     plants: ['cactus', 'tough little shrubs'],        animals: ['🐪 camels', '🦎 lizards'],       weather: 'Very little rain. Some deserts are cold.' }
+    desert:     { label: 'Desert',     plants: ['cactus', 'shrubs'],        animals: ['🐪 camels'],       weather: 'Very little rain. Some deserts are cold.' }
   };
 
   /* places to fly to, checked against biomeAt in tests/land.test.js (each must lie inside its own colour and on land) */
