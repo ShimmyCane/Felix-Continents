@@ -54,8 +54,8 @@ all.forEach(f => {
   const base = contOf[name] || (name === 'Russia' ? 'asia' : null);
   if (!base) throw new Error('no continent for ' + name);
   if (name === 'Russia') {
-    const west = pc.intersection(polysOf(f.geometry), box(-181, -91, 60, 91));
-    const east = pc.intersection(polysOf(f.geometry), box(60, -91, 181, 91));
+    const west = pc.intersection(polysOf(f.geometry), box(-181, -91, 60, 91)).map(rev);
+    const east = pc.intersection(polysOf(f.geometry), box(60, -91, 181, 91)).map(rev);
     countries.push({ id: id + '-europe', name, continent: 'europe', plate: 'EA', country: id, polys: west });
     // the far-east piece across the date line stays with the rest of Russia (Asia)
     countries.push({ id: id + '-asia', name, continent: 'asia', plate: 'EA', country: id, polys: east.concat(polysOf(f.geometry).filter(p => p[0].every(pt => pt[0] <= -150))) });

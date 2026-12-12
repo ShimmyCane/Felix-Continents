@@ -117,7 +117,7 @@ async function contactSheet(browser, shots, labels) {
       const cx = 590, cy = 410, drag = async (x0, y0, x1, y1) => {
         const A = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [x0, y0]);
         await page.mouse.move(x0, y0); await page.mouse.down();
-        for (let i = 1; i <= 12; i++) { await page.mouse.move(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12); await page.waitForTimeout(8); }
+        for (let i = 1; i <= 12; i++) { await page.mouse.move(x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12); await page.waitForTimeout(2); }
         const B = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [x1, y1]);
         return { A, B };
       };
@@ -180,6 +180,7 @@ async function contactSheet(browser, shots, labels) {
       await page.evaluate(() => window.__globeDemo.globe.setView({ lon: 20, lat: 20, zoom: 1 }, { ms: 0 }));
       const A = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [cx + 40, cy - 30]);
       await T.start([[cx + 40, cy - 30]]); for (let i = 1; i <= 12; i++) { await T.move([[cx + 40 + 10 * i, cy - 30 + 5 * i]]); await page.waitForTimeout(8); }
+      await page.waitForTimeout(80);
       const B = await page.evaluate(([x, y]) => window.__globeDemo.globe.invert(x, y), [cx + 160, cy + 30]);
       R.ok('(c) touch drag: the point under the finger stays under it (within 1 degree)', B && dist(A, B) < 1, 'moved ' + (B && dist(A, B).toFixed(3)));
       await T.end(); await page.waitForTimeout(2500);
@@ -263,7 +264,7 @@ async function contactSheet(browser, shots, labels) {
       await page.waitForTimeout(300);
       const geo = async () => page.evaluate(() => {
         const g = window.__globeDemo.globe, f = g.getFrame(), c = document.getElementById('globe'), ctx = c.getContext('2d'), k = c.width / c.clientWidth;
-        const isInk = (x, y) => { const d = ctx.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return d[3] > 200 && Math.abs(d[0] - 47) + Math.abs(d[1] - 45) + Math.abs(d[2] - 61) < 90; };
+        const isInk = (x, y) => { const d = ctx.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return d[3] > 250 && Math.abs(d[0] - 47) + Math.abs(d[1] - 45) + Math.abs(d[2] - 61) < 45; };
         const edge = (dx, dy) => { for (let t = f.r + 14; t > f.r - 14; t -= 0.5) { const x = f.cx + dx * t, y = f.cy + dy * t; if (x >= 0 && y >= 0 && x < c.clientWidth && y < c.clientHeight && isInk(x, y)) return t + 1.5; } return null; };
         return { f, e: [edge(1, 0), edge(-1, 0), edge(0, 1), edge(0, -1)], cw: c.clientWidth, ch: c.clientHeight };
       });
