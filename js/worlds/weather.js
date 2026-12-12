@@ -206,7 +206,7 @@
     var L = lesson(), st = run, steps = [];
     function mk(i, extra) { var s = L.steps[i], o = { id: s.id, text: s.guide, speak: s.speak, hint: s.hint }; for (var k in extra) o[k] = extra[k]; return o; }
     steps.push(mk(0, {
-      enter: function () { st.step = 'rays'; st.tapMiddle = st.tapPole = false; FC.ui.card.hide(); st.globe.setView({ lon: 10, lat: 15, zoom: 1 }, { ms: reduced() ? 0 : 500 });
+      enter: function () { st.step = 'rays'; st.tapMiddle = st.tapPole = false; FC.ui.card.hide(); st.globe.setView({ lon: 10, lat: 28, zoom: 1 }, { ms: reduced() ? 0 : 500 });
         makeLayers({ sun: true, bands: true }); mountSun(); },
       exit: function () { FC.ui.card.hide(); },
       done: function () { return st.tapMiddle && st.tapPole; }
