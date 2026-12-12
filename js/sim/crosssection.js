@@ -598,6 +598,281 @@
     }
   };
 
+
+  /* ================= PULL: plates split (rift valley, then new ocean floor) ================= */
+  function pullAt(A, x, o) {
+    var h = A / 2, d = Math.abs(x - XC), sw = lerp(14, 70, sstep(0, 200, A)), fl = lerp(LAND_Y + 4, 60, sstep(0, 260, A)), cr = fl - 36 * sstep(0, 200, A), top;
+    if (d < h) top = cr + (fl - cr) * sstep(0, h, d) + 9 * Math.exp(-(d / 10) * (d / 10)) * sstep(0, 80, A);
+    else top = lerp(fl, LAND_Y, sstep(h, h + sw, d));
+    var w = 1 - sstep(h + sw * 0.3, h + sw + 110, d), bot = top + lerp(TC, TO, w);
+    o.top = top; o.g1 = Math.min(top + 12, bot - 8); var th = bot - o.g1;
+    o.b2 = o.g1 + 0.261 * th; o.b3 = o.g1 + 0.623 * th; o.bot = bot; o.sea = d < h + sw * 0.6 ? 1 : 0; o.h = h; o.sw = sw;
+    return o;
+  }
+  MODES.pull = {
+    id: 'pull', cam: [-260, 330], travel: 280, moveKey: 'pull', mantleTop: 0, tapStep: 0.12,
+    init: function (xs) {
+      var l = [[60, 'tree', 0, 1], [118, 'house', 0, 1], [178, 'tree', 1, 1.05], [236, 'house', 2, 1], [296, 'tree', 2, 0.95], [350, 'house', 1, 1], [405, 'tree', 0, 0.9]];
+      xs.decor = makeDecor(41, l, false).concat(makeDecor(43, l, true)); xs.o = {};
+    },
+    handles: function (xs) {
+      var h = 280 * xs.p, bob = xs.rm ? 0 : Math.sin(xs.t * 2.4) * 3;
+      return [{ id: 'L', x: 370 - h, y: LAND_Y - 84 + bob, dir: -1, vdir: 0 }, { id: 'R', x: 630 + h, y: LAND_Y - 84 + bob, dir: 1, vdir: 0 }];
+    },
+    onProgress: function (xs, old, p) { if (p >= 0.35) xs._milestone('new-floor'); },
+    step: function (xs, dt) {
+      var A = 560 * xs.p, o = pullAt(A, XC, {});
+      xs.qTrem = xs.p < 0.3 ? clamp(xs.moveSpeed * 0.3, 0, 0.25) * sstep(0.01, 0.05, xs.p) : 0;
+      if (xs.qTrem > 0.08 && xs.t - xs.lastTrem > 1.2) { xs.lastTrem = xs.t; xs._emit({ type: 'quake', size: xs.qTrem }); xs.nQuakes++; }
+      if (xs.rm) return;
+      if (A > 8 && A < 130 && Math.random() < dt * 3) xs._spawn({ k: 'puff', x: XC + (Math.random() - 0.5) * 12, y: o.top, vx: (Math.random() - 0.5) * 14, vy: -34, ttl: 1.8, r0: 4, r1: 16 });
+      if (A > 130 && Math.random() < dt * 6) {
+        var vx = XC + (Math.random() < 0.5 ? -1 : 1) * A * 0.22, vy = pullAt(A, vx, {}).top;
+        xs._spawn({ k: 'bub', x: vx + (Math.random() - 0.5) * 6, y: vy - 14, vx: 0, vy: -38, ttl: 3, r0: 3, r1: 6, kill: function (q) { return q.y < 3; } });
+      }
+    },
+    caption: function (xs) { if (xs.p < 0.01) return xs.hintOn ? 'Pull!' : ''; return xs.p < 0.3 ? 'Rift valley!' : 'New ocean floor!'; },
+    state: function (xs) { return { gap: xs.p }; },
+    aria: function (xs) { return 'The ground splits. ' + (xs.p > 0.3 ? 'Hot rock fills the gap and cools into new striped ocean floor.' : 'A valley opens.'); },
+    draw: function (xs, ctx) {
+      var P = xs.P, A = 560 * xs.p, h = A / 2, L = xs.lw(3), x0 = xs.vx0 - 40, x1 = xs.vx1 + 40, n = Math.ceil((x1 - x0) / STEP) + 1, i, o = {};
+      var B = bufs(xs, 'pull', n, 7), G = [B[0], B[1], B[2], B[3], B[4]], X = B[5], BF = B[6];
+      for (i = 0; i < n; i++) { X[i] = x0 + i * STEP; pullAt(A, X[i], o); G[0][i] = o.top; G[1][i] = o.g1; G[2][i] = o.b2; G[3][i] = o.b3; G[4][i] = o.bot; BF[i] = o.sea; }
+      if (A > 20) {
+        ctx.beginPath(); ctx.arc(XC, G[4][Math.round((XC - x0) / STEP)] + 8, 20 + 40 * sstep(0, 200, A), 0, TAU); ctx.fillStyle = 'rgba(255,214,90,0.7)'; ctx.fill();
+      }
+      drawWater(xs, ctx, X, G[0], n, L);
+      drawLayers(xs, ctx, X, G, n, [P.land.sand, P.land.rust, P.land.rock], L);
+      if (h > 2) {
+        ctx.save(); bandPath(ctx, X, G[0], G[4], n); ctx.clip();
+        ctx.beginPath(); ctx.rect(XC - h, -300, 2 * h, 900); ctx.clip();
+        var W = 28, m, sh = 0;
+        ctx.fillStyle = 'rgba(80,60,120,0.4)';
+        for (m = 1; m * W < h + W; m += 2) { ctx.fillRect(XC + m * W, -300, W, 900); ctx.fillRect(XC - (m + 1) * W, -300, W, 900); }
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        for (m = 2; m * W < h + W; m += 2) { ctx.fillRect(XC + m * W - W, -300, W, 900); ctx.fillRect(XC - m * W, -300, W, 900); }
+        ctx.fillStyle = 'rgba(255,150,70,0.65)'; ctx.fillRect(XC - 26, -300, 52, 900);
+        ctx.fillStyle = P.magma; ctx.fillRect(XC - 10, -300, 20, 900);
+        ctx.restore();
+        linePath(ctx, X, G[4], n); ctx.lineWidth = L; ctx.strokeStyle = P.ink; ctx.stroke();
+      } else {
+        ctx.beginPath(); var zy; for (zy = LAND_Y; zy < 100; zy += 14) ctx.lineTo(XC + ((zy / 14 | 0) % 2 ? 4 : -4), zy);
+        ctx.lineWidth = L * 1.2; ctx.strokeStyle = P.ink; ctx.stroke();
+      }
+      drawStrip(ctx, X, G[0], G[1], n, function (j) { return BF[j] ? P.sea.sand : P.grass; }, P, L);
+      // chimneys (vents) on the ridge flanks
+      if (A > 130) for (i = -1; i <= 1; i += 2) {
+        var vx = XC + i * A * 0.22, vy = pullAt(A, vx, {}).top;
+        ctx.beginPath(); ctx.moveTo(vx - 9, vy + 2); ctx.lineTo(vx - 4, vy - 16); ctx.lineTo(vx + 4, vy - 16); ctx.lineTo(vx + 9, vy + 2); ctx.closePath(); fillStroke(ctx, '#8a7f9c', P.ink, L);
+      }
+      var ar = LAND_Y + 62, it, x, y;
+      drawArrow(ctx, 300 - h, ar, -1, 78, P.move.pull, P, L); drawArrow(ctx, 700 + h, ar, 1, 78, P.move.pull, P, L);
+      for (i = 0; i < xs.decor.length; i++) {
+        it = xs.decor[i]; x = it.side === 'L' ? it.X - h : it.X + h;
+        if (x < xs.vx0 - 60 || x > xs.vx1 + 60 || Math.abs(x - XC) < h + 100) continue;
+        y = pullAt(A, x, {}).top; drawDecorItem(xs, ctx, it, x, y + 1.5, 0, L);
+      }
+    }
+  };
+
+  /* ================= SLIDE: side by side, stress builds, SNAP (San Andreas) ================= */
+  var SU = 16;
+  MODES.slide = {
+    id: 'slide', cam: [-260, 330], travel: 90, moveKey: 'slide', mantleTop: 60, tapStep: 0.18,
+    init: function (xs) {
+      xs.slipN = 0; xs.slipO = 0; xs.slipV = 0; xs.o = { flash: 0 };
+      xs.decor = makeDecor(51, [[110, 'tree', 0, 1], [200, 'house', 0, 1], [290, 'tree', 1, 1], [380, 'house', 2, 1.05]], false).concat(makeDecor(53, [[120, 'house', 1, 1.05], [210, 'tree', 2, 1], [300, 'house', 3, 1], [390, 'tree', 0, 1]], true));
+    },
+    off: function (xs, x) {
+      var F = (xs.slipN + xs.p) * SU, Bd = F - xs.slipO, d = Math.abs(x - XC);
+      return (x < XC ? -1 : 1) * (xs.slipO + Bd * (1 - Math.exp(-d / 90)));
+    },
+    handles: function (xs) {
+      var bob = xs.rm ? 0 : Math.sin(xs.t * 2.4) * 3, f = (xs.slipN + xs.p) * SU;
+      return [{ id: 'L', x: 170, y: LAND_Y - f - 84 + bob, dir: 1, vdir: -1 }, { id: 'R', x: 830, y: LAND_Y + f - 84 + bob, dir: -1, vdir: 1 }];
+    },
+    onProgress: function (xs, old, p) {
+      xs.stress = p;
+      if (p >= 0.999) {
+        xs.stress = 0; xs.p = 0; xs.slipN = (xs.slipN + 1) % 4; xs.hintOn = false;
+        xs.o.flash = 1; xs._quake(0.6 + 0.1 * xs.slipN); xs.lastSize = 0.6 + 0.1 * xs.slipN;
+        xs._sound('crack', 1); xs._milestone('first-quake');
+        for (var i = 0; i < 8; i++) xs._spawn({ k: 'spark', x: XC + (Math.random() - 0.5) * 30, y: LAND_Y + Math.random() * 120, ttl: 0.7, r0: 7, r1: 15, rot: Math.random() * 3, vr: 3, vx: (Math.random() - 0.5) * 60 });
+        for (i = 0; i < 6; i++) xs._spawn({ k: 'dust', x: XC + (Math.random() - 0.5) * 40, y: LAND_Y - 4, vx: (Math.random() - 0.5) * 50, vy: -25 - Math.random() * 20, ttl: 1.2, r0: 5, r1: 16 });
+      }
+    },
+    step: function (xs, dt) {
+      var tgt = xs.slipN * SU, k = 320, c = xs.gentle ? 22 : 9;
+      xs.slipV += (-k * (xs.slipO - tgt) - c * xs.slipV) * dt; xs.slipO += xs.slipV * dt;
+      if (Math.abs(xs.slipO - tgt) < 0.02 && Math.abs(xs.slipV) < 0.05) { xs.slipO = tgt; xs.slipV = 0; }
+      xs.o.flash = Math.max(0, xs.o.flash - dt * (xs.gentle ? 1.4 : 3));
+      xs.qTrem = 0;
+      var want = xs.rm ? (xs.badgeT < 2.6 ? xs.lastSize || 0 : 0) : clamp(xs.qLevel * 1.25, 0, 1);
+      xs.needle = lerp(xs.needle, want, 1 - Math.exp(-dt * 14));
+    },
+    caption: function (xs) {
+      if (xs.qT < 1.4 && xs.nQuakes > 0) return 'Snap!';
+      if (xs.p < 0.01) return xs.hintOn ? 'Push!' : '';
+      return xs.p > 0.6 ? 'Stuck... squeeze!' : 'Push!';
+    },
+    state: function (xs) { return { stress: xs.p, slips: xs.slipN }; },
+    aria: function (xs) { return 'Two blocks of ground side by side. A stress meter fills as you push, then the ground snaps and shakes.'; },
+    draw: function (xs, ctx) {
+      var P = xs.P, L = xs.lw(3), x0 = xs.vx0 - 40, x1 = xs.vx1 + 40, side, i, k, o = MODES.slide;
+      for (side = 0; side < 2; side++) {
+        var a = side ? XC + 4 : x0, b = side ? x1 : XC - 4, n = Math.floor((b - a) / STEP) + 2;
+        var B = bufs(xs, 'slide' + side, n, 6), G = [B[0], B[1], B[2], B[3], B[4]], X = B[5];
+        for (i = 0; i < n; i++) {
+          X[i] = side ? a + i * STEP : b - (n - 1 - i) * STEP; if (side && i === 0) X[i] = a;
+          var y = LAND_Y + o.off(xs, X[i]); G[0][i] = y; G[1][i] = y + 12; G[2][i] = y + 12 + 0.261 * 138; G[3][i] = y + 12 + 0.623 * 138; G[4][i] = y + TC;
+        }
+        drawLayers(xs, ctx, X, G, n, [P.land.sand, P.land.rust, P.land.rock], L);
+        drawStrip(ctx, X, G[0], G[1], n, function () { return P.grass; }, P, L);
+        var e = side ? 0 : n - 1;
+        ctx.beginPath(); ctx.moveTo(X[e], G[0][e]); ctx.lineTo(X[e], G[4][e]); ctx.lineWidth = L; ctx.strokeStyle = P.ink; ctx.stroke();
+        // arrow: left block goes up, right block goes down
+        ctx.save(); ctx.translate(side ? 780 : 220, G[0][Math.round((side ? 780 : 220) - a) / STEP | 0] + 62); ctx.rotate(side ? Math.PI / 2 : -Math.PI / 2);
+        drawArrow(ctx, 0, 0, 1, 70, P.move.slide, P, L); ctx.restore();
+      }
+      // the zig-zag fault
+      var fl = xs.o.flash, glow = xs.p * (xs.rm ? 0.6 : 0.5 + 0.3 * Math.sin(xs.t * 8)), yt = LAND_Y - 20, yb = LAND_Y + TC + 20, zz = function () {
+        ctx.beginPath(); ctx.moveTo(XC, yt); for (var zy = yt + 16, j = 0; zy < yb; zy += 16, j++) ctx.lineTo(XC + (j % 2 ? 6 : -6), zy); ctx.lineTo(XC, yb);
+      };
+      if (glow > 0.05) { zz(); ctx.lineWidth = L * 5; ctx.strokeStyle = alpha(P.move.slide, clamp(glow, 0, 0.8)); ctx.stroke(); }
+      if (fl > 0.02) { zz(); ctx.lineWidth = L * 6; ctx.strokeStyle = xs.gentle ? alpha(P.move.slide, fl * 0.6) : alpha('#fff6b0', fl); ctx.stroke(); }
+      zz(); ctx.lineWidth = L * 1.2; ctx.strokeStyle = P.ink; ctx.stroke();
+      // houses and trees lean with the bending ground
+      for (i = 0; i < xs.decor.length; i++) {
+        var it = xs.decor[i], y1 = LAND_Y + o.off(xs, it.X - 8), y2 = LAND_Y + o.off(xs, it.X + 8), yy = LAND_Y + o.off(xs, it.X);
+        drawDecorItem(xs, ctx, it, it.X, yy + 1.5, Math.atan2(y2 - y1, 16) * 1.2, L);
+      }
+    },
+    hud: function (xs, ctx) {
+      var P = xs.P, w = xs.w, cw = 190, ch = 134, x = w - 24 - cw, y = w >= 600 ? 14 : 84;
+      if (w < 420) { x = w - 12 - cw; }
+      ctx.save(); ctx.translate(x, y);
+      ctx.beginPath(); rrect(ctx, 0, 5, cw, ch, 16); ctx.fillStyle = P.ink; ctx.fill();
+      ctx.beginPath(); rrect(ctx, 0, 0, cw, ch, 16); fillStroke(ctx, P.paper, P.ink, 3);
+      ctx.font = '800 14px ' + P.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.ink; ctx.fillText('Stress', 14, 17);
+      ctx.beginPath(); rrect(ctx, 14, 28, cw - 28, 18, 9); fillStroke(ctx, '#eee8dc', P.ink, 2.5);
+      if (xs.p > 0.01) { ctx.save(); ctx.beginPath(); rrect(ctx, 14, 28, cw - 28, 18, 9); ctx.clip(); ctx.fillStyle = mix(P.move.slide, P.coral, xs.p); ctx.fillRect(14, 28, (cw - 28) * xs.p, 18); ctx.restore(); ctx.beginPath(); rrect(ctx, 14, 28, cw - 28, 18, 9); ctx.lineWidth = 2.5; ctx.strokeStyle = P.ink; ctx.stroke(); }
+      var cx = cw / 2, cy = 102, r = 44, cols = ['#9be0b4', P.move.slide, P.coral], j;
+      for (j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI + j * Math.PI / 3, Math.PI + (j + 1) * Math.PI / 3); ctx.lineWidth = 11; ctx.lineCap = 'butt'; ctx.strokeStyle = cols[j]; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(cx, cy, r + 5.5, Math.PI, 0); ctx.lineWidth = 2.5; ctx.strokeStyle = P.ink; ctx.stroke();
+      var ang = Math.PI * (xs.needle - 1);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * (r - 4), cy + Math.sin(ang) * (r - 4)); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = P.ink; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, TAU); ctx.fillStyle = P.ink; ctx.fill();
+      ctx.font = '800 12px ' + P.font; ctx.textAlign = 'center'; ctx.fillText('Shake-o-meter', cx, ch - 9);
+      ctx.restore();
+    }
+  };
+
+  /* ================= RAIN: wind, a mountain, a wet side and a dry side ================= */
+  var RN = { XM: 590, HMAX: 230 };
+  function rainAt(Hm, x, o) {
+    var u = (x - RN.XM) / (x < RN.XM ? 270 : 210), pk = Math.abs(u) < 1 ? Math.pow(1 - Math.abs(u), 1.25) : 0, c = sstep(190, 260, x);
+    o.top = lerp(52, LAND_Y, c) - Hm * pk; o.bot = lerp(52 + TO, LAND_Y + TC, c) + Hm * 0.35 * bell((x - RN.XM) / 330); o.h = Hm * pk;
+    return o;
+  }
+  function wetAt(p, x) { return x < 230 ? 0.5 : x < RN.XM ? lerp(0.55, 1, p) : lerp(0.55, 0, Math.pow(p, 0.8)); }
+  MODES.rain = {
+    id: 'rain', cam: [-450, 190], travel: RN.HMAX, moveKey: 'pull', mantleTop: 50, tapStep: 0.12,
+    init: function (xs) { xs.o = { top: function (x) { return LAND_Y; } }; },
+    handles: function (xs) { var Hm = RN.HMAX * xs.p; return [{ id: 'M', x: RN.XM, y: LAND_Y - Hm - 78 + (xs.rm ? 0 : Math.sin(xs.t * 2.4) * 3), dir: 1, vdir: -1, kind: 'peak' }]; },
+    drawPeakHandle: function (xs, ctx, h, press, k) {
+      var P = xs.P, L = xs.lw(3), pulse = xs.hintOn && !xs.rm ? (Math.sin(xs.t * 4) + 1) / 2 : 0, kk = k * (press ? 1.12 : 1 + pulse * 0.06);
+      if (xs.hintOn) { ctx.beginPath(); ctx.arc(h.x, h.y, (34 + pulse * 18) * kk, 0, TAU); ctx.lineWidth = L * 1.3; ctx.strokeStyle = alpha(P.grape, 0.35 + 0.4 * (1 - pulse)); ctx.stroke(); }
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(-Math.PI / 2); drawGlove(ctx, 0, 0, 1, kk, P.grape, P, L, false); ctx.restore();
+    },
+    onProgress: function (xs, old, p) {
+      if (p >= 0.6) xs._milestone('dry-side');
+      if (Math.abs(p - xs.lastMtn) >= 0.05 || (p === 0 && xs.lastMtn > 0)) { xs.lastMtn = p; xs._emit({ type: 'mountain', height: p }); }
+    },
+    step: function (xs, dt) {
+      var p = xs.p;
+      if (xs.rm) return;
+      if (p > 0.12 && Math.random() < dt * (6 + 22 * p)) {
+        var cx = RN.XM - 120 - Math.random() * 90, cy = LAND_Y - RN.HMAX * p * 0.55 - 50;
+        xs._spawn({ k: 'drop', x: cx, y: cy, vx: 14, vy: 150, ttl: 3, r0: 3.5, r1: 3.5, rot: 0.1, kill: function (q, X) { return q.y >= X.o.top(q.x) - 3; } });
+      }
+    },
+    caption: function (xs) { return xs.p < 0.01 && xs.hintOn ? 'Grow a mountain!' : ''; },
+    state: function (xs) { return { mountainHeight: xs.p, dryness: 1 - wetAt(xs.p, 800), wetness: wetAt(xs.p, 400) }; },
+    aria: function (xs) { return 'Wind blows from the sea over a mountain. ' + (xs.p > 0.1 ? 'The windward side is wet with clouds and rain. The far side is dry with a cactus.' : 'The land is flat.'); },
+    draw: function (xs, ctx) {
+      var P = xs.P, p = xs.p, Hm = RN.HMAX * p, L = xs.lw(3), x0 = xs.vx0 - 40, x1 = xs.vx1 + 40, n = Math.ceil((x1 - x0) / STEP) + 1, i, o = {};
+      var B = bufs(xs, 'rain', n, 8), G = [B[0], B[1], B[2], B[3], B[4]], X = B[5], WT = B[6], SM = B[7];
+      for (i = 0; i < n; i++) {
+        X[i] = x0 + i * STEP; rainAt(Hm, X[i], o); G[0][i] = o.top; G[1][i] = o.top + 12; var th = o.bot - G[1][i];
+        G[2][i] = G[1][i] + 0.261 * th; G[3][i] = G[1][i] + 0.623 * th; G[4][i] = o.bot; WT[i] = wetAt(p, X[i]);
+      }
+      for (i = 0; i < n; i++) { var a = 0, c = 0, q; for (q = -6; q <= 6; q++) { var j = clamp(i + q, 0, n - 1); a += G[0][j]; c++; } SM[i] = a / c; }
+      xs.o.top = function (x) { return rainAt(Hm, x, {}).top; };
+      // wind streamlines (behind the ground edge)
+      var lv = [-60, -118, -176], cl = [46, 52, 58], k, m;
+      for (k = 0; k < 3; k++) {
+        for (m = 0; m < 2; m++) {
+          ctx.beginPath(); var started = false;
+          for (i = 0; i < n; i++) {
+            if ((m === 0) !== (X[i] < RN.XM + 20)) continue;
+            var yy = Math.min(lv[k], SM[i] - cl[k]);
+            if (!started) { ctx.moveTo(X[i], yy); started = true; } else ctx.lineTo(X[i], yy);
+          }
+          if (!started) continue;
+          var col = m === 0 ? '#ffffff' : '#ffe2a8';
+          ctx.setLineDash([26, 22]); ctx.lineDashOffset = xs.rm ? 0 : -xs.t * 46;
+          ctx.lineWidth = L * 2 + 4; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]);
+        }
+        drawArrow(ctx, 90 + k * 14, lv[k], 1, 46, '#ffffff', P, L * 0.8);
+      }
+      drawWater(xs, ctx, X, G[0], n, L);
+      drawLayers(xs, ctx, X, G, n, [P.land.sand, P.land.rust, P.land.rock], L);
+      var desert = P.desert, meh = '#d9e08f', gr = P.grass, jg = P.jungle, rk = P.rockGrey;
+      drawStrip(ctx, X, G[0], G[1], n, function (j) {
+        var w = WT[j], c = X[j] < 215 ? P.sea.sand : w < 0.5 ? mix(desert, meh, w * 2) : mix(meh, gr, clamp((w - 0.5) * 2, 0, 1));
+        if (w > 0.92) c = mix(c, jg, (w - 0.92) / 0.08 * 0.8);
+        var hh = LAND_Y - G[0][j]; return hh > 80 ? mix(c, rk, sstep(80, 160, hh)) : c;
+      }, P, L);
+      // snow on the high tops
+      var sl = LAND_Y - 170; ctx.beginPath(); var st = false;
+      for (i = 0; i < n; i++) { if (G[0][i] < sl) { if (!st) { ctx.moveTo(X[i], G[0][i]); st = true; } else ctx.lineTo(X[i], G[0][i]); } }
+      if (st) { var ii = n - 1; while (ii >= 0 && !(G[0][ii] < sl)) ii--; for (var kk = ii; kk >= 0; kk--) if (G[0][kk] < sl) ctx.lineTo(X[kk], Math.max(G[0][kk], sl + 8 + 5 * Math.sin(X[kk] * 0.1))); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = L * 0.9; ctx.strokeStyle = P.ink; ctx.stroke(); }
+      // trees and cactus
+      var T = [[290, 0, 0], [345, 0, 0], [400, 1, 0.15], [450, 2, 0.3], [505, 0, 0.45]], it;
+      for (i = 0; i < T.length; i++) {
+        var sc = clamp((p - T[i][2]) / 0.15 + (T[i][2] === 0 ? 1 : 0), 0, 1); if (sc <= 0.02) continue;
+        var tx = T[i][0], ty = rainAt(Hm, tx, {}).top, ty2 = rainAt(Hm, tx + 8, {}).top;
+        drawTree(ctx, tx, ty + 1.5, sc * (1 + p * 0.15), Math.atan2(ty2 - ty, 8) * 0.5, p > 0.5 ? P.jungle : LEAF[i % 3], P, L);
+      }
+      var dt2 = [[690, 1], [760, 1]];
+      for (i = 0; i < dt2.length; i++) {
+        var s2 = 1 - sstep(0.25, 0.6, p); if (s2 > 0.03) { var yy2 = rainAt(Hm, dt2[i][0], {}).top; drawTree(ctx, dt2[i][0], yy2 + 1.5, 0.9 * s2, 0, '#c9d88f', P, L); }
+      }
+      var cacs = [[800, 0.3], [885, 0.45]];
+      for (i = 0; i < cacs.length; i++) {
+        var cs = sstep(cacs[i][1], cacs[i][1] + 0.2, p); if (cs < 0.03) continue;
+        var cy2 = rainAt(Hm, cacs[i][0], {}).top;
+        ctx.save(); ctx.translate(cacs[i][0], cy2 + 1.5); ctx.scale(cs, cs);
+        ctx.beginPath(); rrect(ctx, -8, -50, 16, 50, 8); rrect(ctx, -24, -36, 18, 9, 4.5); rrect(ctx, -24, -36, 9, 22, 4.5); rrect(ctx, 6, -30, 18, 9, 4.5); rrect(ctx, 15, -30, 9, 24, 4.5);
+        unionFill(ctx, '#7fcf9a', P.ink, L / cs); ctx.restore();
+      }
+      // clouds on the wet side, a thin one over the sea
+      drawCloud(ctx, 110, -150, 0.8, P, L, '#ffffff', xs.rm);
+      if (p > 0.08) {
+        var cs2 = 0.6 + 0.9 * p, cyy = LAND_Y - Hm * 0.55 - 70;
+        drawCloud(ctx, RN.XM - 195, cyy + 8, cs2 * 0.85, P, L, '#e6edf8', xs.rm);
+        drawCloud(ctx, RN.XM - 115, cyy - 8, cs2, P, L, '#dfe7f4', xs.rm);
+      }
+      // signs
+      var fs = 30 / xs.s, sa = [['Wet side', 380, -250, sstep(0.05, 0.2, p)], ['Dry side', 780, -250, sstep(0.2, 0.4, p)]];
+      for (i = 0; i < 2; i++) {
+        if (sa[i][3] < 0.02) continue;
+        ctx.save(); ctx.globalAlpha = sa[i][3]; ctx.font = '800 ' + fs + 'px ' + P.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.lineWidth = fs * 0.3; ctx.strokeStyle = '#ffffff'; ctx.strokeText(sa[i][0], sa[i][1], sa[i][2]); ctx.fillStyle = P.ink; ctx.fillText(sa[i][0], sa[i][1], sa[i][2]); ctx.restore();
+      }
+    }
+  };
+
   // @@MODES_END@@
 
   /* ================= the class ================= */
@@ -1076,7 +1351,7 @@
     }
     // quake badge when motion is reduced (a visible, still indicator)
     if (this.rm && this.badgeT < 2.6) {
-      ctx.save(); ctx.translate(w - 24 - 80, 24 + 22);
+      ctx.save(); ctx.translate(24 + 80, 24 + 22);
       ctx.beginPath(); rrect(ctx, -80, -22, 160, 44, 22); fillStroke(ctx, '#fff3c4', P.ink, 3);
       ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(-50, -10); ctx.lineTo(-40, 10); ctx.lineTo(-30, -10); ctx.lineTo(-20, 0);
       ctx.lineWidth = 3.5; ctx.strokeStyle = P.ink; ctx.stroke();

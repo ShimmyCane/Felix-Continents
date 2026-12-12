@@ -126,6 +126,9 @@ async function contactSheet(browser, shots, labels) {
       R.ok('(c) mouse drag: the point under the pointer stays under it (within 1 degree)', r.B && dist(r.A, r.B) < 1, 'moved ' + (r.B && dist(r.A, r.B).toFixed(3)) + ' deg');
       await page.mouse.up();
       await page.waitForTimeout(5);
+      await page.mouse.move(cx, cy); await page.mouse.down();
+      for (let i = 1; i <= 10; i++) { await page.mouse.move(cx + 14 * i, cy); await page.waitForTimeout(8); }
+      await page.mouse.up();
       const v1 = await gl(page); await page.waitForTimeout(250); const v2 = await gl(page);
       R.ok('(c) a flick keeps turning after release (inertia)', Math.abs(v2.lon - v1.lon) + Math.abs(v2.lat - v1.lat) > 0.05, JSON.stringify([v1, v2]));
       await page.waitForTimeout(3000); const v3 = await gl(page); await page.waitForTimeout(300); const v4 = await gl(page);
