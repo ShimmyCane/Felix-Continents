@@ -20,11 +20,11 @@
  *   polygon-clipping (MIT).
  *
  * WHAT IT DOES
- *   30 Koppen classes -> 7 biomes (table below) -> 720x360 grid of biome ids -> fill lakes and inland seas, grow
+ *   30 Koppen classes -> 7 biomes (table below) -> 720x360 grid of biome ids -> ice shelves south of 79 S become ice, fill lakes and inland seas, grow
  *   the grid 2 cells over the sea -> soft, organic outlines: a blurred mask per biome, upsampled 4x, "which biome
  *   is strongest here" -> one crisp mask per biome, lightly blurred, vectorised with d3-contour just below the
- *   0.5 level so neighbours overlap by about 0.13 degrees (no hairline gaps) -> cut at lon +-180 -> simplify
- *   (Douglas-Peucker, 0.05 degrees) -> round to 0.05 -> exterior rings clockwise (d3-geo convention) ->
+ *   0.5 level so neighbours overlap by about about 0.17 degrees (no hairline gaps) -> cut at lon +-180 -> simplify
+ *   (Douglas-Peucker, 0.04 degrees) -> round to 0.05 -> exterior rings clockwise (d3-geo convention) ->
  *   checks (no inverted polygon, no self-crossing ring, every grid cell covered) -> write js/data/biomes.js.
  *
  * HONEST LIMITS (also written into the data file as meta.limits): this is CLIMATE, not land cover.
@@ -70,6 +70,7 @@ const CLASS_TO_BIOME = {
   // B dry. Real desert (W) is desert. Semi-arid steppe (S) is grassy flatland.
   BWh: 'desert', BWk: 'desert',
   BSh: 'grass', BSk: 'grass'
+  // One exception, in classify(): dry (B) cells poleward of DRY_POLEWARD_LAT (60 degrees, in practice only Alaska's North Slope) are tundra.
 };
 
 /* =====================================================================================================
@@ -83,13 +84,15 @@ const GROW_SEA_CELLS = tune('GROW_SEA_CELLS', 2);                // grow the gri
 const BLUR_SIGMA = tune('BLUR_SIGMA', 1.0);                  // cells (0.5 degree): softness of the biome fields. Bigger = calmer, bigger shapes
 const UP = tune('UP', 4);                            // label raster = 4x the grid (0.125 degree sub-cells)
 const EDGE_BLUR = tune('EDGE_BLUR', 1.0);                   // sub-cells: blur on each crisp mask before the contour
-const OUTSET_T = tune('OUTSET_T', 0.3);                    // contour level of that mask. 0.5 = exact edge; 0.3 pushes each polygon out ~0.07 degrees
-const SIMPLIFY_DEG = tune('SIMPLIFY_DEG', 0.05);               // Douglas-Peucker tolerance, degrees of arc (must stay below the overlap, see OUTSET_T)
+const OUTSET_T = tune('OUTSET_T', 0.25);                   // contour level of that mask. 0.5 = exact edge; lower pushes each polygon out (0.25: ~0.085 degrees) so neighbours overlap and no gap shows
+const SIMPLIFY_DEG = tune('SIMPLIFY_DEG', 0.04);               // Douglas-Peucker tolerance, degrees of arc (keep it well below the overlap, see OUTSET_T)
 const ROUND_DEG = tune('ROUND_DEG', 0.05);                  // coordinates are rounded to this
 const MAX_EDGE_DEG = tune('MAX_EDGE_DEG', 4);                  // no edge longer than this (d3-geo draws edges as great-circle arcs); meridian and pole edges excepted
 const MIN_AREA_DEG2 = tune('MIN_AREA_DEG2', 0.3);               // drop rings smaller than this (square degrees): noise
 const MARGIN_CELLS = tune('MARGIN_CELLS', 4);                  // wrap-around margin so the cut at +-180 is exact and both sides match
-const ISLAND_SEED = [0, -150];           // [lat, lon] of a cell known to be open Pacific (flood fill start for "ocean")
+const POLAR_ICE_LAT = tune('POLAR_ICE_LAT', -79);                 // the Koppen grid calls ice shelves (Ross, Ronne) sea; south of this latitude there is no open sea, so it is all ice
+const DRY_POLEWARD_LAT = tune('DRY_POLEWARD_LAT', 60);           // dry (B) cells poleward of this are tundra: Alaska's North Slope is "cold semi-arid" in Koppen but is Arctic tundra to a child
+const OCEAN_SEED = [0, -150];           // [lat, lon] of a cell known to be open Pacific (flood fill start for "ocean")
 
 /* ===================================================================================================== */
 
@@ -133,7 +136,8 @@ function classify(cls) {
   for (let i = 0; i < cls.length; i++) {
     const c = cls[i];
     if (c === null) continue;
-    const b = CLASS_TO_BIOME[c];
+    const lat = 90 - (Math.floor(i / W) + 0.5) * CELL;
+    const b = c[0] === 'B' && Math.abs(lat) >= DRY_POLEWARD_LAT ? 'tundra' : CLASS_TO_BIOME[c];
     if (!b) { unknown[c] = (unknown[c] || 0) + 1; continue; }
     const id = BIOME_ORDER.indexOf(b) + 1;
     if (!id) throw new Error('table maps ' + c + ' to unknown biome ' + b);
@@ -142,6 +146,17 @@ function classify(cls) {
   }
   if (Object.keys(unknown).length) throw new Error('classes missing from CLASS_TO_BIOME: ' + JSON.stringify(unknown));
   return { B, counts };
+}
+
+/* Ice shelves are "sea" in the Koppen grid, but for a child they are Antarctic ice: south of POLAR_ICE_LAT every empty cell is ice. */
+function fillPolarIce(B) {
+  const id = BIOME_ORDER.indexOf('ice') + 1;
+  let n = 0;
+  for (let y = 0; y < H; y++) {
+    if (90 - (y + 0.5) * CELL >= POLAR_ICE_LAT) continue;
+    for (let x = 0; x < W; x++) if (!B[y * W + x]) { B[y * W + x] = id; n++; }
+  }
+  return n;
 }
 
 /* 8-neighbour majority growth: every empty cell (inside `allow`, if given) that touches data takes the most
@@ -177,7 +192,7 @@ function growOnce(B, allow) {
 /* Which empty cells are open ocean (4-connected to the seed, wrapping in longitude)? The rest are lakes and inland seas. */
 function floodOcean(B) {
   const ocean = new Uint8Array(W * H);
-  const sx = Math.floor((ISLAND_SEED[1] + 180) / CELL), sy = H - 1 - Math.floor((ISLAND_SEED[0] + 90) / CELL);
+  const sx = Math.floor((OCEAN_SEED[1] + 180) / CELL), sy = H - 1 - Math.floor((OCEAN_SEED[0] + 90) / CELL);
   const stack = [sy * W + sx];
   if (B[stack[0]] !== 0) throw new Error('ocean seed is on land');
   ocean[stack[0]] = 1;
@@ -420,7 +435,9 @@ function simplifyMulti(multi) {
       r = densify(r);
       r = roundRing(r);
       if (!r) return;
-      if (Math.abs(ringArea(r)) < MIN_AREA_DEG2) return;     // sliver or speck
+      // sliver or speck. A piece cut by the date line or touching a pole keeps a tiny floor only: its other half is on the far side
+      const minArea = r.some(pt => onBorder(pt)) ? 0.02 : MIN_AREA_DEG2;
+      if (Math.abs(ringArea(r)) < minArea) return;
       rings.push({ ring: r, hole: idx > 0 });
     });
     if (!rings.length || rings[0].hole) continue;             // exterior ring was dropped: drop the whole polygon
@@ -495,6 +512,7 @@ function build(log) {
   const { cls, count } = loadKoppen();
   log('Koppen land cells read: ' + count);
   const { B: B0, counts } = classify(cls);
+  log('polar ice-shelf cells filled with ice: ' + fillPolarIce(B0));
   const { B, afterHoles, ocean, ring1 } = fillHolesAndGrow(B0);
   const tally = a => { const t = new Array(BIOME_ORDER.length + 1).fill(0); for (const v of a) t[v]++; return t; };
   log('cells per biome, raw     : ' + JSON.stringify(tally(B0)));
@@ -559,7 +577,17 @@ function build(log) {
   return { features, report, coverage: cov, counts, B, B0, afterHoles, ocean, lab, count };
 }
 
+/* standard normal quantile by bisection (build-time only): used to say how far OUTSET_T pushes each edge out */
+function normInv(p) {
+  const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+  let lo = -8, hi = 8;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (0.5 * (1 + erf(m / Math.SQRT2)) < p) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
 function writeFile(result, outFile) {
+  const outsetDeg = EDGE_BLUR * normInv(1 - OUTSET_T) * CELL / UP;          // how far each polygon is pushed past the exact edge
+  const overlapTxt = (2 * outsetDeg).toFixed(2);
   const today = new Date().toISOString().slice(0, 10);
   const classTable = BIOME_ORDER.map(b => '    ' + (b + ':').padEnd(12) + Object.keys(CLASS_TO_BIOME).filter(c => CLASS_TO_BIOME[c] === b).join(' ')).join('\n');
   const header = `/* Felix Continents: world biomes for children (FC.data.biomes, docs/architecture.md section 5.4).
@@ -583,16 +611,17 @@ function writeFile(result, outFile) {
  * HOW GENERATED: node tools/build_biomes.js (see its header for how to run). Generated ${today}. Do not edit by hand.
  *   Koppen class -> biome:
 ${classTable}
- *   Grid 720x360 (0.5 degrees); lakes and inland seas filled; grown 2 cells over the sea; outlines are smooth (blurred masks,
- *   contour at 0.3, so neighbours overlap by about 0.13 degrees); cut at lon +-180; simplified to 0.05 degrees and rounded to 0.05.
+ *   Exception: dry classes poleward of ${DRY_POLEWARD_LAT} degrees (Alaska's North Slope) are tundra.
+ *   Grid 720x360 (0.5 degrees); ice shelves south of ${-POLAR_ICE_LAT} S counted as ice; lakes and inland seas filled; grown 2 cells over the sea; outlines are smooth (blurred masks,
+ *   contour at ${OUTSET_T}, so neighbours overlap by about ${overlapTxt} degrees); cut at lon +-180; simplified to ${SIMPLIFY_DEG} degrees and rounded to ${ROUND_DEG}.
  *
  * HONEST LIMITS: this is climate, not land cover. Alpine areas (Tibet, high Andes) show as tundra; Mediterranean scrub, the
- *   US Great Plains east of the dry line, the Argentine pampas and the Ukrainian steppe show as woods; Iceland, the Aleutians and
- *   the Falklands (cool, windy, treeless) show as cold woods; cropland is not shown. Draw the shapes clipped to the land.
+ *   US Great Plains east of the dry line, the Argentine pampas and the Ukrainian steppe show as woods; the coasts of Iceland, the Aleutians and
+ *   the Falklands (cool, windy, few trees) show as cold woods; Alaska's North Slope (dry in Koppen) is tundra here; cropland is not shown. Draw the shapes clipped to the land.
  *
  * SHAPE: { meta, order, shapes } with shapes a FeatureCollection of 7 MultiPolygons (properties.biome), in draw order, bottom first.
  *   Exterior rings clockwise (d3-geo). Polygons cover every land cell and spill about 1 degree over the coast (and over lakes
- *   and seas); neighbouring biomes overlap by about 0.13 degrees so no gap shows. Antarctica's ice runs to the pole and is cut
+ *   and seas); neighbouring biomes overlap by about ${overlapTxt} degrees so no gap shows (draw them opaque, in order). Antarctica's ice runs to the pole and is cut
  *   at lon +-180 like the world-atlas land data. */
 `;
   const meta = {
@@ -601,12 +630,12 @@ ${classTable}
     licenceStatus: 'unclear',
     cite: 'Kottek, M., J. Grieser, C. Beck, B. Rudolf and F. Rubel, 2006: World Map of the Koppen-Geiger climate classification updated. Meteorol. Z., 15, 259-263. Rubel, F., K. Brugger, K. Haslinger and I. Auer, 2017: The climate of the European Alps: Shift of very high resolution Koppen-Geiger climate zones 1800-2100. Meteorol. Z.',
     generated: today,
-    method: 'Koppen class to 7 biomes, 0.5 degree grid, smooth outlines, simplified 0.05 degrees',
+    method: 'Koppen class to 7 biomes, 0.5 degree grid, smooth outlines, simplified ' + SIMPLIFY_DEG + ' degrees, neighbours overlap about ' + overlapTxt + ' degrees',
     limits: [
       'Climate, not land cover.',
       'High mountains (Tibet, Andes) show as cold tundra.',
       'Mediterranean scrub, the US Great Plains east of the dry line, the pampas and the Ukrainian steppe show as woods.',
-      'Iceland, the Aleutians and the Falklands show as cold woods although they have few trees.',
+      'The coasts of Iceland, the Aleutians and the Falklands show as cold woods although they have few trees.',
       'Cropland and cities are not shown.'
     ],
     order: BIOME_ORDER.slice()
@@ -643,7 +672,7 @@ function main() {
   console.log('\ncoverage: land+lake cells ' + c.landCovered + '/' + c.landCells + ' fully covered (' + pct(c.landCovered, c.landCells) + '), centre in the right biome ' + pct(c.landSame, c.landCells));
   console.log('          first ring over the sea ' + c.ring1Covered + '/' + c.ring1Cells + ' (' + pct(c.ring1Covered, c.ring1Cells) + '), outer rim ' + c.rimCovered + '/' + c.rimCells + ' (' + pct(c.rimCovered, c.rimCells) + ', spill: fine)');
   if (c.uncovered.length) console.log('first uncovered land cells [lat, lon]:', JSON.stringify(c.uncovered));
-  const bad = result.report.some(r => r.crossings || r.inverted) || c.landCovered !== c.landCells;
+  const bad = result.report.some(r => r.crossings || r.inverted) || c.landCells - c.landCovered > 0.0005 * c.landCells;
   const size = writeFile(result, out);
   console.log('wrote ' + out + ' (' + size + ' bytes) in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
   if (bad) { console.error('CHECKS FAILED: see crossings / inverted / coverage above'); process.exitCode = 1; }

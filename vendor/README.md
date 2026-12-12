@@ -9,3 +9,4 @@ Third-party code that the page loads as classic scripts, so the site opens from 
 
 Load order: `d3-array.min.js` first, then `d3-geo.min.js`. Both add to the global `d3`.
 Do not edit these files. To update: `npm pack d3-geo d3-array`, copy `dist/*.min.js` and each `LICENSE`, and record the new versions here and in `THIRD-PARTY.md`.
+| `topojson-client.min.js` | topojson-client 3.1.0 | ISC (`LICENSE-topojson-client.txt`) | https://github.com/topojson/topojson-client |

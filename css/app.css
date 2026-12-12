@@ -129,7 +129,7 @@ button:disabled { opacity: .55; cursor: default; }
 .mini-btn { width: 48px; height: 48px; padding: 0; border-radius: 14px; display: grid; place-items: center; }
 
 /* ---------- toasts and confetti ---------- */
-.toast-host { position: fixed; z-index: 80; left: 0; right: 0; bottom: calc(var(--stack-h) + 18px + var(--sab)); display: flex; justify-content: center; pointer-events: none;
+.toast-host { position: fixed; z-index: 80; left: 0; right: 0; bottom: calc(var(--stack-h) + 14px); display: flex; justify-content: center; pointer-events: none;
   padding: 0 calc(var(--gear) + var(--gear-gap) + 14px); }
 .toast { max-width: 520px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px; box-shadow: var(--shadow); padding: 12px 20px; font-size: 18px; font-weight: 800; line-height: 1.25; text-align: center; animation: pop .2s ease-out; }
 .toast--good { background: var(--mint); }
@@ -172,11 +172,12 @@ button:disabled { opacity: .55; cursor: default; }
 .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--mint); z-index: 0; }
 .hold-btn.is-holding .hold-fill { width: 100%; transition: width 1.5s linear; }
 .hold-btn.is-ready { background: var(--mint); }
+.hold-btn.is-ready .hold-fill { width: 100%; }
 .hold-label { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
 
 /* ---------- the settings drawer: a card above the gear ---------- */
 .drawer { position: fixed; z-index: 40; right: max(var(--gear-gap), var(--sar)); top: calc(var(--sat) + var(--header-h) + 6px);
-  bottom: calc(var(--gear) + var(--gear-gap) + 14px + var(--sab) + var(--errors-h, 0px)); width: min(420px, calc(100vw - 2 * var(--edge)));
+  bottom: calc(max(var(--gear) + var(--gear-gap) + 14px, var(--errors-top, 0px)) + var(--sab)); width: min(420px, calc(100vw - 2 * var(--edge)));
   display: flex; flex-direction: column; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); }
 .drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 4px 16px; }
 .drawer-head h2 { margin: 0; font-size: 24px; font-weight: 900; }
