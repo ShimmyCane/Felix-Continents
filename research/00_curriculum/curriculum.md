@@ -56,7 +56,7 @@ The app plants the seed and then points outward. Sprouts and trees are written f
 **I wonder...** “I wonder who decided how many continents there are.” “I wonder why the top and bottom of Earth are different.” “I wonder if the continents were always here.”
 **Misconceptions.** (1) On a flat map Greenland looks as big as Africa; on the globe Africa is about 14 times bigger. (2) The North Pole sits on land like the South Pole; it is frozen sea, and Antarctica is frozen land. (3) There is one true number of continents; most English-speaking countries say seven, others say six or five. More in `../01_our_planet/misconceptions.md`.
 **Time.** 6 to 8 minutes.
-**Go further.** <<GF-01>>
+**Go further** (IDs in `../01_our_planet/links.md`, all status search unless noted): 01-L01 Oak National Academy unit (read); 01-L02 and 01-L03 Oak lesson videos (watch); 01-L05 NASA "Which pole is colder?" (read); 01-L09 The True Size Of (interactive); 01-L13 orange-peel map (make); 01-L07 Wikipedia Continent (read, fetched, grown-up).
 **A grown-up can ask.** "Which continent shall we visit first, and why?" "What do you notice about the ice at the top and at the bottom?" "If you could ask a camel or a penguin one question, what is it?"
 
 ## 5. World 2: 🧩 Moving Land (`moving`)
@@ -125,7 +125,7 @@ The seven colours: ice, cold tundra, cold woods, woods, jungle, grassy flatlands
 **I wonder...** “I wonder why no trees grow on the tundra.” “I wonder why deserts get so little rain.” “I wonder why jungles stay green all year.”
 **Misconceptions.** (1) All deserts are hot sand. (2) The colours are exact borders; they show the usual climate, not farms or towns. (3) Polar bears and penguins live together; they live at opposite ends.
 **Time.** 6 to 8 minutes.
-**Go further.** <<GF-04>>
+**Go further** (IDs in `../04_land_and_life/links.md`, all status search unless noted): 04-L01 Britannica Kids biome (read); 04-L02 NCEAS Kids biomes (read); 04-L07 PBS "What's a biome?" (watch); 04-L10 NASA Mission: Biomes (interactive); 04-L13 rainforest in a bottle (make); 04-L06 Wikipedia Köppen (read, fetched, grown-up).
 **A grown-up can ask.** "What would you pack for each colour?" "What does a plant need to live?" "Which colour is closest to a place you have been?"
 
 ## 8. World 5: ☀️ Sun, Wind & Rain (`weather`)
@@ -148,7 +148,7 @@ The seven colours: ice, cold tundra, cold woods, woods, jungle, grassy flatlands
 **I wonder...** “I wonder why the Sahara is so dry.” “I wonder why tall mountains have snow on top.” “I wonder why we have summer and winter.”
 **Misconceptions.** (1) The equator is hot because it is closer to the Sun; the cause is the slant of the light. (2) Weather and climate are the same thing. (3) Mountains are cold because they are closer to the Sun; air gets cooler with height.
 **Time.** 7 to 8 minutes.
-**Go further.** <<GF-05>>
+**Go further** (IDs in `../05_sun_wind_rain/links.md`, all status search unless noted): 05-L01 NASA Climate Kids weather and climate (read); 05-L06 NASA weather-versus-climate video (watch); 05-L09 weather and climate poster (diagram); 05-L12 torch-and-ball demonstration (make); 05-L13 rain shadow model (make); 05-L05 Wikipedia Rain shadow (read, fetched, grown-up).
 **A grown-up can ask.** "What did you wear today? Is that weather or climate?" "Where on the globe do you think it rains most?" "Which side of a mountain gets the rain?"
 
 ## 9. How the worlds connect
