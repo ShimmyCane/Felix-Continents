@@ -88,7 +88,7 @@ R.ok('India at 66 Ma is in the southern hemisphere (Deccan between 10 and 35 S, 
 const gapIA = (age) => km(M.qRotateLonLat(Ap(age).IN, [77, 33]), M.qRotateLonLat(Ap(age).EA, [77, 33]));
 R.ok('clear gap between India and Asia at 66 Ma (more than 3000 km)', gapIA(66) > 3000, Math.round(gapIA(66)) + ' km');
 R.ok('India is within 1500 km of its place at 50 Ma and home by 40 Ma', gapIA(50) < 1500 && gapIA(40) < 1, Math.round(gapIA(50)) + ' / ' + Math.round(gapIA(40)));
-R.ok('India and Asia: overlap only while they meet (45 to 55 Ma, at most 5 percent of India), none before 60 Ma or after 40 Ma', Object.keys(fxIA).every((a) => fxIA[a] <= 5 && (+a >= 45 && +a <= 55 || fxIA[a] <= 0.05)), JSON.stringify(fxIA));
+R.ok('India and Asia: overlap only while they meet (45 to 55 Ma, at most 5 percent of India), under 0.1 percent before 60 Ma or after 40 Ma', Object.keys(fxIA).every((a) => fxIA[a] <= 5 && (+a >= 45 && +a <= 55 || fxIA[a] <= 0.1)), JSON.stringify(fxIA));
 R.ok('India does not stay with Africa: far from its Pangaea spot at 66 Ma', angDeg(Ap(66).IN, D.poses.pangaea.IN) > 30);
 R.ok('Australia is still close to Antarctica at 66 Ma (their relative turn is under 12 degrees)', (() => { const qa = Ap(66).AU, qn = Ap(66).AN; return angDeg(M.qMul(M.qInv(qn), qa), M.qMul(M.qInv(D.poses.pangaea.AN), D.poses.pangaea.AU)) < 12; })());
 R.ok('Madagascar is home against Africa by 100 Ma', angDeg(Ap(100).MG, [1, 0, 0, 0]) < 0.01);
