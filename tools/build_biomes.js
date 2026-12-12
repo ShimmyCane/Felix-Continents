@@ -75,17 +75,20 @@ const CLASS_TO_BIOME = {
 /* =====================================================================================================
  * 2. Tuning (every number has a visible effect; change, rebuild, look at the contact sheet).
  * ===================================================================================================== */
+const TUNE = {};
+(process.env.FC_TUNE || '').split(',').forEach(kv => { const m = kv.split('='); if (m.length === 2) TUNE[m[0].trim()] = parseFloat(m[1]); });   // experiments: FC_TUNE="OUTSET_T=0.25,SIMPLIFY_DEG=0.04"
+const tune = (name, v) => (name in TUNE ? TUNE[name] : v);
 const W = 720, H = 360, CELL = 0.5;      // the Koppen grid: 0.5 degree cells, row 0 = north (lat 89.75), column 0 = lon -179.75
-const GROW_SEA_CELLS = 2;                // grow the grid this many cells over the open sea (coast and island gaps)
-const BLUR_SIGMA = 1.0;                  // cells (0.5 degree): softness of the biome fields. Bigger = calmer, bigger shapes
-const UP = 4;                            // label raster = 4x the grid (0.125 degree sub-cells)
-const EDGE_BLUR = 1.0;                   // sub-cells: blur on each crisp mask before the contour
-const OUTSET_T = 0.3;                    // contour level of that mask. 0.5 = exact edge; 0.3 pushes each polygon out ~0.07 degrees
-const SIMPLIFY_DEG = 0.05;               // Douglas-Peucker tolerance, degrees of arc (must stay below the overlap, see OUTSET_T)
-const ROUND_DEG = 0.05;                  // coordinates are rounded to this
-const MAX_EDGE_DEG = 4;                  // no edge longer than this (d3-geo draws edges as great-circle arcs); meridian and pole edges excepted
-const MIN_AREA_DEG2 = 0.3;               // drop rings smaller than this (square degrees): noise
-const MARGIN_CELLS = 4;                  // wrap-around margin so the cut at +-180 is exact and both sides match
+const GROW_SEA_CELLS = tune('GROW_SEA_CELLS', 2);                // grow the grid this many cells over the open sea (coast and island gaps)
+const BLUR_SIGMA = tune('BLUR_SIGMA', 1.0);                  // cells (0.5 degree): softness of the biome fields. Bigger = calmer, bigger shapes
+const UP = tune('UP', 4);                            // label raster = 4x the grid (0.125 degree sub-cells)
+const EDGE_BLUR = tune('EDGE_BLUR', 1.0);                   // sub-cells: blur on each crisp mask before the contour
+const OUTSET_T = tune('OUTSET_T', 0.3);                    // contour level of that mask. 0.5 = exact edge; 0.3 pushes each polygon out ~0.07 degrees
+const SIMPLIFY_DEG = tune('SIMPLIFY_DEG', 0.05);               // Douglas-Peucker tolerance, degrees of arc (must stay below the overlap, see OUTSET_T)
+const ROUND_DEG = tune('ROUND_DEG', 0.05);                  // coordinates are rounded to this
+const MAX_EDGE_DEG = tune('MAX_EDGE_DEG', 4);                  // no edge longer than this (d3-geo draws edges as great-circle arcs); meridian and pole edges excepted
+const MIN_AREA_DEG2 = tune('MIN_AREA_DEG2', 0.3);               // drop rings smaller than this (square degrees): noise
+const MARGIN_CELLS = tune('MARGIN_CELLS', 4);                  // wrap-around margin so the cut at +-180 is exact and both sides match
 const ISLAND_SEED = [0, -150];           // [lat, lon] of a cell known to be open Pacific (flood fill start for "ocean")
 
 /* ===================================================================================================== */
