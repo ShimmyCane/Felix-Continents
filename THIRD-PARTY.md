@@ -11,7 +11,8 @@ This repo is GPL-3.0 (`LICENSE`, chosen by Jimmy 2026-12-12).
 | d3-array | 3.2.5 | ISC | `vendor/d3-array.min.js`, `vendor/LICENSE-d3-array.txt` | Needed by d3-geo. https://github.com/d3/d3-array |
 | Natural Earth, 1:50m land and countries | via npm `world-atlas` 2.0.2 (ISC package) | Public domain (Natural Earth terms) | built into `js/data/land.js` by `tools/build_land.js` | https://www.naturalearthdata.com/about/terms-of-use/ . Simplified, continents and plates assigned by our own rules. Exact details are in the file header. |
 | topojson-client | see `vendor/README.md` | ISC | `vendor/topojson-client.min.js` (only if the data build needs it) | Decodes the compact land data in the browser. |
-| Köppen–Geiger climate grid | via npm `koppen-climate-lookup` 2.0.0 (ISC package) | Package ISC; upstream data terms to be confirmed (see `js/data/biomes.js` header, `meta.licenceStatus`) | built into `js/data/biomes.js` by `tools/build_biomes.js` | Upstream: Kottek et al. 2006, Rubel and Kottek 2010 and Rubel et al. 2017. Citation is kept in the file header and in ⚙️ About. |
+| Our own climate model (current data) | none: made by `tools/build_climate.js` from `js/data/land.js` (Natural Earth, public domain) and hand-written tables | CC0 (ours) | `js/data/climate.js` (sets `FC.data.climate` and `FC.data.biomes`; loaded by `index.html`) | The Land & Life and Sun, Wind & Rain worlds use this. No third-party climate data. |
+| Köppen–Geiger climate grid (no longer used by the page) | via npm `koppen-climate-lookup` 2.0.0 (ISC package) | Package ISC; upstream data terms still unclear (see `js/data/biomes.js` header, `meta.licenceStatus`) | `js/data/biomes.js` (kept in the repo, NOT loaded by `index.html`), built by `tools/build_biomes.js` | Upstream: Kottek et al. 2006, Rubel and Kottek 2010 and Rubel et al. 2017. Owner decides whether to keep or delete this file before the repo goes public; the climate model does not depend on it (it only reuses the outline code of `tools/build_biomes.js`). |
 
 Features (mountains, rivers, volcanoes, quakes, plate edges) in `js/data/features.js` are our own short lists written from public facts. Their sources are listed in the header of that file and in `research/`.
 
@@ -26,4 +27,4 @@ Features (mountains, rivers, volcanoes, quakes, plate edges) in `js/data/feature
 ## Updating
 
 - d3 files: see `vendor/README.md`.
-- Data files are generated. Never edit `js/data/land.js` or `js/data/biomes.js` by hand: change the script in `tools/` and run it (`tools/README.md`).
+- Data files are generated. Never edit `js/data/land.js`, `js/data/biomes.js` or `js/data/climate.js` by hand: change the script in `tools/` and run it (`tools/README.md`).

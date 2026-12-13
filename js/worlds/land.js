@@ -2,7 +2,7 @@
  * Layers: ocean, flat soft land, the seven biome colours (FC.data.biomes), a highlight copy for one biome, mountain pins (FC.data.features).
  * Tray: seven biome buttons plus a mountains switch. Tap a button to light up that colour and fly to an example place; tap the globe to see
  * the kind of place under the finger (biomeAt). Facts: research/04_land_and_life/ only (see the report for what is general knowledge).
- * The colours come from a climate map (Koeppen classes merged into 7 kinds): usual weather, soft edges. Licence of the data: see js/data/biomes.js.
+ * The colours come from our own climate model (sun angle, wind, sea, mountains; 7 kinds): usual weather, soft edges. Data and licence (CC0): see js/data/climate.js.
  * Licence: original code for this project, no third-party code in this file. */
 (function () {
   var FC = (window.FC = window.FC || {});

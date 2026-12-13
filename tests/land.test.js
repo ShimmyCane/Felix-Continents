@@ -10,7 +10,7 @@ const R = reporter('land world');
 
 /* ---------------------------------------------------------------- part 1 */
 const ctx0 = vm.createContext({}); ctx0.window = ctx0;
-['vendor/d3-array.min.js', 'vendor/d3-geo.min.js', 'vendor/topojson-client.min.js', 'js/data/land.js', 'js/data/biomes.js', 'js/data/features.js', 'js/data/lessons/land.js', 'js/worlds/land.js']
+['vendor/d3-array.min.js', 'vendor/d3-geo.min.js', 'vendor/topojson-client.min.js', 'js/data/land.js', 'js/data/climate.js', 'js/data/features.js', 'js/data/lessons/land.js', 'js/worlds/land.js']
   .forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx0, { filename: f }));
 const W = ctx0.FC.worldLand, d3 = ctx0.d3, land = ctx0.FC.data.landGeo('hi').continents;
 const TABLE = { amazon: [[-62, -4], 'rainforest'], congo: [[22, 0], 'rainforest'], borneo: [[114, 1], 'rainforest'], sahara: [[12, 24], 'desert'], gobi: [[105, 43], 'desert'],
