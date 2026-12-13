@@ -23,3 +23,5 @@
 .p3-steam.is-holding{background:#ffe9a8}
 @media (max-width:520px){.p3-steam{min-width:44px;padding:0 6px}
 .p3-steam .t{display:none}}
+.w-shaky-seg .p3-steam{display:none}
+.w-shaky-seg .p3-steam.is-on{display:inline-flex}

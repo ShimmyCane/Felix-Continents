@@ -52,7 +52,7 @@ async function shakyPlay(browser, size, full) {
   R.ok(T + 'no hold button before the volcano exists', await page.evaluate(() => !document.querySelector('.p3-hit').classList.contains('is-on')));
   const hd = await toyHandle(page, 'dive', 0);
   await touch.drag(hd.x, hd.y, hd.x + 450 * hd.s, hd.y, 16);
-  await sleep(900); await page.keyboard.press('Escape');
+  await sleep(900);
   R.ok(T + 'a volcano grew in the toy', await page.evaluate(() => FC.shaky.toy().volcano === true));
   R.ok(T + 'hold button shows', await page.evaluate(() => document.querySelector('.p3-hit').classList.contains('is-on')));
   const hb = await center(page, '.p3-hit');

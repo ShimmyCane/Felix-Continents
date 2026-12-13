@@ -36,7 +36,8 @@
     wrongHome: say('Drag a piece near its home. It snaps in!'),
     noData: say('The moving land is not here yet. Try again later.'),
     fossilTitle: say('Mesosaurus'),
-    fossilBody: say('Mesosaurus was a small swimming reptile. Its fossils are only in South America and Africa. It could not swim across an ocean.'),
+    fossilBody: say('Mesosaurus was a small swimming reptile. Its fossils are only in South America and Africa.'),
+    fossilWhy: say('It could not swim across an ocean.'),
     fossilNext: say('Now turn the dial back to Pangaea. Watch the line!'),
     fossilJoined: say('They touch! One big land. No ocean to cross.'),
     fossilMiss: say('Drag it to the other coast.'),
@@ -250,7 +251,7 @@
     var r = h('span', { class: 'w-moving-dend', text: 'Now' }); r.style.right = '4px'; dial.appendChild(r);
     S.knob = h('div', { class: 'w-moving-knob', 'aria-hidden': 'true', text: '🕰️' }); dial.appendChild(S.knob);
 
-    var ptrs = {}, n = 0, mode = '', twist = null;
+    var ptrs = {}, n = 0, mode = '', twist = null, moved = false, tapT = null;
     function theta(e) {
       var rc = dial.getBoundingClientRect(), dx = e.clientX - (rc.left + rc.width / 2), dy = e.clientY - (rc.top + DIAL.cy * rc.width / sz);
       if (Math.hypot(dx, dy) < 10) return null;
@@ -268,14 +269,14 @@
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; n++;
       try { dial.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
       dial.classList.add('is-focus');
-      if (n === 1) { mode = 'one'; var t = theta(e); if (t != null) setAge(ageForTheta(t), true); }
+      if (n === 1) { mode = 'one'; moved = false; tapT = theta(e); }                  // a lone touch only turns the dial once it moves (or lifts): two fingers may be landing
       else if (n === 2) { mode = 'twist'; twist = { last: pairAngle() }; }
       else mode = 'ignore';
     });
     dial.addEventListener('pointermove', function (e) {
       if (!S || !ptrs[e.pointerId]) return;
       ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY;
-      if (mode === 'one') { var t = theta(e); if (t != null) setAge(ageForTheta(t), true); }
+      if (mode === 'one') { var t = theta(e); moved = true; if (t != null) setAge(ageForTheta(t), true); }
       else if (mode === 'twist' && n === 2) {
         var cur = pairAngle(), dl = cur - twist.last;
         dl = ((dl + 540) % 360) - 180; twist.last = cur;
@@ -284,7 +285,9 @@
     });
     function end(e) {
       if (!ptrs[e.pointerId]) return;
+      var wasOne = mode === 'one' && !moved && n === 1;
       delete ptrs[e.pointerId]; n = Math.max(0, n - 1);
+      if (wasOne && S && e.type === 'pointerup' && tapT != null) setAge(ageForTheta(tapT), true);
       try { dial.releasePointerCapture(e.pointerId); } catch (er) { /* fine */ }
       if (n === 0) { mode = ''; dial.classList.remove('is-focus'); if (S) snapToStop(); } else mode = 'ignore';
     }
@@ -524,7 +527,7 @@
     if (a && b && FC.ui.confetti) FC.ui.confetti(rc.left + (a.x + b.x) / 2, rc.top + (a.y + b.y) / 2, { count: 16 });
     S.g.requestRender();
     setExtra([{ label: T.backBtn, emoji: '⏪', primary: true, test: 'fossil-back', onClick: function () { play('whoosh', { gain: 0.5 }); tween(S.max, 3200, null, { linear: true, playing: true }); } }]);
-    quickCard({ title: T.fossilTitle, emoji: '🦎', body: '<p>' + T.fossilBody + '</p><p><b>' + T.fossilNext + '</b></p>', speak: T.fossilBody + ' ' + T.fossilNext }, 0);
+    quickCard({ title: T.fossilTitle, emoji: '🦎', body: '<p>' + T.fossilBody + ' ' + T.fossilWhy + '</p><p><b>' + T.fossilNext + '</b></p>', speak: T.fossilBody + ' ' + T.fossilWhy + ' ' + T.fossilNext }, 0);
     if (S.onAge) S.onAge(S.age, false);
   }
   function fossilHook(ev) {
@@ -687,7 +690,7 @@
           setMode('time'); var d = begin('fossil');
           S.fos = { matched: false, drag: null, glide: null, miss: 0, pulse: 0, target: 1 };
           var fl = S.g.getLayer('w-moving-fossil'); if (fl) fl.visible = true;
-          S.g.flyTo([-17, -22], { zoom: 1.05, ms: flyMs(900) });
+          S.g.flyTo([-17, -46], { zoom: 1, ms: flyMs(900) });
           tween(0, 500);
           S.onAge = function () { if (S.fos && fossilJoined()) { if (!d.done) { play('chime'); toast(T.fossilJoined, 'good'); } d.resolve(); S.g.requestRender(); } else S.g.requestRender(); };
           setExtra([{ label: T.sendBtn, emoji: '🦎', primary: true, test: 'fossil-send', onClick: fossilGlide }]);

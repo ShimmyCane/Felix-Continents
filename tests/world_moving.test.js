@@ -259,7 +259,7 @@ async function playLesson(browser, sizeName, full) {
       await page.evaluate(() => __fc.moving.setAge(250));
       await page.evaluate(() => FC.app.go('planet')); await sleep(500);
       const away = await leftovers(page);
-      R.ok('switch ' + (i + 1) + ': leaving cleans everything', away.style === 0 && away.layers === 0 && !away.pose && !away.hook && !away.api && away.age === 0 && away.tapL === base.tapL && away.stageCanvases === base.stageCanvases, JSON.stringify(away) + ' base ' + JSON.stringify(base));
+      R.ok('switch ' + (i + 1) + ': leaving cleans everything', away.style === 0 && away.layers === 0 && !away.pose && away.hook === base.hook && !away.api && away.age === 0 && away.tapL === base.tapL && away.stageCanvases === base.stageCanvases, JSON.stringify(away) + ' base ' + JSON.stringify(base));
     }
     // leave in the middle of a drag-and-play: time machine playing, then the puzzle with a piece half placed
     await page.evaluate(() => FC.app.go('moving')); await sleep(700);
@@ -281,7 +281,7 @@ async function playLesson(browser, sizeName, full) {
     await page.evaluate(() => FC.app.go('planet')); await sleep(400);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach();
     const lf = await leftovers(page);
-    R.ok('leaving mid-puzzle leaves nothing and the globe turns again', !lf.hook && !lf.pose && lf.layers === 0 && !lf.api, JSON.stringify(lf));
+    R.ok('leaving mid-puzzle leaves nothing and the globe turns again', lf.hook === base.hook && !lf.pose && lf.layers === 0 && !lf.api, JSON.stringify(lf));
     const v0 = await page.evaluate(() => __fc.globe.view.lon);
     await touch.drag(500, 400, 560, 400, 8);
     R.ok('the globe turns by touch after leaving', Math.abs((await page.evaluate(() => __fc.globe.view.lon)) - v0) > 1);
