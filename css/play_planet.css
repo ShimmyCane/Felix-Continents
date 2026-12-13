@@ -1,0 +1,21 @@
+/* Felix Continents: free-play toys of "Our Planet" (sticker book, dig a hole). Written by agent P1. Prefix .w-pp-. Original code. */
+.w-pp-toys { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.w-pp-toys button { min-height: 68px; min-width: 150px; font-size: 20px; }
+.w-pp-toys button.is-on { background: var(--sun); }
+.w-pp-panel { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; width: 100%; }
+.w-pp-panel[hidden] { display: none; }
+.w-pp-stk { position: relative; width: 60px; height: 60px; min-width: 60px; padding: 0; border-radius: 50%; font-size: 32px; line-height: 1;
+  touch-action: none; -webkit-user-select: none; user-select: none; background: #fff; }
+.w-pp-stk.is-placed { background: #bfe8d2; }
+.w-pp-stk.is-armed { background: var(--sun); transform: scale(1.1); }
+.w-pp-stk .w-pp-tick { display: none; position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  border: 2px solid var(--ink); font-size: 13px; line-height: 18px; text-align: center; }
+.w-pp-stk.is-placed .w-pp-tick { display: block; }
+.w-pp-panel .fc-btn { min-height: 52px; font-size: 17px; }
+.w-pp-ghost { position: fixed; z-index: 60; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: #fff;
+  border: 3px solid var(--ink); box-shadow: var(--shadow); font-size: 40px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.w-pp-ghost.is-back { transition: transform .3s ease-out, opacity .3s ease-out; opacity: .3; }
+.w-pp-ring { position: fixed; z-index: 60; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--grape);
+  background: rgba(138, 124, 240, .15); pointer-events: none; animation: w-pp-ring .55s linear forwards; }
+@keyframes w-pp-ring { from { transform: scale(1.7); opacity: .2; } to { transform: scale(.7); opacity: 1; } }
+@media (max-width: 520px) { .w-pp-toys button { min-width: 0; flex: 1 1 130px; font-size: 17px; } .w-pp-stk { width: 54px; height: 54px; min-width: 54px; font-size: 29px; } }

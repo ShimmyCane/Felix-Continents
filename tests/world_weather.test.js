@@ -103,8 +103,9 @@ async function lessonAt(browser, size, full) {
   if (!c) { await ev(page, () => __fc.globe.setView({ lon: 20, lat: -45, zoom: 1 }, { ms: 0 })); await page.waitForTimeout(200); c = await tapBiome(coldPts, ['ice', 'tundra'], 'tapCold'); }
   R.ok(tag + ': tap on a cold place counted', !!c);
   await waitStep(page, 2);
-  // step 3: toy
-  await page.waitForTimeout(700);
+  // step 3: guess first, then the toy
+  await page.waitForTimeout(500);
+  await page.click('[data-test=guess-wind]'); await page.waitForTimeout(1900);
   s = await st(page); R.ok(tag + ': toy canvas exists', s.toyCanvas && s.toy.mode === 'rain');
   await H.shot(page, `w5_${tag}_3_toy_start`);
   const tb = await ev(page, () => { const r = document.querySelector('[data-test=toy]').getBoundingClientRect(), g = document.getElementById('guide').getBoundingClientRect(), b = document.getElementById('bottom').getBoundingClientRect();
@@ -182,6 +183,7 @@ async function exitTest(browser) {
   for (let i = 0; i < 3; i++) {
     await ev(page, () => FC.app.go('weather')); await page.waitForTimeout(500);
     await ev(page, () => __fc.ui.lesson.goTo(2)); await page.waitForTimeout(500);
+    await page.click('[data-test=guess-far]'); await page.waitForTimeout(1900);
     R.ok('exit round ' + (i + 1) + ': toy canvas present while in step 3', await ev(page, () => document.querySelectorAll('.w-weather-toy').length === 1));
     await ev(page, () => FC.app.go('planet')); await page.waitForTimeout(400);
     const now = await ev(page, () => ({ canv: document.querySelectorAll('canvas').length, style: document.querySelectorAll('style[data-world]').length, tray: document.getElementById('tray').children.length, toy: document.querySelectorAll('.w-weather-toy').length,

@@ -41,6 +41,15 @@
       free: 'Tap anything you like!',
       findPrefix: 'Find'
     },
+    /* free-play toys after the lesson (js/worlds/planet_play.js). Sticker matches use the continent animals from FC.theme. The tunnel
+     * line is plain geometry: straight through the middle of the globe the exit is the opposite point (latitude flipped, longitude turned half way round). */
+    toys: {
+      stickersBtn: 'Stickers', digBtn: 'Dig a hole',
+      stickers: { start: 'Drag each animal to its continent.', armed: 'Now tap where it goes.', yes: 'Yes! {animal} goes with {name}.', land: 'Drop it on land. Try again!',
+        done: 'Every animal is home!', tapped: '{animal} is on {name}.', middle: 'Put it in the middle' },
+      dig: { start: 'Press and hold on the globe to dig.', hold: 'Keep pressing to dig a hole.', digging: 'Dig, dig, dig!', land: 'You would come out in {name}!',
+        ocean: 'You would come out in the {name}!', unknown: 'You would come out on the other side!', middle: 'Dig in the middle', fill: 'Fill it in', filled: 'All filled in!' }
+    },
     vocab: [
       { word: 'globe', emoji: '🌍', say: 'A round model of Earth.' },
       { word: 'continent', emoji: '🗺️', say: 'A huge piece of land.' },

@@ -36,3 +36,5 @@ Status key: **fetched** = I opened the page (Wikipedia only). **search** = URL a
 | F30 | End of Cretaceous | about 66 Ma; T. rex and Triceratops 68 to 66 Ma; asteroid 10 to 15 km; crater 180 km; about 75 to 80% of species | https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html ; https://www.britannica.com/science/K-T-extinction | search | AMNH T. rex 69 to 66; Deccan volcanoes at the same time |
 
 Not verified: Pacific shrinking rate (sources conflict, no number given); India's distance travelled.
+
+Fossil bridge toy (js/worlds/moving.js): uses F20 only (Mesosaurus fossils are found in southern Africa and South America, not elsewhere; eli5.md Sprout). The two fossil spots drawn on the globe (about 52 W 27 S and 18 E 28 S) are illustrative spots on land in those two regions, not mapped finds. Nothing else is claimed (no dates, no place names).

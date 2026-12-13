@@ -132,6 +132,46 @@
       } catch (e) { FC.log.error('The slice toy did not start: ' + (e && e.message)); }
     } else FC.log.error('The slice toy is missing.');
 
+    /* ---------- P3: volcano pressure (hold to build steam, let go to puff) ---------- */
+    var P3 = FC.p3, PL = L.play && L.play.volcano, vol = null, unbinds = [], hit = null, steamBtn = null, hinted = false;
+    function reducedNow() { return !!(FC.settings && FC.settings.reduced ? FC.settings.reduced() : rm()); }
+    function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function toyAnchor(out, mid) {                       // the volcano top (or, for the button, a spot just under the cone, clear of the info card) (cone x and land line are the toy's own numbers)
+      var xs = st.toy; if (!xs || st.view !== 'toy' || xs.getMode() !== 'dive' || !xs.volcano || !xs.canvas) return false;
+      var Hv = 120 * sstep(0.62, 0.95, xs.p), q = xs._scr(740, mid ? 16 : -34 - Hv), r = xs.canvas.getBoundingClientRect();
+      out.x = r.left + q.x; out.y = r.top + q.y; return true;
+    }
+    function globeAnchor(out) {
+      var pin = st.volPin, q = pin && g && g.project(pin.lonlat), ge = globeEl();
+      if (!q || !ge) return false;
+      var r = ge.getBoundingClientRect(); out.x = r.left + q[0]; out.y = r.top + q[1]; return true;
+    }
+    if (P3 && P3.volcano && PL) {
+      try {
+        vol = P3.volcano.create({
+          anchor: function (out) { return st.volSrc === 'toy' ? toyAnchor(out, false) : globeAnchor(out); },
+          gentle: gentle, reduced: reducedNow, full: PL.full,
+          play: function (n, gain) { if (ctx.audio) ctx.audio.play(n, { gain: gain }); },
+          onPuff: function (info) { st.puffInfo = info; if (ui.toast) ui.toast(PL.puff, { ms: 2000 }); if (st.volSrc === 'globe' && st.volPin) { var pin = st.volPin, o = { x: 0, y: 0 }; globeAnchor(o); ctx.after(900, function () { if (S === st && st.view === 'globe') showPin(pin, o); }); } }
+        });
+        st.vol = vol;
+        hit = h('button', { type: 'button', class: 'p3-hit', 'data-test': 'volcano-hold', 'aria-label': PL.aria }, [h('span', { class: 'e', text: '♨️', 'aria-hidden': 'true' }), h('span', { text: PL.label })]);
+        st.wrap.appendChild(hit);
+        unbinds.push(P3.bindHold(hit, vol, { before: function () { st.volSrc = 'toy'; st.volPin = null; return !!(st.toy && st.toy.volcano); } }));
+      } catch (e) { FC.log.error('Volcano pressure did not start: ' + (e && e.message)); vol = null; }
+    }
+    function updateHit() {
+      if (!hit || !vol) return;
+      var o = { x: 0, y: 0 }, on = toyAnchor(o, true);
+      if (on) {
+        var r = st.wrap.getBoundingClientRect();
+        hit.style.left = Math.round(o.x - r.left) + 'px'; hit.style.top = Math.round(o.y - r.top) + 'px';
+        if (!hinted && !st.hinted) { st.hinted = hinted = true; if (ui.toast) ui.toast(PL.hint, { ms: 2800 }); }
+      }
+      if (hit.classList.contains('is-on') !== on) hit.classList.toggle('is-on', on);
+    }
+    st.timers.push(setInterval(updateHit, 200));
+
     /* tray: legend (globe view) and the little mode picker (always) */
     st.legend = h('div', { class: PFX + 'legend', 'data-test': 'shaky-legend' }, ['bump', 'pull', 'slide'].map(function (k) {
       var m = move[k];
@@ -144,7 +184,57 @@
         onclick: function () { if (ctx.audio) ctx.audio.play('tap'); pick(d[0]); } }, [h('span', { class: 'e', text: d[1], 'aria-hidden': 'true' }), h('span', { class: 't', text: d[2] })]);
       st.segBtns[d[0]] = b; st.seg.appendChild(b);
     });
+    if (vol) {
+      steamBtn = h('button', { type: 'button', class: 'fc-btn p3-steam', 'data-test': 'steam-btn', 'aria-label': PL.aria }, [h('span', { class: 'e', text: '♨️', 'aria-hidden': 'true' }), h('span', { class: 't', text: PL.label })]);
+      unbinds.push(P3.bindHold(steamBtn, vol, { before: pickPin }));
+      st.seg.appendChild(steamBtn);
+    }
     ui.tray.mount(st.seg);
+    function pickPin() {                                 // the volcano pin nearest the middle of the globe that is on the front
+      var list = st.pins ? st.pins.opts.items : [], best = null, bd = 1e9, ge = globeEl(), cx = ge ? ge.clientWidth / 2 : 0, cy = ge ? ge.clientHeight / 2 : 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].kind !== 'volcano') continue;
+        var q = g.project(list[i].lonlat); if (!q) continue;
+        var d = Math.hypot(q[0] - cx, q[1] - cy); if (d < bd) { bd = d; best = list[i]; }
+      }
+      if (!best) { if (ui.toast) ui.toast(PL.find, { ms: 2200 }); return false; }
+      st.volSrc = 'globe'; st.volPin = best; return true;
+    }
+    function updateSteam() { if (steamBtn) steamBtn.classList.toggle('is-on', st.view === 'globe' && st.spots); }
+
+    /* globe: press and hold on a volcano pin (stay still for a moment) builds steam; a quick tap still opens its card */
+    var armed = null, armT = 0;
+    function disarm() { if (armT) { clearTimeout(armT); armT = 0; } armed = null; }
+    function volHook(ev) {
+      if (!vol || st.view !== 'globe' || !st.spots) return false;
+      if (ev.type === 'down') {
+        disarm(); if (ev.count !== 1 || !st.pins) return false;
+        var list = st.pins.opts.items, best = null, bd = 36;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].kind !== 'volcano') continue;
+          var q = g.project(list[i].lonlat); if (!q) continue;
+          var d = Math.hypot(q[0] - ev.x, q[1] - ev.y); if (d < bd) { bd = d; best = list[i]; }
+        }
+        if (!best) return false;
+        armed = { pin: best, x: ev.x, y: ev.y, t0: performance.now() };
+        armT = setTimeout(function () { armT = 0; if (S === st && armed && !vol.pressing()) { st.volSrc = 'globe'; st.volPin = armed.pin; vol.press(); } }, 260);
+        return false;                                   // never claim: the globe still turns if the finger moves
+      }
+      if (!armed) return false;
+      if (ev.type === 'move') { if (Math.hypot(ev.x - armed.x, ev.y - armed.y) > 10) { if (vol.pressing()) vol.cancel(); disarm(); } return false; }
+      if (ev.type === 'up') {
+        var held = performance.now() - armed.t0;
+        if (vol.pressing()) { if (held >= 400) vol.release(); else vol.cancel(); }
+        disarm();
+      }
+      return false;
+    }
+    if (vol && g && g.setPointerHook) { g.setPointerHook(volHook); st.hooked = true; }
+    st.p3clean = function () {
+      disarm(); unbinds.forEach(function (f) { try { f(); } catch (e) { /* gone */ } }); unbinds = [];
+      if (st.hooked && g && g.setPointerHook) { g.setPointerHook(null); st.hooked = false; }
+      if (vol) { vol.destroy(); vol = null; st.vol = null; }
+    };
 
     /* ---------- views ---------- */
     function globeEl() { return document.getElementById('globe'); }
@@ -162,6 +252,8 @@
         st.segBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       if (ui.card) ui.card.hide();
+      if (vol && v !== 'globe') { vol.cancel(); disarm(); }
+      updateSteam(); updateHit();
       if (g && g.requestRender) g.requestRender();
       fit();
     }
@@ -219,7 +311,7 @@
     function showPin(p, info) {
       if (ctx.audio) ctx.audio.play('pop');
       var line = p.kind === 'volcano' ? L.cards.volcano : L.cards.mountain;
-      card({ title: p.name, emoji: p.emoji, color: p.kind === 'volcano' ? T.coral : T.sun, body: '<p>' + esc(p.blurb || '') + '</p><p>' + esc(line) + '</p>', anchor: info && { x: info.x, y: info.y } });
+      card({ title: p.name, emoji: p.emoji, color: p.kind === 'volcano' ? T.coral : T.sun, body: '<p>' + esc(p.blurb || '') + '</p><p>' + esc(line) + '</p>' + (p.kind === 'volcano' && PL ? '<p>' + esc(PL.hint) + '</p>' : ''), anchor: info && { x: info.x, y: info.y } });
       resolve('spots');
     }
     function showQuake(q, info) {
@@ -278,7 +370,7 @@
       return { pins: pins, dots: dots };
     }
     function showSpots() {
-      st.spots = true;
+      st.spots = true; updateSteam();
       if (st.dots) st.dots.visible = true;
       if (st.pins) st.pins.visible = true;
       if (st.staged) { if (g.requestRender) g.requestRender(); return; }
@@ -396,6 +488,7 @@
     FC.shaky = {
       view: function () { return S && S.view; }, toy: function () { return S && S.toy; }, fit: function () { return S && S.fitRect; },
       safetyNext: safetyNext, nearestBoundary: function (x, y, px) { return S ? nearestBoundary(g, S.boundaries, x, y, px || 24) : null; },
+      volcano: function () { return S && S.vol ? S.vol.state() : null; },
       state: function () { return S && { view: S.view, safeProg: S.safeProg, spots: S.spots, pins: S.pins ? S.pins.opts.items.length : 0, dots: S.dots ? S.dots.opts.items.length : 0 }; }
     };
   }
@@ -406,6 +499,7 @@
     if (!st) return;
     try {
       st.timers.forEach(function (t) { clearInterval(t); clearTimeout(t); });
+      if (st.p3clean) st.p3clean();
       if (st.fitRaf) cancelAnimationFrame(st.fitRaf);
       if (st.ro) { st.ro.disconnect(); st.ro = null; }
       if (st.toy) { try { st.toy.destroy(); } catch (e) { /* already gone */ } }

@@ -73,6 +73,7 @@
       pinsLayer.visible = false;
       g.setLayers(list);
     }
+    var toys = null;       // free-play toys (js/worlds/planet_play.js): sticker book and dig a hole
     function showPins(on) { if (g && pinsLayer) g.setLayerVisible('planet-pins', !!on); }
     function highlight(id) { if (landLayer && landLayer.set) landLayer.set({ highlight: id || null }); }
 
@@ -198,6 +199,7 @@
     function onTap(info) {
       S.tapLog.push(info.continent || info.ocean || '-'); if (S.tapLog.length > 20) S.tapLog.shift();
       if (S.stepId === 'find' && !S.game.finished) { gameTap(info); return; }
+      if (toys && toys.onTap(info)) return;
       var pinHit = info.pin && info.pinLayer === 'planet-pins' && pinsLayer && pinsLayer.visible !== false;
       if (pinHit) { play('pop'); showPinCard(info.pin, info); return; }
       var z = g.view.zoom, bordersOn = z >= (countriesLayer ? countriesLayer.opts.minZoom : 2.4);
@@ -268,20 +270,31 @@
       })
     ];
     showPins(false);
+    if (FC.planetPlay) {
+      try {
+        toys = FC.planetPlay.create({
+          g: g, ui: ui, th: th, L: L, C: C, toast: function (t, ms) { ui.toast(t, { ms: ms }); }, say: say, continentOf: continentOf, contShort: contShort, contName: contName,
+          oceanInfo: oceanInfo, startPulse: startPulse, stopPulse: stopPulse, highlight: highlight
+        });
+        if (toys && ui.passport && ui.passport.has && ui.passport.has('planet')) toys.mountButtons();     // a returning child gets the toys at once
+      } catch (e) { FC.log.error('Our Planet toys failed: ' + (e && e.message)); toys = null; }
+    }
     ui.runLesson({
       id: 'planet', steps: runSteps, goFurther: L.goFurther,
-      onFinish: function () { showPins(true); mountPoles(); ui.toast((L.after && L.after.text) || 'Tap anything you like!', { ms: 3000 }); }
+      onFinish: function () { showPins(true); mountPoles(); if (toys) toys.mountButtons(); ui.toast((L.after && L.after.text) || 'Tap anything you like!', { ms: 3000 }); }
     });
 
     window.__fc = window.__fc || {};
     window.__fc.planet = {
       setTargets: function (list) { setTargets(list); renderChip(); announce(); },
       game: function () { var G = S.game; return { target: target(), idx: G.idx, misses: G.misses, correct: G.correct, finished: G.finished, targets: G.targets.slice() }; },
+      play: function () { return toys ? toys.state() : null; }, toys: function () { return toys; },
       state: function () { return { step: S.stepId, oceans: S.oceanCount, poles: { north: S.poles.north, south: S.poles.south }, zoomPhase: S.zoomPhase, tapLog: S.tapLog.slice() }; }
     };
 
     live.teardown = function () {
-      clearTimers();
+      clearTimers(); stopPulse();
+      if (toys) { toys.teardown(); toys = null; }
       if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
       if (window.__fc) delete window.__fc.planet;
       findChip = polesBox = null; poleBtns = {};

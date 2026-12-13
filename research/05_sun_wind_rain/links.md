@@ -26,3 +26,4 @@ Counts: read 6 (L01 to L05, L14), watch 3, interactive 1, diagram 2, make 2. Fet
 2. "Why do you think the middle of the globe is warm and the top is cold?"
 3. "If a mountain stops the clouds, what happens on the other side?"
 4. "Where on the globe do you think it rains the most? What makes you say that?"
+| 05-L90 | Friendly Floatees (the bath toys that drifted across the sea) | Wikipedia | https://en.wikipedia.org/wiki/Friendly_Floatees | read | 101 | 10 | For grown-ups: the real duck journey. | fetched |

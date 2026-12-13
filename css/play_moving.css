@@ -1,0 +1,12 @@
+/* Moving Land play additions: the time dial (js/worlds/moving.js). Colours from tokens; original CSS for this project. */
+.w-moving-row{justify-content:center}
+.w-moving-slider[hidden],.w-moving-dial[hidden]{display:none}
+.w-moving-dial{position:relative;flex:0 0 132px;width:132px;height:132px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;outline-offset:2px;border-radius:50%}
+.w-moving-dial svg{position:absolute;left:0;top:0;pointer-events:none}
+.w-moving-dstop{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;pointer-events:none}
+.w-moving-dmid{position:absolute;left:33px;top:33px;width:66px;height:66px;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;pointer-events:none}
+.w-moving-dend{position:absolute;bottom:0;font-size:12px;font-weight:800;line-height:1;pointer-events:none}
+.w-moving-knob{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border:4px solid var(--ink,#2f2d3d);border-radius:50%;background:#fff;box-shadow:2px 3px 0 rgba(47,45,61,.35);display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:none;box-sizing:border-box}
+.w-moving-dial.is-focus .w-moving-knob,.w-moving-dial:focus-visible .w-moving-knob{outline:4px solid #4fb3ee}
+.w-moving-alt{flex:0 0 48px;width:48px;min-height:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
+@media (max-width:520px){.w-moving-row{gap:6px}}

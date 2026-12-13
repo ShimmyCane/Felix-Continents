@@ -1,6 +1,6 @@
 /* Felix Continents: world 2, Moving Land (classic script; registers the world "moving", sets FC.worldMoving for tests and window.__fc.moving while inside).
  * Big idea: the continents move very slowly, they once fitted together as one big land, and they still move.
- * Tools: a time machine slider (the five stops of FC.data.drift, "Pangaea" left, "Now" right) with a play button; a jigsaw of the seven continents.
+ * Tools: a time DIAL (twist a clock face; one finger round the ring, or two fingers twisting; snaps to the five stops of FC.data.drift) with a play button, the straight slider kept as a fallback (button beside the dial) and keyboard keys on both; a fossil bridge (Mesosaurus, facts.md F20); a jigsaw of the seven continents.
  * Time travel: globe.setPose(plate -> FC.data.drift.poseAt(age)) and globe.setAge(age); land is coloured by plate (the globe does that whenever a pose is set).
  * Jigsaw: a custom layer; each continent is a rigid piece whose "plate id" is 'puz-<continent>', so the globe's own pose machinery moves it.
  * Facts: research/02_moving_land/facts.md (F1 to F13) and eli5.md only. Dates are "about". Licence: original code for this project, no third-party code in this file. */
@@ -14,6 +14,8 @@
     { id: 'rainforest-sloth', plate: 'SA' }, { id: 'red-kangaroo', plate: 'AU' }, { id: 'emperor-penguin', plate: 'AN' }];
   var STOP_ICON = { pangaea: '🌿', breaking: '🦕', wide: '🌸', dinosaurs: '🦖', today: '🧒' };
   var STOP_NAME = { pangaea: 'Pangaea', breaking: 'Pangaea cracks', wide: 'A wider Atlantic', dinosaurs: 'Big dinosaurs', today: 'Today' };
+  var SITES = [{ plate: 'SA', ll: [-52, -27] }, { plate: 'AF', ll: [18, -28] }];   // illustrative Mesosaurus fossil spots (southern South America, southern Africa; facts.md F20)
+  var DIAL = { size: 132, cx: 66, cy: 66, R: 52, span: 135 };
   var DIM_FOR_FIT = ['NA', 'GL', 'EA', 'IN', 'AU', 'AN', 'AR'];
   var SNAP_DEG = 6, SNAP_STOP = 8;
 
@@ -32,7 +34,17 @@
     allHome: say('All seven are home! The map is back.'),
     hintBtn: say('Show me where'),
     wrongHome: say('Drag a piece near its home. It snaps in!'),
-    noData: say('The moving land is not here yet. Try again later.')
+    noData: say('The moving land is not here yet. Try again later.'),
+    fossilTitle: say('A fossil clue'),
+    fossilBody: say('Mesosaurus was a small swimming reptile. Its fossils are only in South America and Africa.'),
+    fossilWhy: say('It could not swim across an ocean.'),
+    fossilNext: say('Now turn the dial back to Pangaea. Watch the line!'),
+    fossilJoined: say('They touch! One big land. No ocean to cross.'),
+    fossilMiss: say('Drag it to the other coast.'),
+    sendBtn: say('Send it across'),
+    backBtn: say('Back to Pangaea'),
+    altSlider: say('Use the straight slider'),
+    altDial: say('Use the dial')
   };
 
   /* ------------------------------------------------------------------------------------------ small helpers */
@@ -114,9 +126,15 @@
   function updateUI() {
     var f = frac(S.age), c = chipText(S.age);
     S.thumb.style.left = posCss(f);
+    var th = (-DIAL.span + f * 2 * DIAL.span) * RAD;
+    S.knob.style.left = (DIAL.cx + DIAL.R * Math.sin(th)) + 'px'; S.knob.style.top = (DIAL.cy - DIAL.R * Math.cos(th)) + 'px';
+    var near = null, nd = 6.5; S.stops.forEach(function (s) { var d = Math.abs(s.age - S.age); if (d < nd) { nd = d; near = s; } });
+    S.dialMid.textContent = near ? (STOP_ICON[near.id] || '🕰️') : '🕰️';
     S.chipN.textContent = c.name; S.chipN.hidden = !c.name; S.chipA.textContent = c.ago; S.chipA.hidden = !c.ago;
-    S.slider.setAttribute('aria-valuenow', String(Math.round(S.age)));
-    S.slider.setAttribute('aria-valuetext', c.name ? c.name + ', ' + c.ago : c.ago);
+    [S.slider, S.dial].forEach(function (el) {
+      el.setAttribute('aria-valuenow', String(Math.round(S.age)));
+      el.setAttribute('aria-valuetext', c.name ? c.name + ', ' + c.ago : c.ago);
+    });
   }
   function setFrame(fr) { S.frame = fr; S.poses = computePoses(); S.g.invalidatePose(); }
   /* the one place the age changes: poses, globe age, controls, and the step conditions */
@@ -200,13 +218,82 @@
       if (S) snapToStop();
     }
     slider.addEventListener('pointerup', end); slider.addEventListener('pointercancel', end);
-    slider.addEventListener('keydown', function (e) {
-      var d = 0;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') d = 5; else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') d = -5;
-      else if (e.key === 'Home') { stopTween(); setAge(S.max, true); e.preventDefault(); return; } else if (e.key === 'End') { stopTween(); setAge(0, true); e.preventDefault(); return; }
-      if (d) { e.preventDefault(); stopTween(); setAge(S.age + d, true); }
-    });
+    slider.addEventListener('keydown', timeKeys);
     return slider;
+  }
+  function timeKeys(e) {
+    if (!S) return;
+    var d = 0;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') d = 5; else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') d = -5;
+    else if (e.key === 'Home') { stopTween(); setAge(S.max, true); e.preventDefault(); return; } else if (e.key === 'End') { stopTween(); setAge(0, true); e.preventDefault(); return; }
+    if (d) { e.preventDefault(); stopTween(); setAge(S.age + d, true); }
+  }
+
+  /* the time dial: a clock face with a 270 degree ring (Pangaea at the lower left, Now at the lower right). Turn clockwise = forward in time.
+   * One finger: the knob follows the finger round the ring. Two fingers: twist, the knob turns by the angle the two fingers turn. Release snaps to a stop. */
+  function buildDial(h) {
+    var NS = 'http://www.w3.org/2000/svg', sz = DIAL.size, R = DIAL.R;
+    function pt(deg) { var r = deg * RAD; return [(DIAL.cx + R * Math.sin(r)), (DIAL.cy - R * Math.cos(r))]; }
+    var a = pt(-DIAL.span), b = pt(DIAL.span), d0 = 'M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ' A' + R + ' ' + R + ' 0 1 1 ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
+    var dial = h('div', { class: 'w-moving-dial', role: 'slider', tabindex: '0', 'aria-label': 'Time dial', 'aria-valuemin': '0', 'aria-valuemax': String(S.max), 'data-test': 'time-dial' });
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + sz + ' ' + sz); svg.setAttribute('width', sz); svg.setAttribute('height', sz); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<defs><linearGradient id="wmdg" gradientUnits="userSpaceOnUse" x1="' + a[0].toFixed(1) + '" y1="0" x2="' + b[0].toFixed(1) + '" y2="0"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#bfe8d2"/><stop offset="1" stop-color="#b5e3f8"/></linearGradient></defs>' +
+      '<circle cx="' + DIAL.cx + '" cy="' + DIAL.cy + '" r="' + (R - 12) + '" fill="#fff" stroke="#2f2d3d" stroke-width="3"/>' +
+      '<path d="' + d0 + '" fill="none" stroke="#2f2d3d" stroke-width="24" stroke-linecap="round"/><path d="' + d0 + '" fill="none" stroke="url(#wmdg)" stroke-width="17" stroke-linecap="round"/>';
+    dial.appendChild(svg);
+    S.stops.forEach(function (s) {
+      var p = pt(-DIAL.span + frac(s.age) * 2 * DIAL.span), el = h('span', { class: 'w-moving-dstop', 'data-stop': s.id, text: STOP_ICON[s.id] || '•' });
+      el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; dial.appendChild(el);
+    });
+    S.dialMid = h('span', { class: 'w-moving-dmid', 'aria-hidden': 'true' }); dial.appendChild(S.dialMid);
+    var l = h('span', { class: 'w-moving-dend', text: 'Pangaea' }); l.style.left = '0'; dial.appendChild(l);
+    var r = h('span', { class: 'w-moving-dend', text: 'Now' }); r.style.right = '4px'; dial.appendChild(r);
+    S.knob = h('div', { class: 'w-moving-knob', 'aria-hidden': 'true', text: '🕰️' }); dial.appendChild(S.knob);
+
+    var ptrs = {}, n = 0, mode = '', twist = null, moved = false, tapT = null;
+    function theta(e) {
+      var rc = dial.getBoundingClientRect(), dx = e.clientX - (rc.left + rc.width / 2), dy = e.clientY - (rc.top + DIAL.cy * rc.width / sz);
+      if (Math.hypot(dx, dy) < 10) return null;
+      return Math.atan2(dx, -dy) * DEG;
+    }
+    function ageForTheta(t) {
+      var prev = -DIAL.span + frac(S.age) * 2 * DIAL.span;
+      if (Math.abs(t) > DIAL.span) t = prev >= 0 ? DIAL.span : -DIAL.span;      // in the gap at the bottom: stay at the nearer end
+      return S.max * (1 - (t + DIAL.span) / (2 * DIAL.span));
+    }
+    function pairAngle() { var k = Object.keys(ptrs); return Math.atan2(ptrs[k[1]].y - ptrs[k[0]].y, ptrs[k[1]].x - ptrs[k[0]].x) * DEG; }
+    dial.addEventListener('pointerdown', function (e) {
+      if (!S || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); stopTween();
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; n++;
+      try { dial.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+      dial.classList.add('is-focus');
+      if (n === 1) { mode = 'one'; moved = false; tapT = theta(e); }                  // a lone touch only turns the dial once it moves (or lifts): two fingers may be landing
+      else if (n === 2) { mode = 'twist'; twist = { last: pairAngle() }; }
+      else mode = 'ignore';
+    });
+    dial.addEventListener('pointermove', function (e) {
+      if (!S || !ptrs[e.pointerId]) return;
+      ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY;
+      if (mode === 'one') { var t = theta(e); moved = true; if (t != null) setAge(ageForTheta(t), true); }
+      else if (mode === 'twist' && n === 2) {
+        var cur = pairAngle(), dl = cur - twist.last;
+        dl = ((dl + 540) % 360) - 180; twist.last = cur;
+        setAge(S.age - dl / (2 * DIAL.span) * S.max, true);
+      }
+    });
+    function end(e) {
+      if (!ptrs[e.pointerId]) return;
+      var wasOne = mode === 'one' && !moved && n === 1;
+      delete ptrs[e.pointerId]; n = Math.max(0, n - 1);
+      if (wasOne && S && e.type === 'pointerup' && tapT != null) setAge(ageForTheta(tapT), true);
+      try { dial.releasePointerCapture(e.pointerId); } catch (er) { /* fine */ }
+      if (n === 0) { mode = ''; dial.classList.remove('is-focus'); if (S) snapToStop(); } else mode = 'ignore';
+    }
+    dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
+    dial.addEventListener('keydown', timeKeys);
+    return dial;
   }
 
   /* ------------------------------------------------------------------------------------------ extra tray buttons (one row, changes per step) */
@@ -390,6 +477,98 @@
     S.after(1560, function () { if (S.g) S.g.requestRender(); });
   }
 
+
+  /* ------------------------------------------------------------------------------------------ fossil bridge */
+  function siteLL(i) {                                       // where a fossil spot is now (it rides on its plate)
+    var st = SITES[i], q = S.poses && S.poses[st.plate];
+    return q && FC.math ? FC.math.qRotateLonLat(q, st.ll) : st.ll;
+  }
+  function siteXY(i) { var p = S.g.project(siteLL(i)); return p ? { x: p[0], y: p[1] } : null; }   // canvas coordinates
+  function fossilJoined() { return !!(S.fos && S.fos.matched && S.age >= S.max - 10); }
+  function fossilLayer() {
+    return { id: 'w-moving-fossil', overlay: true, opts: {}, visible: false,
+      animated: function () { return !!(S && S.fos && (S.fos.drag || S.fos.glide || performance.now() < S.fos.pulse)); },
+      draw: function (ctx, g) {
+        var F = S && S.fos; if (!F || !window.d3) return;
+        var xy = [siteXY(0), siteXY(1)], i, p, r = Math.max(20, Math.min(28, g.r * 0.06));
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (F.matched) {
+          var ip = d3.geoInterpolate(siteLL(0), siteLL(1)), started = false, joined = fossilJoined();
+          ctx.beginPath();
+          for (i = 0; i <= 28; i++) { p = g.project(ip(i / 28)); if (!p) { started = false; continue; } if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]); }
+          ctx.setLineDash(joined ? [] : [4, 12]); ctx.strokeStyle = g.ink; ctx.lineWidth = joined ? 9 : 7; ctx.stroke();
+          ctx.strokeStyle = joined ? '#ffd24d' : '#ff7a6b'; ctx.lineWidth = joined ? 5 : 4; ctx.stroke(); ctx.setLineDash([]);
+        }
+        for (i = 0; i < 2; i++) {
+          if (!xy[i]) continue;
+          var lifted = F.drag && F.drag.from === i;
+          ctx.globalAlpha = lifted ? 0.4 : 1; drawBadge(ctx, g, xy[i].x, xy[i].y, r, false);
+          if (performance.now() < F.pulse && F.drag == null && !F.matched && F.target === i) {
+            var k = 0.5 + 0.5 * Math.sin(performance.now() / 120);
+            ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff7a6b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(xy[i].x, xy[i].y, r + 6 + k * 8, 0, 6.2832); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (F.drag) drawBadge(ctx, g, F.drag.x, F.drag.y, r + 4, true);
+        ctx.restore(); g.drawn.fossil = 1;
+      } };
+  }
+  function drawBadge(ctx, g, x, y, r, lift) {
+    ctx.save();
+    if (lift) { ctx.globalAlpha = 0.28; ctx.fillStyle = g.ink; ctx.beginPath(); ctx.arc(x + 2.5, y + 4, r, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = g.ink; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.font = Math.round(r * 1.15) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = g.ink; ctx.fillText('🦎', x, y + 1);
+    ctx.restore();
+  }
+  function fossilMatch() {
+    var F = S.fos; if (!F || F.matched) return;
+    F.matched = true; F.drag = null; F.glide = null; play('chime');
+    var a = siteXY(0), b = siteXY(1), c = document.getElementById('globe'), rc = c ? c.getBoundingClientRect() : { left: 0, top: 0 };
+    if (a && b && FC.ui.confetti) FC.ui.confetti(rc.left + (a.x + b.x) / 2, rc.top + (a.y + b.y) / 2, { count: 16 });
+    S.g.requestRender();
+    setExtra([{ label: T.backBtn, emoji: '⏪', primary: true, test: 'fossil-back', onClick: function () { play('whoosh', { gain: 0.5 }); tween(S.max, 3200, null, { linear: true, playing: true }); } }]);
+    quickCard({ title: T.fossilTitle, emoji: '🦎', body: '<p>' + T.fossilBody + ' ' + T.fossilWhy + '</p><p><b>' + T.fossilNext + '</b></p>', speak: T.fossilBody + ' ' + T.fossilWhy + ' ' + T.fossilNext }, 0);
+    if (S.onAge) S.onAge(S.age, false);
+  }
+  function fossilHook(ev) {
+    var F = S && S.step === 'fossil' && S.fos; if (!F || F.matched) return false;
+    if (ev.type === 'down') {
+      if (ev.count !== 1 || F.glide) return false;
+      for (var i = 0; i < 2; i++) {
+        var xy = siteXY(i);
+        if (xy && Math.hypot(ev.x - xy.x, ev.y - xy.y) <= 50) {
+          F.drag = { from: i, x: ev.x, y: ev.y, pointerId: ev.pointerId }; F.target = 1 - i; play('tap'); S.g.requestRender(); return true;
+        }
+      }
+      return false;
+    }
+    if (!F.drag || ev.pointerId !== F.drag.pointerId) return false;
+    if (ev.type === 'move') { F.drag.x = ev.x; F.drag.y = ev.y; S.g.requestRender(); return false; }
+    var d = F.drag, o = siteXY(1 - d.from);
+    F.drag = null;
+    if (o && Math.hypot(ev.x - o.x, ev.y - o.y) <= 72) fossilMatch();
+    else { F.miss++; play('pop'); toast(T.fossilMiss); if (F.miss >= 2) F.pulse = performance.now() + 2400; S.g.requestRender(); S.after(2500, function () { if (S && S.g) S.g.requestRender(); }); }
+    return false;
+  }
+  function fossilGlide() {                                   // the button for the same thing: the fossil rides across by itself
+    var F = S && S.fos; if (!F || F.matched || F.glide) return;
+    play('whoosh', { gain: 0.5 });
+    var a = siteXY(0), b = siteXY(1);
+    if (!a || !b || reduced()) { fossilMatch(); return; }
+    var t0 = null, gl = (F.glide = { raf: 0 });
+    F.drag = { from: 0, x: a.x, y: a.y, pointerId: -1 };
+    function step(t) {
+      if (!S || F.glide !== gl) return;
+      if (t0 == null) t0 = t;
+      var k = Math.min(1, (t - t0) / 900), e = ease(k), p = siteXY(0), q = siteXY(1);
+      if (p && q) { F.drag.x = p.x + (q.x - p.x) * e; F.drag.y = p.y + (q.y - p.y) * e - Math.sin(k * Math.PI) * 30; }
+      S.g.requestRender();
+      if (k < 1) gl.raf = requestAnimationFrame(step); else fossilMatch();
+    }
+    gl.raf = requestAnimationFrame(step);
+  }
+  function fossilStop() { if (S && S.fos) { if (S.fos.glide) cancelAnimationFrame(S.fos.glide.raf); S.fos = null; } var l = S && S.g.getLayer('w-moving-fossil'); if (l) l.visible = false; }
+
   /* ------------------------------------------------------------------------------------------ modes */
   function setMode(m) {
     var g = S.g;
@@ -433,7 +612,7 @@
     return d;
   }
   function begin(name) { S.step = name; S.d = deferred(); S.onAge = null; return S.d; }
-  function leave() { if (!S) return; S.onAge = null; stopTween(); setExtra(null); S.g.getLayer('land') && (S.g.getLayer('land').opts.dim = null); showPath(false); if (S.frame) setFrame(null); S.step = ''; S.onAllHome = null; S.onPlaced = null; }
+  function leave() { if (!S) return; S.onAge = null; stopTween(); setExtra(null); S.g.getLayer('land') && (S.g.getLayer('land').opts.dim = null); showPath(false); fossilStop(); if (S.frame) setFrame(null); S.step = ''; S.onAllHome = null; S.onPlaced = null; }
   function showPath(on) { var l = S.g.getLayer('w-moving-path'); if (l) l.visible = !!on; S.g.requestRender(); }
   function flyMs(n) { return reduced() ? 0 : n; }
 
@@ -506,6 +685,16 @@
           setAge(100, false);
           S.after(1300, run);
         }, exit: leave, done: function () { return S.d.promise; } },
+      { id: 'fossil', text: t('fossil', 'Same fossil on both coasts! Drag one across the sea.'), speak: sp('fossil'), hint: hn('fossil'), emoji: '🦎', autoNext: false,
+        enter: function () {
+          setMode('time'); var d = begin('fossil');
+          S.fos = { matched: false, drag: null, glide: null, miss: 0, pulse: 0, target: 1 };
+          var fl = S.g.getLayer('w-moving-fossil'); if (fl) fl.visible = true;
+          S.g.flyTo([-17, -46], { zoom: 1, ms: flyMs(900) });
+          tween(0, 500);
+          S.onAge = function () { if (S.fos && fossilJoined()) { if (!d.done) { play('chime'); toast(T.fossilJoined, 'good'); } d.resolve(); S.g.requestRender(); } else S.g.requestRender(); };
+          setExtra([{ label: T.sendBtn, emoji: '🦎', primary: true, test: 'fossil-send', onClick: fossilGlide }]);
+        }, exit: leave, done: function () { return S.d.promise; } },
       { id: 'puzzle', text: t('puzzle', 'Fit the pieces! Drag each land home.'), speak: sp('puzzle'), hint: hn('puzzle'), emoji: '🧩', autoNext: false,
         enter: function () {
           var d = begin('puzzle');
@@ -546,7 +735,7 @@
     try { S.pieces = makePieces(); } catch (e2) { FC.log.error('Moving Land: the pieces failed: ' + e2.message); }
 
     var ocean = FC.layers.ocean(), grat = FC.layers.graticule({ step: 30, equator: false, poles: false });
-    S.layersTime = [ocean, grat, FC.layers.land({ id: 'land', colorBy: 'plate' }), FC.layers.pins({ id: 'w-moving-pins', items: marks }), pathLayer()];
+    S.layersTime = [ocean, grat, FC.layers.land({ id: 'land', colorBy: 'plate' }), FC.layers.pins({ id: 'w-moving-pins', items: marks }), pathLayer(), fossilLayer()];
     S.layersPuz = [ocean, grat, puzzleLayer()];
 
     /* tray */
@@ -555,8 +744,16 @@
     S.chipN = h('span', { class: 'n' }); S.chipA = h('span', { class: 'a' }); S.chip.appendChild(S.chipN); S.chip.appendChild(S.chipA);
     S.row = h('div', { class: 'w-moving-row' });
     S.playBtn = h('button', { type: 'button', class: 'fc-btn w-moving-play', 'data-test': 'time-play', onclick: onPlay });
-    S.slider = buildSlider(h);
-    S.row.appendChild(S.playBtn); S.row.appendChild(S.slider);
+    S.slider = buildSlider(h); S.slider.hidden = true;
+    S.dial = buildDial(h);
+    S.altBtn = h('button', { type: 'button', class: 'fc-btn w-moving-alt', 'data-test': 'time-alt', 'aria-label': T.altSlider, text: '↔️', onclick: function () {
+      if (!S) return; play('tap');
+      var toSlider = S.slider.hidden;
+      S.slider.hidden = !toSlider; S.dial.hidden = toSlider;
+      S.altBtn.setAttribute('aria-label', toSlider ? T.altDial : T.altSlider); S.altBtn.textContent = toSlider ? '🕰️' : '↔️';
+      updateUI();
+    } });
+    S.row.appendChild(S.playBtn); S.row.appendChild(S.dial); S.row.appendChild(S.slider); S.row.appendChild(S.altBtn);
     S.extra = h('div', { class: 'w-moving-extra', hidden: true });
     S.puz = h('div', { class: 'w-moving-puz', hidden: true });
     S.status = h('span', { class: 'w-moving-status', 'data-test': 'puzzle-status' });
@@ -567,7 +764,7 @@
     setPlayIcon(false);
 
     g.setPose(poseFn);
-    g.setPointerHook(puzzleHook);
+    g.setPointerHook(function (ev) { return S && S.mode === 'puzzle' ? puzzleHook(ev) : fossilHook(ev); });
     g.on('tap', onTap);
     S.undo.push(function () { g.off('tap', onTap); g.setPointerHook(null); g.setPose(null); g.setAge(0); });
     buildPath();
@@ -577,7 +774,7 @@
     window.__fc.moving = {
       state: function () {
         if (!S) return null;
-        return { mode: S.mode, step: S.step, age: S.age, frame: S.frame, playing: !!S.tw, hint: !!S.hint, placed: placedCount(), seed: S.seed, extra: S.extra.hidden ? 0 : S.extra.children.length, pathShown: !!(S.g.getLayer('w-moving-path') && S.g.getLayer('w-moving-path').visible),
+        return { mode: S.mode, step: S.step, age: S.age, frame: S.frame, playing: !!S.tw, hint: !!S.hint, placed: placedCount(), seed: S.seed, extra: S.extra.hidden ? 0 : S.extra.children.length, pathShown: !!(S.g.getLayer('w-moving-path') && S.g.getLayer('w-moving-path').visible), fossil: S.fos ? { matched: S.fos.matched, miss: S.fos.miss, joined: fossilJoined() } : null,
           pieces: S.pieces ? PIECES.map(function (id) { return { id: id, placed: S.pieces[id].placed }; }) : [] };
       },
       setAge: function (a) { stopTween(); setAge(a, true); },
@@ -587,7 +784,8 @@
         var pc = S.pieces[id], sc = shownCentre(id);
         return { id: id, placed: pc.placed, home: pc.c, shown: sc, homeXY: screenOf(pc.c), shownXY: screenOf(sc), dist: FC.math.distance(sc, pc.c) };
       },
-      pieceIds: function () { return PIECES.slice(); }
+      pieceIds: function () { return PIECES.slice(); },
+      fossilXY: function () { if (!S || !S.fos) return null; var a = siteXY(0), b = siteXY(1), c = document.getElementById('globe').getBoundingClientRect(); return a && b ? [{ x: c.left + a.x, y: c.top + a.y }, { x: c.left + b.x, y: c.top + b.y }] : null; }
     };
     S.undo.push(function () { if (window.__fc) delete window.__fc.moving; });
 

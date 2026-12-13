@@ -1,5 +1,5 @@
 /* Felix Continents: lesson data for world 2, Moving Land (classic script, sets FC.data.lessons.moving).
- * Facts come from research/02_moving_land/ (facts.md F1 to F13, eli5.md); links only from its links.md (all status "search" there, none opened).
+ * Facts come from research/02_moving_land/ (facts.md F1 to F13 and F20, eli5.md); links only from its links.md (all status "search" there, none opened).
  * Every guide line is at most 14 words. The world (js/worlds/moving.js) writes a few more short lines (captions, toasts, cards).
  * Licence: original text for this project, no third-party code in this file. */
 (function () {
@@ -11,20 +11,23 @@
     tagline: 'Continents drift. Slide time and fit the pieces.',
     steps: [
       { id: 'fit', guide: 'Look at Africa and South America. Do they fit?',
-        speak: 'Look at Africa and South America. Do they fit together? Press Show me, or slide the time machine.',
+        speak: 'Look at Africa and South America. Do they fit together? Press Show me, or turn the time dial.',
         hint: 'Press Show me. The coasts slide together.' },
-      { id: 'pangaea', guide: 'Slide the time machine back to Pangaea.',
-        speak: 'Slide the time machine all the way back. Long ago, the land was one big land called Pangaea.',
-        hint: 'Drag the clock to the left end.' },
-      { id: 'apart', guide: 'Now slide forward. Watch the land break apart.',
-        speak: 'Now slide the time machine forward to today. Watch the big land break apart.',
-        hint: 'Drag the clock to the right end, or press play.' },
+      { id: 'pangaea', guide: 'Turn the time dial back to Pangaea.',
+        speak: 'Turn the time dial all the way back. Long ago, the land was one big land called Pangaea.',
+        hint: 'Turn the dial left, back to Pangaea.' },
+      { id: 'apart', guide: 'Now turn the dial forward. Watch the land break apart.',
+        speak: 'Now turn the time dial forward to today. Watch the big land break apart.',
+        hint: 'Turn the dial to Today, or press play.' },
       { id: 'speed', guide: 'How fast? As fast as fingernails grow.',
         speak: 'How fast does the land move? About as fast as your fingernails grow. Press the snail to wait a long, long time.',
         hint: 'Press the snail button.' },
       { id: 'india', guide: 'India took a long trip north. Watch!',
         speak: 'India took a long trip north. Watch it sail across the sea and bump into Asia.',
         hint: 'Press the replay button to watch again.' },
+      { id: 'fossil', guide: 'Same fossil on both coasts! Drag one across the sea.',
+        speak: 'Fossils of Mesosaurus are found in South America and in Africa. Drag one across the sea to the other coast.',
+        hint: 'Press Send it across. Then turn the dial back.' },
       { id: 'puzzle', guide: 'Fit the pieces! Drag each land home.',
         speak: 'The lands are all mixed up. Drag each piece to its home on the globe.',
         hint: 'Press Show me where to see a piece home.' },

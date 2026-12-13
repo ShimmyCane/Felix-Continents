@@ -28,6 +28,25 @@
       { id: 'bridge', guide: 'Why is a place hot, cold, wet or dry? Let us find out!',
         speak: 'Why is a place hot, cold, wet or dry? Next, we look at sunshine, wind and rain.' }
     ],
+    /* P3 play: Plant a seed. Plants: L-23 (oak, maple), L-27 (pine), L-29 (moss), L-30 (tall trees, vines), L-31 (grass, a few trees), L-32 (cactus in the Americas, shrubs),
+     * L-12 (ice: all months below 0 C, almost no plants). The world picks the oak and the cactus only on the continents the research names. Lines are at most 14 words. */
+    play: {
+      seed: {
+        label: 'Plant', aria: 'Plant a seed. Then tap the land.', here: 'Here', hereAria: 'Plant a seed in the middle of the globe', clear: 'Clear', clearAria: 'Clear the plants',
+        on: 'Tap the land to plant a seed.',
+        sea: 'Seeds need land. Try the land!',
+        small: 'This place is too small to colour. Try a bigger one!',
+        ice: 'It is too cold for seeds here. Try another place!',
+        plants: {
+          tundra: { emoji: '🌿', line: 'Moss grows here. It is too cold for tall trees.' },
+          taiga: { emoji: '🌲', line: 'A pine tree grows here, in the cold woods.' },
+          forest: { emoji: '🌳', line: 'An oak tree grows here, in the woods.', other: 'A tree grows here, in the woods.' },
+          rainforest: { emoji: '🌴', line: 'A tall tree with vines grows here, in the jungle.' },
+          grass: { emoji: '🌾', line: 'Grass grows here, with a few trees.' },
+          desert: { emoji: '🌵', line: 'A cactus grows here. It needs very little rain.', otherEmoji: '🌿', other: 'A tough shrub grows here. It needs very little rain.' }
+        }
+      }
+    },
     vocab: [
       { word: 'plain', emoji: '🌾', say: 'Wide, flat land.' },
       { word: 'mountain', emoji: '⛰️', say: 'A very high, steep part of the land.' },

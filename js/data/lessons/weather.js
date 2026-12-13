@@ -24,7 +24,7 @@
         speak: 'The colours are hidden. Where do you think a desert is? Tap a guess.',
         hint: 'Deserts are dry. Try a sandy, sunny place.' },
       { id: 'close', guide: 'Hot, cold, wet, dry: now you know why!',
-        speak: 'Hot, cold, wet, dry: now you know why! Weather is today\'s sky. Climate is a place\'s usual weather. Keep playing, or visit the next world.' }
+        speak: 'Hot, cold, wet, dry: now you know why! Weather is today\'s sky. Climate is a place\'s usual weather. Tap the duck to watch the sea move. Keep playing, or visit the next world.' }
     ],
     strings: {
       sliderLabel: 'Slide the Sun',
@@ -47,6 +47,14 @@
       nextQuestion: 'Where will you go next?',
       missing: 'This lesson is not ready yet.',
       thatIs: 'That is ',
+      rainGuessQ: 'Which side of the mountain is dry?', rainWind: 'Wind side', rainFar: 'Far side',
+      rainGuessKind: 'Good guess! Watch the rain and see.', rainGuessRight: 'Yes! The far side is dry. Watch why.',
+      duckLabel: 'Duck', duckDropLabel: 'Drop for me', duckFastLabel: 'Faster', duckAgainLabel: 'New duck',
+      duckGuessQ: 'Drop a duck in the sea. Where will it go?', duckRound: 'Round in a loop', duckStraight: 'Straight away',
+      duckGuessKind: 'Good guess! Watch the trail.', duckGuessRight: 'Yes! Sea water moves in loops.',
+      duckTap: 'Tap the sea to drop the duck.', duckLand: 'That is land. Tap the sea!', duckGo: 'Off it floats! Watch the trail.',
+      duckLoopTitle: 'Round and round', duckLoopBody: 'Sea water flows in big loops. The duck goes round too.',
+      duckStoryTitle: 'A real story', duckStoryBody: 'Years ago, bath toys fell off a ship. They floated far, for years.',
       names: { ice: 'ice', tundra: 'cold tundra', taiga: 'cold woods', forest: 'a woods', rainforest: 'a jungle', grass: 'grassy flatlands', desert: 'a desert' }
     },
     vocab: [
@@ -57,6 +65,7 @@
       { word: 'rain shadow', emoji: '🏜️', say: 'The dry side of a mountain.' }
     ],
     goFurther: [
+      { type: 'read', title: 'Friendly Floatees', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Friendly_Floatees', level: '101', minutes: 10, note: 'For grown-ups: the real bath toys that drifted across the sea.', checked: '2026-12-13' },
       { type: 'read', title: 'Weather and climate', source: 'NASA Climate Kids', url: 'https://climatekids.nasa.gov/weather-climate', level: 'eli5', minutes: 5, note: 'A kid page on weather versus climate.', checked: '2026-12-11' },
       { type: 'watch', title: 'What is the difference between weather and climate?', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/videos/video-whats-the-difference-between-weather-and-climate/', level: 'eli5', minutes: 3, note: 'A short video.', checked: '2026-12-11' },
       { type: 'make', title: 'DIY: hot equator, cold poles', source: 'Lawrence Hall of Science', url: 'https://lawrencehallofscience.org/wp-content/uploads/2022/06/diy_ss_hot_equator_cold_poles.pdf', level: 'eli5', minutes: 15, note: 'Try a torch on a ball. Never shine it in eyes.', checked: '2026-12-11' },

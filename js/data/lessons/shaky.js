@@ -36,6 +36,16 @@
       mountain: 'Mountains grow in different ways.',
       misses: { plates: 'That is not an edge. Try a coloured line.', spots: 'Try a 🌋 or a pulsing ring.' }
     },
+    /* P3 play: Volcano pressure. Facts: the toy card above (steam, ash and gas puff out of a volcano). Lines are at most 14 words. */
+    play: {
+      volcano: {
+        label: 'Hold', aria: 'Hold to build steam, then let go to puff',
+        hint: 'Hold the volcano to build steam. Let go to puff!',
+        full: 'Full of steam! Let go!',
+        puff: 'Puff! Steam, ash and gas come out.',
+        find: 'Turn the globe to find a 🌋.'
+      }
+    },
     safety: {
       moves: [
         { id: 'drop', label: 'Drop', emoji: '🧎', say: 'Get down on your hands and knees.' },
