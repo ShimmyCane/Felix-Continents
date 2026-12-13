@@ -222,6 +222,7 @@ FC.ui.toast(text, { ms, kind })  FC.ui.confetti(x,y)
 FC.ui.goFurther.show(linksArray)       // grown-up gate: press and hold 1.5 s to open an outside link in a new tab
 FC.ui.passport.stamp(worldId) / FC.ui.passport.has(worldId)
 FC.ui.dock.setProgress(worldId, 0..1)
+FC.ui.guess({ question, speak?, options: [{ id, emoji, label }] (2 or 3), answer: id, kindLine?, rightLine? }) -> Promise<{ choice, correct }>   // js/ui/guess.js, css/guess.css: "Guess first, then watch". Big buttons (96 px), keys 1-3, never scolds: a wrong pick only glows the right button and shows kindLine. FC.ui.guess.cancel() in exit().
 ```
 Layout (iPad landscape 1180×820): small title top-left, ⭐ passport top-right, globe fills the stage, guide card top-left under the title (max 38% width), zoom buttons (＋ − and 🌍 reset) mid-right, controls tray above the dock, **world dock** bottom centre (five round 72 px buttons with a label), ⚙️ lower right (68 px). Portrait and phone: guide card on top, globe in the middle, tray and dock under it (icons only on the phone). The page never scrolls. Nothing overlaps the gear.
 Reading level: guide text at most 14 words, short words, one idea. Every guide line has a 🔊. Emoji for animals and things, inline SVG for control icons that must render everywhere (▶ ⏸ ↺ ↻ ＋ −).

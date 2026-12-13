@@ -74,7 +74,7 @@
   ORDER.forEach(function (b) { say('Find the ' + INFO[b].label.toLowerCase() + '!'); });
   ROUNDS.forEach(function (r) { say('Where does the ' + r.name + ' live? Tap its home.'); });
 
-  FC.worldLand = { biomeAt: biomeAt, ANCHORS: ANCHORS, INFO: INFO, ROUNDS: ROUNDS, FINDS: FINDS, ORDER: ORDER, lines: function () { return LINES.slice(); } };
+  FC.worldLand = { biomeAt: biomeAt, seedAt: function (ll, land) { return seedAt(ll, land); }, ANCHORS: ANCHORS, INFO: INFO, ROUNDS: ROUNDS, FINDS: FINDS, ORDER: ORDER, lines: function () { return LINES.slice(); } };
   if (!FC.worlds) return;
 
   /* ------------------------------------------------------------------------------------------ the world */
@@ -188,8 +188,61 @@
     S.statusEl.textContent = '⭐ ' + Math.min(S.idx, ROUNDS.length) + ' of ' + ROUNDS.length;
   }
 
+  /* ----- P3: Plant a seed (a toggle in the tray; tap the land and the right plant grows for that place) ----- */
+  var SEEDS_FROM = { oak: ['europe', 'asia', 'north-america'], cactus: ['north-america', 'south-america'] };   // oak and cactus only where the research says (L-23, L-32)
+  function seedText() { return (FC.data && FC.data.lessons && FC.data.lessons.land && FC.data.lessons.land.play && FC.data.lessons.land.play.seed) || null; }
+  function sayKind(t, kind) {
+    toast(t, kind);
+    try { if (FC.settings && FC.settings.S && FC.settings.S.read && FC.speak && FC.speak.say) FC.speak.say(t); } catch (e) { /* voice is a bonus */ }
+  }
+  /* what grows at [lon, lat]: { ok, kind: 'sea'|'small'|'ice'|'plant', biome, emoji, line } using FC.data.climate (a land mask and the kind of place), else the biome shapes */
+  function seedAt(ll, onLand) {
+    var T = seedText(), C = FC.data && FC.data.climate, c = null;
+    if (!T) return { kind: 'none' };
+    try { if (C && C.at) c = C.at(ll[0], ll[1]); } catch (e) { c = null; }
+    var land = onLand || !!(c && c.land);
+    if (!land) return { kind: 'sea', line: T.sea };
+    var b = (c && c.biome) || biomeAt(ll);
+    if (!b) return { kind: 'small', line: T.small };
+    if (b === 'ice') return { kind: 'ice', biome: b, line: T.ice };
+    var P = T.plants[b], cont = c && c.cont, here = function (k) { return !cont || SEEDS_FROM[k].indexOf(cont) >= 0; };
+    if (!P) return { kind: 'small', line: T.small };
+    if (b === 'forest' && !here('oak')) return { kind: 'plant', biome: b, emoji: P.emoji, line: P.other };
+    if (b === 'desert' && !here('cactus')) return { kind: 'plant', biome: b, emoji: P.otherEmoji, line: P.other };
+    return { kind: 'plant', biome: b, emoji: P.emoji, line: P.line };
+  }
+  function plantLayer() { return S && S.g.getLayer('w-land-plants'); }
+  function plantAt(ll, onLand, x, y) {
+    var r = seedAt(ll, onLand), L = plantLayer(), T = seedText();
+    if (r.kind === 'none' || !L) return r;
+    S.seedLast = r;
+    if (r.kind !== 'plant') { play('tap'); sayKind(r.line, 'info'); return r; }
+    var items = L.opts.items, it = { id: 'seed-' + (++S.seedN), lonlat: ll.slice(), emoji: r.emoji, size: 38, plant: true, biome: r.biome };
+    if (items.length >= 14) items.shift();
+    items.push(it); play('pop'); S.plantCount++;
+    if (!reduced()) {                                         // a seed, then a sprout, then the plant
+      it.emoji = '🌱'; it.size = 16;
+      S.after(380, function () { it.size = 24; S.g.requestRender(); });
+      S.after(760, function () { it.emoji = r.emoji; it.size = 30; S.g.requestRender(); });
+      S.after(1100, function () { it.size = 38; S.g.requestRender(); });
+    }
+    sayKind(r.line, 'good'); seedUi(); S.g.requestRender();
+    return r;
+  }
+  function seedUi() {
+    if (!S) return;
+    if (S.seedBtn) { S.seedBtn.classList.toggle('is-on', S.seedOn); S.seedBtn.setAttribute('aria-pressed', S.seedOn ? 'true' : 'false'); }
+    if (S.hereBtn) S.hereBtn.hidden = !S.seedOn;
+    var L = plantLayer(); if (S.clearBtn) S.clearBtn.hidden = !(L && L.opts.items.length);
+  }
+  function setSeed(on) {
+    S.seedOn = on; seedUi();
+    var T = seedText(); if (on && T) { if (FC.ui && FC.ui.card) FC.ui.card.hide(); sayKind(T.on, 'info'); }
+  }
+
   function onTap(info) {
     if (!S) return;
+    if (S.seedOn && info.lonlat && !(info.pin && info.pin.mountain)) { plantAt(info.lonlat, !!info.continent, info.x, info.y); return; }
     if (info.pin && info.pin.mountain) { play('pop'); mountainCard(info.pin, info); if (S.mode === 'mountain') S.step.resolve('mountain'); return; }
     if (!info.continent || !info.lonlat) { if (info.lonlat) { play('tap'); toast('That is the sea. Look for land!'); } return; }
     var b = biomeAt(info.lonlat);
@@ -203,7 +256,7 @@
     d.promise = new Promise(function (res) { d.resolve = function (n) { if (S && S.step === d && !d.done) { d.done = true; res(true); } }; });
     return d;
   }
-  function begin(mode, name) { clearHint(); S.mode = mode; S.idx = 0; S.miss = 0; S.step = deferred(name); status(); }
+  function begin(mode, name) { clearHint(); if (S.seedOn) setSeed(false); S.mode = mode; S.idx = 0; S.miss = 0; S.step = deferred(name); status(); }
   function end() { if (!S) return; S.mode = 'free'; clearHint(); setPulse(false); status(); }
   function setPulse(on) {
     var m = S.g.getLayer('w-land-mtns'); if (!m) return;
@@ -242,7 +295,7 @@
 
   function enter(ctx) {
     var g = ctx.globe, ui = ctx.ui, h = ui.dom.h, L = FC.data && FC.data.lessons && FC.data.lessons.land;
-    S = { g: g, ctx: ctx, mode: 'free', sel: null, cycle: {}, btns: {}, idx: 0, miss: 0, step: { resolve: function () {} }, cardCount: 0, mountainTaps: 0, mtnsOn: false, undo: [],
+    S = { g: g, ctx: ctx, mode: 'free', sel: null, cycle: {}, btns: {}, idx: 0, miss: 0, step: { resolve: function () {} }, cardCount: 0, mountainTaps: 0, mtnsOn: false, undo: [], seedOn: false, seedN: 0, plantCount: 0, seedLast: null,
       after: function (n, fn) { return ctx.after(n, function () { if (S) fn(); }); } };
     var st = document.createElement('style'); st.setAttribute('data-w', 'land'); st.textContent = CSS; document.head.appendChild(st); S.undo.push(function () { if (st.parentNode) st.parentNode.removeChild(st); });
 
@@ -259,7 +312,7 @@
     } catch (e) { FC.log.error('Land & Life: mountains failed: ' + e.message); }
     S.marks = marks;
     var layers = [FC.layers.ocean(), FC.layers.land({ colorBy: 'flat', flat: '#fbf3dc' }), FC.layers.biomes({ id: 'biomes', alpha: 1 }), FC.layers.biomes({ id: 'biomes-hi', alpha: 1, only: [] }),
-      FC.layers.pins({ id: 'w-land-mtns', items: marks }), FC.layers.pins({ id: 'w-land-hint', items: [] })];
+      FC.layers.pins({ id: 'w-land-mtns', items: marks }), FC.layers.pins({ id: 'w-land-plants', items: [], hitRadius: 8 }), FC.layers.pins({ id: 'w-land-hint', items: [] })];
     g.setLayers(layers);
     g.setLayerVisible('biomes-hi', false); g.setLayerVisible('w-land-mtns', false); g.setLayerVisible('w-land-hint', false);
     g.on('tap', onTap); S.undo.push(function () { g.off('tap', onTap); });
@@ -275,11 +328,21 @@
     S.mtnBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'mountains', 'aria-label': 'Mountains', style: '--c:' + ((th().mountain || {}).color || '#c9b8e6'),
       onclick: function () { play('tap'); showMountains(!S.mtnsOn); } }, [h('span', { class: 'e', text: '⛰️' }), h('span', { text: 'Mountains' })]);
     tray.appendChild(S.mtnBtn);
+    var T = seedText();
+    if (T) {
+      S.seedBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-btn', 'aria-label': T.aria, 'aria-pressed': 'false', style: '--c:#d9f2c8',
+        onclick: function () { if (!S) return; play('tap'); setSeed(!S.seedOn); } }, [h('span', { class: 'e', text: '🌱' }), h('span', { text: T.label })]);
+      S.hereBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-here', 'aria-label': T.hereAria, hidden: true, style: '--c:#d9f2c8',
+        onclick: function () { if (!S) return; var v = S.g.view; plantAt([v.lon, v.lat], null); } }, [h('span', { class: 'e', text: '📍' }), h('span', { text: T.here })]);
+      S.clearBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-clear', 'aria-label': T.clearAria, hidden: true,
+        onclick: function () { if (!S) return; var L = plantLayer(); if (L) L.opts.items.length = 0; play('page'); seedUi(); S.g.requestRender(); } }, [h('span', { class: 'e', text: '🧹' }), h('span', { text: T.clear })]);
+      tray.appendChild(S.seedBtn); tray.appendChild(S.hereBtn); tray.appendChild(S.clearBtn);
+    }
     S.statusEl = h('div', { class: 'w-land-status', hidden: true }); tray.appendChild(S.statusEl);
     ui.tray.mount(tray);
 
     window.__fc = window.__fc || {};
-    window.__fc.land = { state: function () { return S ? { mode: S.mode, sel: S.sel, idx: S.idx, miss: S.miss, mountains: S.mtnsOn, cards: S.cardCount, mountainTaps: S.mountainTaps } : null; }, biomeAt: biomeAt, ANCHORS: ANCHORS };
+    window.__fc.land = { state: function () { return S ? { mode: S.mode, sel: S.sel, idx: S.idx, miss: S.miss, mountains: S.mtnsOn, cards: S.cardCount, mountainTaps: S.mountainTaps, seedOn: S.seedOn, plants: S.plantCount, seedLast: S.seedLast } : null; }, seedAt: seedAt, plantAt: plantAt, biomeAt: biomeAt, ANCHORS: ANCHORS };
     S.undo.push(function () { if (window.__fc) delete window.__fc.land; });
 
     ui.runLesson({ id: 'land', steps: lessonSteps(L), goFurther: L && L.goFurther, onFinish: function () {} });

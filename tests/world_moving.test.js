@@ -48,6 +48,17 @@ async function mkTouch(page) {
       await send('touchStart', [{ x: x0, y: y0, id: 1 }]);
       for (let i = 1; i <= steps; i++) { await send('touchMove', [{ x: x0 + (x1 - x0) * i / steps, y: y0 + (y1 - y0) * i / steps, id: 1 }]); await sleep(16); }
       await send('touchEnd', []); await sleep(350);
+    },
+    follow: async pts => {                                   // one finger along a list of points
+      await send('touchStart', [{ x: pts[0].x, y: pts[0].y, id: 1 }]);
+      for (let i = 1; i < pts.length; i++) { await send('touchMove', [{ x: pts[i].x, y: pts[i].y, id: 1 }]); await sleep(16); }
+      await send('touchEnd', []); await sleep(350);
+    },
+    twist: async (cx, cy, r, a0, a1, steps = 14) => {        // two fingers on opposite sides of a centre, turned from a0 to a1 degrees
+      const pt = a => [{ x: cx + r * Math.cos(a * Math.PI / 180), y: cy + r * Math.sin(a * Math.PI / 180), id: 1 }, { x: cx - r * Math.cos(a * Math.PI / 180), y: cy - r * Math.sin(a * Math.PI / 180), id: 2 }];
+      await send('touchStart', pt(a0));
+      for (let i = 1; i <= steps; i++) { await send('touchMove', pt(a0 + (a1 - a0) * i / steps)); await sleep(16); }
+      await send('touchEnd', []); await sleep(350);
     }
   };
 }
@@ -57,12 +68,15 @@ const center = (page, sel) => page.evaluate(s => { const e = document.querySelec
 async function waitFor(fn, ms = 6000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(100); } return false; }
 const waitDone = (page, i, ms = 5000) => waitFor(async () => { const s = await lessonState(page); return s && s.done[i]; }, ms);
 async function next(touch, page) { await page.keyboard.press('Escape'); await sleep(150); const c = await center(page, '[data-slot="nav-next"]'); await touch.tap(c.x, c.y); await sleep(500); }
+/* a point on the time dial ring for an age (Pangaea lower left, Now lower right, clockwise = forward) */
+async function dialXY(page, age) { const c = await center(page, '.w-moving-dial'), k = c.w / 132, th = (-135 + (1 - age / 250) * 270) * Math.PI / 180; return { x: c.l + c.w / 2 + 52 * k * Math.sin(th), y: c.t + 66 * k - 52 * k * Math.cos(th) }; }
+async function dialPath(page, a0, a1, n = 18) { const pts = []; for (let i = 0; i <= n; i++) pts.push(await dialXY(page, a0 + (a1 - a0) * i / n)); return pts; }
 async function sliderX(page, age) { const c = await center(page, '.w-moving-slider'); return { x: c.l + 34 + (1 - age / 250) * (c.w - 68), y: c.t + 35 }; }
 /* colour of the globe pixel where a today-place is; used to see that the land really moved */
 const pixelAt = (page, ll) => page.evaluate(ll => { const g = __fc.globe, p = g.project(ll); if (!p) return null; const d = g.canvas.getContext('2d').getImageData(Math.round(p[0] * g.dpr), Math.round(p[1] * g.dpr), 1, 1).data; return [d[0], d[1], d[2]].join(','); }, ll);
 const leftovers = page => page.evaluate(() => ({
   style: document.querySelectorAll('style[data-w="moving"]').length, stageCanvases: document.querySelectorAll('#stage canvas').length, tray: document.getElementById('tray').children.length,
-  layers: ['w-moving-pins', 'w-moving-path', 'w-moving-puzzle'].filter(id => __fc.globe.getLayer(id)).length, hook: !!__fc.globe._hook, pose: !!__fc.globe._poseFn,
+  layers: ['w-moving-pins', 'w-moving-path', 'w-moving-puzzle', 'w-moving-fossil'].filter(id => __fc.globe.getLayer(id)).length, hook: !!__fc.globe._hook, pose: !!__fc.globe._poseFn,
   age: __fc.globe.age, api: !!__fc.moving, tapL: (__fc.globe._ev.tap || []).length, card: !!document.querySelector('.info-card:not([hidden])') }));
 
 async function playLesson(browser, sizeName, full) {
@@ -72,9 +86,11 @@ async function playLesson(browser, sizeName, full) {
   await sleep(1000);
   R.eq(sizeName + ': starts at step 0', await page.evaluate(() => __fc.step()), 0);
   // layout: tray controls big enough, on screen, no sideways scroll
-  const sl = await center(page, '.w-moving-slider'), pl = await center(page, '.w-moving-play'), th = await center(page, '.w-moving-thumb');
-  R.ok(sizeName + ': slider on screen and tall enough', sl && sl.l >= 0 && sl.r <= sz.width && sl.b <= sz.height && sl.h >= 68 && sl.w >= 180, JSON.stringify(sl));
-  R.ok(sizeName + ': thumb 68 px, play 68 px', th.w >= 66 && th.h >= 66 && pl.w >= 66 && pl.h >= 66, JSON.stringify([th.w, pl.w]));
+  const sl = await center(page, '.w-moving-dial'), pl = await center(page, '.w-moving-play'), th = await center(page, '.w-moving-knob');
+  R.ok(sizeName + ': dial on screen and big enough', sl && sl.l >= 0 && sl.r <= sz.width && sl.b <= sz.height && sl.h >= 120 && sl.w >= 120, JSON.stringify(sl));
+  R.ok(sizeName + ': knob at least 40 px, play 68 px, straight slider hidden', th.w >= 40 && th.h >= 40 && pl.w >= 66 && pl.h >= 66 && (await center(page, '.w-moving-slider')).w === 0, JSON.stringify([th.w, pl.w]));
+  const alt = await center(page, '[data-test="time-alt"]');
+  R.ok(sizeName + ': slider switch button at least 44 px and on screen', alt && alt.w >= 44 && alt.h >= 44 && alt.r <= sz.width && alt.l >= 0 && alt.b <= sz.height, JSON.stringify(alt));
   const ex = await center(page, '[data-test="show-me"]');
   R.ok(sizeName + ': Show me button at least 48 px and on screen', ex && ex.h >= 48 && ex.b <= sz.height && ex.l >= 0 && ex.r <= sz.width, JSON.stringify(ex));
   await shot('01_fit');
@@ -92,10 +108,9 @@ async function playLesson(browser, sizeName, full) {
 
   // step 2: drag the time machine to Pangaea with a finger
   R.eq(sizeName + ': now at step 1', await page.evaluate(() => __fc.step()), 1);
-  let a = await sliderX(page, (await mstate(page)).age), b = await sliderX(page, 250);
-  await touch.drag(a.x, a.y, b.x - 6, b.y);
+  await touch.follow(await dialPath(page, (await mstate(page)).age, 250));
   let m = await mstate(page);
-  R.ok(sizeName + ': touch drag set age to Pangaea (snaps to 250)', m.age >= 249, JSON.stringify(m));
+  R.ok(sizeName + ': one-finger turn of the dial set age to Pangaea (snaps to 250)', m.age >= 249, JSON.stringify(m));
   R.ok(sizeName + ': step 2 done', await waitDone(page, 1, 3000));
   const chipP = await page.evaluate(() => document.querySelector('.w-moving-chip').innerText);
   R.ok(sizeName + ': chip says Pangaea and about 250', /Pangaea/.test(chipP) && /About 250 million years ago/.test(chipP), chipP);
@@ -105,10 +120,9 @@ async function playLesson(browser, sizeName, full) {
 
   // step 3: slide forward to Now
   R.eq(sizeName + ': now at step 2', await page.evaluate(() => __fc.step()), 2);
-  a = await sliderX(page, 250); b = await sliderX(page, 0);
-  await touch.drag(a.x, a.y, b.x + 10, b.y, 18);
+  await touch.follow(await dialPath(page, 250, 0, 24));
   m = await mstate(page);
-  R.ok(sizeName + ': touch drag set age to Now', m.age <= 1, JSON.stringify(m));
+  R.ok(sizeName + ': turning the dial forward set age to Now', m.age <= 1, JSON.stringify(m));
   R.ok(sizeName + ': step 3 done', await waitDone(page, 2, 3000));
   R.ok(sizeName + ': land changed between Pangaea and Now', (await pixelAt(page, recife)) !== pixP);
   const chipN = await page.evaluate(() => document.querySelector('.w-moving-chip').innerText);
@@ -144,8 +158,29 @@ async function playLesson(browser, sizeName, full) {
   R.ok(sizeName + ': replay button big enough', rp && rp.h >= 48 && rp.b <= sz.height, JSON.stringify(rp));
   await next(touch, page);
 
-  // step 6: the jigsaw
-  R.eq(sizeName + ': now at step 5', await page.evaluate(() => __fc.step()), 5);
+  // step 6: the fossil bridge
+  R.eq(sizeName + ': now at step 5 (fossil)', await page.evaluate(() => __fc.step()), 5);
+  R.ok(sizeName + ': fossil step puts the age at Now', await waitFor(async () => { const s = await mstate(page); return s.age === 0 && s.fossil && !s.fossil.matched; }, 3000));
+  await sleep(900); await shot('05b_fossil');
+  const fsend = await center(page, '[data-test="fossil-send"]');
+  R.ok(sizeName + ': Send it across button big enough and on screen', fsend && fsend.h >= 48 && fsend.b <= sz.height && fsend.l >= 0 && fsend.r <= sz.width, JSON.stringify(fsend));
+  let fx = await page.evaluate(() => __fc.moving.fossilXY());
+  R.ok(sizeName + ': both fossil spots visible on the globe', !!fx && fx.length === 2 && fx[0].x < fx[1].x, JSON.stringify(fx));
+  await touch.drag(fx[0].x, fx[0].y, fx[0].x + 10, fx[0].y - 130, 10);                    // dropped in the sky: not a match
+  R.ok(sizeName + ': a wrong drop does not match and says so', (await mstate(page)).fossil.matched === false && (await mstate(page)).fossil.miss === 1);
+  fx = await page.evaluate(() => __fc.moving.fossilXY());
+  await touch.drag(fx[0].x, fx[0].y, fx[1].x, fx[1].y, 14);                             // the real drag: one coast to the other
+  R.ok(sizeName + ': dragging the fossil to the other coast joins them', (await mstate(page)).fossil.matched === true);
+  await sleep(600); await shot('05c_fossil_matched');
+  R.ok(sizeName + ': not yet joined while the Atlantic is wide', (await mstate(page)).fossil.joined === false && !(await waitDone(page, 5, 400)));
+  await page.keyboard.press('Escape'); await sleep(200);
+  await touch.follow(await dialPath(page, 0, 250, 26));
+  R.ok(sizeName + ': turning the dial back to Pangaea joins the line and finishes the step', (await mstate(page)).fossil.joined === true && await waitDone(page, 5, 3000), JSON.stringify(await mstate(page)));
+  await sleep(500); await shot('05d_fossil_joined');
+  await next(touch, page);
+
+  // step 7: the jigsaw
+  R.eq(sizeName + ': now at step 6', await page.evaluate(() => __fc.step()), 6);
   await page.evaluate(() => __fc.moving.seedPuzzle(7)); await sleep(500);
   m = await mstate(page);
   R.ok(sizeName + ': puzzle mode, nothing home yet', m.mode === 'puzzle' && m.placed === 0, JSON.stringify(m));
@@ -184,22 +219,20 @@ async function playLesson(browser, sizeName, full) {
   m = await mstate(page);
   R.ok(sizeName + ': seven pieces placed by touch drags (at least five needed)', m.placed >= 5, JSON.stringify(m.pieces));
   R.ok(sizeName + ': all seven placed', m.placed === 7, m.placed + ' of 7 ' + JSON.stringify(m.pieces.filter(p => !p.placed)));
-  R.ok(sizeName + ': step 6 done at five or more', await waitDone(page, 5, 3000));
+  R.ok(sizeName + ': puzzle step done at five or more', await waitDone(page, 6, 3000));
   await sleep(600); await shot('07_puzzle_done');
   R.ok(sizeName + ': placed pieces sit exactly home', await page.evaluate(() => __fc.moving.pieceIds().every(i => { const p = __fc.moving.piece(i); return !p.placed || p.dist < 0.01; })));
   await next(touch, page);
-  R.eq(sizeName + ': now at step 6 (bridge)', await page.evaluate(() => __fc.step()), 6);
-  R.ok(sizeName + ': back to the time machine for free play', (await mstate(page)).mode === 'time' && (await center(page, '.w-moving-slider')).w > 100);
+  R.eq(sizeName + ': now at step 7 (bridge)', await page.evaluate(() => __fc.step()), 7);
+  R.ok(sizeName + ': back to the time machine for free play', (await mstate(page)).mode === 'time' && (await center(page, '.w-moving-dial')).w > 100);
   await shot('08_bridge');
   // free play after the lesson: slider still works
-  a = await sliderX(page, 0); b = await sliderX(page, 100);
-  await touch.drag(a.x, a.y, b.x, b.y);
-  R.ok(sizeName + ': slider still works in free play (snapped to a stop near 100)', Math.abs((await mstate(page)).age - 100) < 1, JSON.stringify(await mstate(page)));
+  await touch.follow(await dialPath(page, 0, 100));
+  R.ok(sizeName + ': dial still works in free play (snapped to a stop near 100)', Math.abs((await mstate(page)).age - 100) < 1, JSON.stringify(await mstate(page)));
   await next(touch, page);
   R.ok(sizeName + ': lesson finishes', await page.evaluate(() => FC.ui.lesson.state().atFinale));
   await page.keyboard.press('Escape'); await sleep(300);
-  a = await sliderX(page, 100); b = await sliderX(page, 66);
-  await touch.drag(a.x, a.y, b.x, b.y);
+  await touch.follow(await dialPath(page, 100, 66, 8));
   R.ok(sizeName + ': time machine still on after the finale', Math.abs((await mstate(page)).age - 66) < 1);
   R.ok(sizeName + ': no sideways scroll', await H.noHScroll(page));
   const stats = await page.evaluate(() => __fc.globe.stats());
@@ -222,7 +255,7 @@ async function playLesson(browser, sizeName, full) {
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => FC.app.go('moving')); await sleep(700);
       const inn = await leftovers(page);
-      R.ok('switch ' + (i + 1) + ': entering builds one set', inn.style === 1 && inn.layers === 2 && inn.pose && inn.hook && inn.api && inn.tray > 0 && inn.stageCanvases === base.stageCanvases, JSON.stringify(inn));
+      R.ok('switch ' + (i + 1) + ': entering builds one set', inn.style === 1 && inn.layers === 3 && inn.pose && inn.hook && inn.api && inn.tray > 0 && inn.stageCanvases === base.stageCanvases, JSON.stringify(inn));
       await page.evaluate(() => __fc.moving.setAge(250));
       await page.evaluate(() => FC.app.go('planet')); await sleep(500);
       const away = await leftovers(page);
@@ -235,7 +268,7 @@ async function playLesson(browser, sizeName, full) {
     await page.evaluate(() => FC.app.go('planet')); await sleep(400);
     R.ok('leaving while playing leaves nothing', (await leftovers(page)).api === false && (await leftovers(page)).age === 0);
     await page.evaluate(() => FC.app.go('moving')); await sleep(700);
-    await page.evaluate(() => FC.ui.lesson.goTo(5)); await sleep(800);
+    await page.evaluate(() => FC.ui.lesson.goTo(6)); await sleep(800);
     await page.evaluate(() => __fc.moving.seedPuzzle(3)); await sleep(300);
     const touch = await mkTouch(page);
     const id = 'africa', st = await page.evaluate(i => { const p = __fc.moving.piece(i); __fc.globe.setView({ lon: p.home[0], lat: p.home[1], zoom: 1 }, { ms: 0 }); return p; }, id); await sleep(150);
@@ -252,16 +285,48 @@ async function playLesson(browser, sizeName, full) {
     const v0 = await page.evaluate(() => __fc.globe.view.lon);
     await touch.drag(500, 400, 560, 400, 8);
     R.ok('the globe turns by touch after leaving', Math.abs((await page.evaluate(() => __fc.globe.view.lon)) - v0) > 1);
-    // mouse path: a mouse drag on the slider
+    // mouse path: a mouse drag round the dial
     await page.evaluate(() => FC.app.go('moving')); await sleep(700);
+    const mp = await dialPath(page, 0, 180, 10);
+    await page.mouse.move(mp[0].x, mp[0].y); await page.mouse.down(); for (const q of mp.slice(1)) await page.mouse.move(q.x, q.y); await page.mouse.up(); await sleep(500);
+    R.ok('a mouse drag round the dial works (snaps to the stop at 180)', Math.abs((await mstate(page)).age - 180) < 1, JSON.stringify(await mstate(page)));
+    // two-finger twist: a clockwise quarter turn moves time forward, a counter-clockwise one back
+    await page.evaluate(() => __fc.moving.setAge(125));
+    const dc = await center(page, '.w-moving-dial'), tcx = dc.l + dc.w / 2, tcy = dc.t + 66 * dc.w / 132;
+    await touch.twist(tcx, tcy, 30, 0, -60);
+    const back = (await mstate(page)).age;
+    R.ok('two-finger twist counter-clockwise goes back in time', back > 125, JSON.stringify(back));
+    await page.evaluate(() => __fc.moving.setAge(125));
+    await touch.twist(tcx, tcy, 30, 0, 60);
+    const fwd = (await mstate(page)).age;
+    R.ok('two-finger twist clockwise goes forward in time', fwd < 125, JSON.stringify(fwd));
+    // keyboard on the dial
+    await page.focus('.w-moving-dial'); await page.keyboard.press('End'); await sleep(100);
+    R.ok('keyboard End goes to Now (dial)', (await mstate(page)).age === 0);
+    await page.keyboard.press('Home'); await sleep(100);
+    R.ok('keyboard Home goes to Pangaea (dial)', (await mstate(page)).age === 250);
+    await page.keyboard.press('ArrowRight'); await sleep(100);
+    R.ok('keyboard ArrowRight moves forward in time (dial)', (await mstate(page)).age < 250);
+    // the straight slider fallback: the button swaps it in, mouse drag and keys work, the button swaps back
+    await page.evaluate(() => document.querySelector('[data-test="time-alt"]').click()); await sleep(200);
+    R.ok('alt button shows the straight slider and hides the dial', (await center(page, '.w-moving-slider')).w > 150 && (await center(page, '.w-moving-dial')).w === 0);
     const s0 = await sliderX(page, 0), s1 = await sliderX(page, 180);
     await page.mouse.move(s0.x, s0.y); await page.mouse.down(); await page.mouse.move((s0.x + s1.x) / 2, s0.y, { steps: 6 }); await page.mouse.move(s1.x, s1.y, { steps: 6 }); await page.mouse.up(); await sleep(500);
-    R.ok('a mouse drag moves the slider (snaps to the stop at 180)', Math.abs((await mstate(page)).age - 180) < 1, JSON.stringify(await mstate(page)));
-    // keyboard
+    R.ok('a mouse drag moves the straight slider (snaps to the stop at 180)', Math.abs((await mstate(page)).age - 180) < 1, JSON.stringify(await mstate(page)));
     await page.focus('.w-moving-slider'); await page.keyboard.press('End'); await sleep(100);
-    R.ok('keyboard End goes to Now', (await mstate(page)).age === 0);
+    R.ok('keyboard End goes to Now (slider)', (await mstate(page)).age === 0);
     await page.keyboard.press('Home'); await sleep(100);
-    R.ok('keyboard Home goes to Pangaea', (await mstate(page)).age === 250);
+    R.ok('keyboard Home goes to Pangaea (slider)', (await mstate(page)).age === 250);
+    await page.evaluate(() => document.querySelector('[data-test="time-alt"]').click()); await sleep(200);
+    R.ok('alt button brings the dial back', (await center(page, '.w-moving-dial')).w > 100 && (await center(page, '.w-moving-slider')).w === 0);
+    // the button way through the fossil step (no drag needed)
+    await page.evaluate(() => FC.ui.lesson.goTo(5)); await sleep(1200);
+    await page.evaluate(() => document.querySelector('[data-test="fossil-send"]').click());
+    R.ok('Send it across matches the fossils without a drag', await waitFor(async () => { const s = await mstate(page); return s.fossil && s.fossil.matched; }, 3000));
+    await page.evaluate(() => document.querySelector('[data-test="fossil-back"]').click());
+    R.ok('Back to Pangaea button joins the line', await waitFor(async () => { const s = await mstate(page); return s.fossil && s.fossil.joined; }, 6000));
+    await page.evaluate(() => FC.app.go('planet')); await sleep(400);
+    R.ok('leaving the fossil step leaves nothing', (await leftovers(page)).layers === 0);
     R.ok('zero errors during switching', errors.length === 0, errors.join(' | '));
     await ctx.close();
   } finally { await browser.close(); }

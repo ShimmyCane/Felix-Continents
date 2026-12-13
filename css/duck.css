@@ -1,0 +1,3 @@
+/* Sun, Wind & Rain: the rubber duck tray buttons (js/worlds/weather.js). Licence: original, this project. */
+.w-weather-duckrow{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.w-weather-btn.is-on{background:#ffd23f;box-shadow:inset 0 0 0 3px #2f2d3d}

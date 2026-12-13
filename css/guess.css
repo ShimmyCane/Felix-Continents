@@ -1,0 +1,17 @@
+/* Guess first, then watch (js/ui/guess.js). Licence: original, this project. */
+.fc-guess{position:fixed;left:50%;bottom:calc(var(--stack-h,120px) + 14px);transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 24px));box-sizing:border-box;
+  background:#fffdf5;border:3px solid #2f2d3d;border-radius:24px;box-shadow:4px 6px 0 rgba(47,45,61,.28);padding:14px 16px 12px;font-family:inherit;color:#2f2d3d}
+.fc-guess-head{display:flex;align-items:center;gap:10px}
+.fc-guess-q{margin:0;flex:1;font-size:21px;font-weight:800;line-height:1.25}
+.fc-guess-say{min-width:48px;min-height:48px;border:3px solid #2f2d3d;border-radius:50%;background:#fff;font-size:22px;cursor:pointer}
+.fc-guess-row{display:flex;gap:10px;margin-top:10px}
+.fc-guess-btn{flex:1;min-height:96px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;border:3px solid #2f2d3d;border-radius:20px;background:#fff;
+  font:inherit;font-size:17px;font-weight:800;color:#2f2d3d;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .2s,background .2s}
+.fc-guess-btn:active{transform:scale(.97)}
+.fc-guess-emoji{font-size:38px;line-height:1}
+.fc-guess-btn.is-picked{background:#e8f1ff}
+.fc-guess-btn.is-answer{background:#fff3c4;box-shadow:0 0 0 5px rgba(255,190,61,.55)}
+.fc-guess-btn:disabled{opacity:1;color:#2f2d3d}
+.fc-guess-note{margin:10px 2px 0;min-height:24px;font-size:18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.fc-guess-btn{transition:none}}
+@media (max-width:480px){.fc-guess-q{font-size:18px}.fc-guess-btn{font-size:15px}.fc-guess-emoji{font-size:32px}}

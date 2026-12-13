@@ -2,6 +2,7 @@
  * Big idea: the Sun shines straight on the middle of Earth and slanted at the ends; wind carries rain; mountains make a wet and a dry side.
  * Steps: 1 rays (tap the middle, then a pole), 2 zones (biomes fade in; tap a hot and a cold place), 3 rain toy (FC.CrossSection 'rain'),
  * 4 desert guess (biomes hidden), 5 closing + free play. The "Slide the Sun" slider is a free tool, not a step (seasons are "later" in research).
+ * Play: the toy step starts with FC.ui.guess (which side is dry); the closing step has a rubber duck (FC.Duck, js/sim/duck.js, js/data/currents.js).
  * Extras: FC.weatherWorld (test hook: state(), biomeAt). Injected CSS is prefixed .w-weather-. Licence: original code for this project.
  */
 (function () {
@@ -94,6 +95,62 @@
       h('span', { class: 'w-weather-lbl', text: '☀️ ' + (S('sliderLabel') || 'Slide the Sun') })]);
   }
   function mountSun() { FC.ui.tray.clear(); FC.ui.tray.mount(sunSlider()); }
+
+  /* ---------- the rubber duck (close step): guess first, then drop it in the sea ---------- */
+  function duckBtn(label, test, emoji, fn, cls) {
+    return FC.ui.dom.h('button', { type: 'button', class: 'fc-btn w-weather-btn' + (cls ? ' ' + cls : ''), 'data-test': test, 'aria-label': label, onclick: fn }, [emoji + ' ', FC.ui.dom.h('span', { class: 'w-weather-lbl', text: label })]);
+  }
+  function mountDuckTray() {
+    var st = run; if (!st || st.step !== 'close') return;
+    FC.ui.tray.clear(); FC.ui.tray.mount(sunSlider());
+    var row = FC.ui.dom.h('div', { class: 'w-weather-duckrow' });
+    var out = st.duck && st.duck.state().out;
+    if (!out && !st.dropMode) row.appendChild(duckBtn(S('duckLabel'), 'duck-btn', '\uD83E\uDD86', startDuck));
+    if (st.dropMode) row.appendChild(duckBtn(S('duckDropLabel'), 'duck-random', '\uD83C\uDF0A', dropForMe));
+    if (out) {
+      row.appendChild(duckBtn(S('duckFastLabel'), 'duck-fast', '\u23E9', function () { st.fast = !st.fast; st.duck.setFast(st.fast); play('tap'); mountDuckTray(); }, st.fast ? 'is-on' : ''));
+      row.appendChild(duckBtn(S('duckAgainLabel'), 'duck-again', '\uD83E\uDD86', function () { st.duck.clear(); st.fast = false; st.duck.setFast(false); st.dropMode = true; st.cards = 0; play('tap'); FC.ui.toast(S('duckTap')); mountDuckTray(); }));
+    }
+    FC.ui.tray.mount(row);
+  }
+  function startDuck() {
+    var st = run; if (!st || st.guessing) return;
+    st.guessing = true; var tok = ++st.tok;
+    FC.ui.guess({ question: S('duckGuessQ'), options: [{ id: 'loop', emoji: '\uD83D\uDD04', label: S('duckRound') }, { id: 'straight', emoji: '\u27A1\uFE0F', label: S('duckStraight') }],
+      answer: 'loop', kindLine: S('duckGuessKind'), rightLine: S('duckGuessRight') }).then(function (r) {
+      if (!run || run !== st || tok !== st.tok) return;
+      st.guessing = false; if (r.choice == null) return;
+      st.guessedDuck = true; st.dropMode = true; FC.ui.toast(S('duckTap')); mountDuckTray();
+    });
+  }
+  function dropDuck(ll) {
+    var st = run; if (!st) return;
+    if (!st.duck) st.duck = new FC.Duck(st.globe);
+    st.dropMode = false; st.cards = 0; st.fast = false; st.duck.setFast(false);
+    if (st.duck.drop(ll)) { play('pop'); FC.ui.toast(S('duckGo')); st.duckDrops++; }
+    mountDuckTray(); watchDuck();
+  }
+  function dropForMe() {
+    var st = run; if (!st) return;
+    var D = FC.data && FC.data.currents && FC.data.currents.drops; if (!D || !D.length) return;
+    var d = D[st.duckDrops % D.length]; st.globe.setView({ lon: d.lonlat[0], lat: d.lonlat[1] * 0.6, zoom: 1 }, { ms: reduced() ? 0 : 500 });
+    dropDuck(d.lonlat.slice());
+  }
+  function watchDuck() {
+    var st = run; if (!st || st.watch) return;
+    st.watch = setInterval(function () {
+      if (!run || !st.duck) return; var s = st.duck.state(); if (!s.out) return;
+      if (st.cards < 1 && s.dist >= 35) { st.cards = 1; FC.ui.card.show({ title: S('duckLoopTitle'), emoji: '\uD83D\uDD04', color: '#cfeefc', body: S('duckLoopBody') }); }
+      else if (st.cards < 2 && s.dist >= 110) { st.cards = 2; FC.ui.card.show({ title: S('duckStoryTitle'), emoji: '\uD83E\uDD86', color: '#fff3c4', body: S('duckStoryBody') }); }
+    }, 400);
+  }
+  function stopDuck() {
+    var st = run; if (!st) return;
+    if (st.watch) { clearInterval(st.watch); st.watch = 0; }
+    if (st.duck) { st.duck.destroy(); st.duck = null; }
+    st.tok++; st.guessing = false; st.dropMode = false; st.fast = false;
+    if (FC.ui.guess) FC.ui.guess.cancel();
+  }
   function mountToyTray() {
     var h = FC.ui.dom.h;
     FC.ui.tray.clear();
@@ -120,6 +177,8 @@
       if (Math.abs(lat) <= 20) { st.tapMiddle = true; play('pop'); cardAt(info, { title: S('strongTitle'), emoji: '☀️', color: '#ffe9a8', body: S('strongBody') }); }
       else if (Math.abs(lat) >= 60) { st.tapPole = true; play('pop'); cardAt(info, { title: S('weakTitle'), emoji: '❄️', color: '#d8f0ff', body: S('weakBody') }); }
       else { play('tap'); FC.ui.toast(S('betweenHint')); }
+    } else if (step === 'close' && st.dropMode) {
+      if (info.continent) { play('tap'); FC.ui.toast(S('duckLand')); } else dropDuck(info.lonlat.slice());
     } else if (step === 'zones' || step === 'close') {
       zoneTap(info, step === 'zones');
     } else if (step === 'desert') {
@@ -219,8 +278,11 @@
       done: function () { return st.tapHot && st.tapCold; }
     }));
     steps.push(mk(2, {
-      enter: function () { st.step = 'rain'; FC.ui.card.hide(); st.cardShown = false; mountToyTray(); startToy(); },
-      exit: function () { stopToy(); FC.ui.card.hide(); },
+      enter: function () { st.step = 'rain'; FC.ui.card.hide(); st.cardShown = false; mountToyTray(); var tok = ++st.tok;
+        if (!FC.ui.guess) { startToy(); return; }
+        FC.ui.guess({ question: S('rainGuessQ'), options: [{ id: 'wind', emoji: '\uD83D\uDCA8', label: S('rainWind') }, { id: 'far', emoji: '\uD83C\uDFDC\uFE0F', label: S('rainFar') }],
+          answer: 'far', kindLine: S('rainGuessKind'), rightLine: S('rainGuessRight') }).then(function () { if (run === st && tok === st.tok && st.step === 'rain' && !st.canvas2) startToy(); }); },
+      exit: function () { st.tok++; if (FC.ui.guess) FC.ui.guess.cancel(); stopToy(); FC.ui.card.hide(); },
       done: function () {
         if (st.toyDone) return true;
         var p = st.xs ? st.xs.getProgress() : 0;
@@ -236,18 +298,19 @@
       done: function () { return st.desertFound || st.revealed; }
     }));
     steps.push(mk(4, {
-      enter: function () { st.step = 'close'; FC.ui.card.hide(); makeLayers({ sun: true, biomes: true }); mountSun();
+      enter: function () { st.step = 'close'; FC.ui.card.hide(); makeLayers({ sun: true, biomes: true }); st.dropMode = false; mountDuckTray();
         FC.ui.card.show({ title: S('weatherTitle'), emoji: '🌦️', color: '#d8f0ff', body: S('weatherBody') }); },
-      exit: function () { FC.ui.card.hide(); }
+      exit: function () { stopDuck(); FC.ui.card.hide(); }
     }));
     return steps;
   }
 
   function enter(ctx) {
     var st = run = { ctx: ctx, globe: ctx.globe, stage: ctx.stage, canvas: document.getElementById('globe'), step: '', layers: null, sunLat: 0, sunMin: 0, sunMax: 0, lastTick: 0,
-      tw: 0, xs: null, canvas2: null, style: null, misses: 0, tapMiddle: false, tapPole: false, tapHot: false, tapCold: false, desertFound: false, revealed: false, toyDone: false, cardShown: false };
+      tw: 0, xs: null, canvas2: null, style: null, misses: 0, tapMiddle: false, tapPole: false, tapHot: false, tapCold: false, desertFound: false, revealed: false, toyDone: false, cardShown: false,
+      tok: 0, duck: null, dropMode: false, guessing: false, guessedDuck: false, fast: false, cards: 0, duckDrops: 0, watch: 0 };
     FC.weatherWorld = { state: function () { return run ? { step: run.step, sunLat: run.sunLat, sunMin: run.sunMin, sunMax: run.sunMax, misses: run.misses, revealed: run.revealed, tapMiddle: run.tapMiddle, tapPole: run.tapPole, tapHot: run.tapHot, tapCold: run.tapCold,
-      toy: run.xs ? run.xs.getState() : null, toyCanvas: !!run.canvas2 } : null; }, biomeAt: biomeAt, isHot: isHot, isCold: isCold };
+      toy: run.xs ? run.xs.getState() : null, duck: run.duck ? run.duck.state() : null, dropMode: run.dropMode, guessing: run.guessing, guessedDuck: run.guessedDuck, cards: run.cards, toyCanvas: !!run.canvas2 } : null; }, biomeAt: biomeAt, isHot: isHot, isCold: isCold };
     try {
       var L = lesson();
       if (!ctx.globe || !FC.layers || !FC.ui || !FC.ui.runLesson) throw new Error('the globe or the shell is missing');
@@ -265,7 +328,7 @@
 
   function exit() {
     var st = run; if (!st) return;
-    clearTween(); stopToy();
+    clearTween(); stopToy(); stopDuck();
     if (st.style && st.style.parentNode) st.style.parentNode.removeChild(st.style);
     run = null; FC.weatherWorld = null;
   }
