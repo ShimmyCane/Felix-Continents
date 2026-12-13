@@ -135,11 +135,11 @@
       try { el.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
       e.preventDefault(); viaClick = true; begin();
     }
-    function up() { end(); }
+    function up() { end(); setTimeout(function () { viaClick = false; }, 450); }
     function key(e) {
       if (e.key !== ' ' && e.key !== 'Enter') return;
       e.preventDefault();
-      if (e.type === 'keydown') { if (!e.repeat) { viaClick = true; begin(); } } else end();
+      if (e.type === 'keydown') { if (!e.repeat) begin(); } else end();
     }
     function click() {
       if (viaClick) { viaClick = false; return; }          // a real press already did the work

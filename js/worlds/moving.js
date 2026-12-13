@@ -35,7 +35,7 @@
     hintBtn: say('Show me where'),
     wrongHome: say('Drag a piece near its home. It snaps in!'),
     noData: say('The moving land is not here yet. Try again later.'),
-    fossilTitle: say('Mesosaurus'),
+    fossilTitle: say('A fossil clue'),
     fossilBody: say('Mesosaurus was a small swimming reptile. Its fossils are only in South America and Africa.'),
     fossilWhy: say('It could not swim across an ocean.'),
     fossilNext: say('Now turn the dial back to Pangaea. Watch the line!'),

@@ -136,9 +136,9 @@
     var P3 = FC.p3, PL = L.play && L.play.volcano, vol = null, unbinds = [], hit = null, steamBtn = null, hinted = false;
     function reducedNow() { return !!(FC.settings && FC.settings.reduced ? FC.settings.reduced() : rm()); }
     function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-    function toyAnchor(out, mid) {                       // the volcano cone in the slice toy, in screen pixels (cone x and land line are the toy's own numbers)
+    function toyAnchor(out, mid) {                       // the volcano top (or, for the button, a spot just under the cone, clear of the info card) (cone x and land line are the toy's own numbers)
       var xs = st.toy; if (!xs || st.view !== 'toy' || xs.getMode() !== 'dive' || !xs.volcano || !xs.canvas) return false;
-      var Hv = 120 * sstep(0.62, 0.95, xs.p), q = xs._scr(740, -34 - Hv * (mid ? 0.45 : 1)), r = xs.canvas.getBoundingClientRect();
+      var Hv = 120 * sstep(0.62, 0.95, xs.p), q = xs._scr(740, mid ? 16 : -34 - Hv), r = xs.canvas.getBoundingClientRect();
       out.x = r.left + q.x; out.y = r.top + q.y; return true;
     }
     function globeAnchor(out) {
