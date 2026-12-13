@@ -330,11 +330,11 @@
     tray.appendChild(S.mtnBtn);
     var T = seedText();
     if (T) {
-      S.seedBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-btn', 'aria-label': T.aria, 'aria-pressed': 'false', style: '--c:#d9f2c8',
+      S.seedBtn = h('button', { type: 'button', class: 'fc-btn w-p3-b', 'data-test': 'seed-btn', 'aria-label': T.aria, 'aria-pressed': 'false', style: '--c:#d9f2c8',
         onclick: function () { if (!S) return; play('tap'); setSeed(!S.seedOn); } }, [h('span', { class: 'e', text: '🌱' }), h('span', { text: T.label })]);
-      S.hereBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-here', 'aria-label': T.hereAria, hidden: true, style: '--c:#d9f2c8',
+      S.hereBtn = h('button', { type: 'button', class: 'fc-btn w-p3-b', 'data-test': 'seed-here', 'aria-label': T.hereAria, hidden: true, style: '--c:#d9f2c8',
         onclick: function () { if (!S) return; var v = S.g.view; plantAt([v.lon, v.lat], null); } }, [h('span', { class: 'e', text: '📍' }), h('span', { text: T.here })]);
-      S.clearBtn = h('button', { type: 'button', class: 'fc-btn w-land-b', 'data-test': 'seed-clear', 'aria-label': T.clearAria, hidden: true,
+      S.clearBtn = h('button', { type: 'button', class: 'fc-btn w-p3-b', 'data-test': 'seed-clear', 'aria-label': T.clearAria, hidden: true,
         onclick: function () { if (!S) return; var L = plantLayer(); if (L) L.opts.items.length = 0; play('page'); seedUi(); S.g.requestRender(); } }, [h('span', { class: 'e', text: '🧹' }), h('span', { text: T.clear })]);
       tray.appendChild(S.seedBtn); tray.appendChild(S.hereBtn); tray.appendChild(S.clearBtn);
     }
