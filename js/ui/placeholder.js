@@ -7,8 +7,8 @@
   var ui = (FC.ui = FC.ui || {});
 
   var FAKE_LINKS = [
-    { type: 'read', title: 'A fake page for grown-ups', source: 'example.org', url: 'https://example.org/', level: 'eli5', minutes: 3, note: 'A stand-in link for testing.', checked: '2026-12-11' },
-    { type: 'watch', title: 'A fake video for everyone', source: 'example.com', url: 'https://example.com/', level: '101', minutes: 5, note: 'Another stand-in link.', checked: '2026-12-11' }
+    { type: 'read', title: 'A fake page for grown-ups', source: 'example.org', url: 'https://example.org/', level: 'eli5', minutes: 3, note: 'A stand-in link for testing.', checked: 'not yet opened' },
+    { type: 'watch', title: 'A fake video for everyone', source: 'example.com', url: 'https://example.com/', level: '101', minutes: 5, note: 'Another stand-in link.', checked: 'not yet opened' }
   ];
 
   function layersFor(id) {

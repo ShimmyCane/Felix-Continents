@@ -214,15 +214,15 @@ async function useStubWorlds(page) {
     {
       const { ctx, page, errors } = await open(browser, 'ipadLandscape');
       await page.click('#gear');
-      const keys = ['sound', 'read', 'spin', 'labels', 'borders', 'gentle', 'reduceMotion'], defs = { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, gentle: 1, reduceMotion: 0 };
-      R.eq('defaults', await page.evaluate(() => FC.settings.S), { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, gentle: 1, reduceMotion: 0, showErrors: 0 });
+      const keys = ['sound', 'read', 'spin', 'labels', 'borders', 'cities', 'gentle', 'reduceMotion'], defs = { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, cities: 1, gentle: 1, reduceMotion: 0 };
+      R.eq('defaults', await page.evaluate(() => FC.settings.S), { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, cities: 1, gentle: 1, reduceMotion: 0, showErrors: 0 });
       for (const k of keys) await page.click(`.seg[data-key="${k}"] button[data-v="${defs[k] ? 0 : 1}"]`);
       R.ok('seg buttons are 48px+', await page.evaluate(() => [...document.querySelectorAll('.seg button')].every(b => b.getBoundingClientRect().height >= 48)));
       await page.evaluate(() => FC.ui.drawer.openPanel('grownups'));   // scroll to the last control
       await page.locator('#showErrors').scrollIntoViewIfNeeded(); await page.check('#showErrors');
       await page.reload(); await page.waitForFunction('__fc.ready'); await page.click('#gear');
       const now = await page.evaluate(() => FC.settings.S);
-      R.eq('every toggle persisted', now, { sound: 0, read: 1, spin: 0, labels: 0, borders: 1, gentle: 0, reduceMotion: 1, showErrors: 1 });
+      R.eq('every toggle persisted', now, { sound: 0, read: 1, spin: 0, labels: 0, borders: 1, cities: 0, gentle: 0, reduceMotion: 1, showErrors: 1 });
       R.ok('drawer shows them', await page.evaluate(() => [...document.querySelectorAll('.seg')].every(s => s.querySelector('[aria-pressed="true"]').dataset.v === String(FC.settings.S[s.dataset.key])) && document.getElementById('showErrors').checked));
       R.ok('reduce motion class on html', await page.evaluate(() => document.documentElement.classList.contains('reduce-motion')));
       await page.evaluate(() => FC.log.error('a test problem', { quiet: true }));

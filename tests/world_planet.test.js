@@ -212,7 +212,7 @@ async function playLesson(browser, size) {
     R.ok('at most 5 vocab words', L.vocab.length <= 5);
     let links = ''; fs.readdirSync(path.join(ROOT, 'research')).forEach(d => { const f = path.join(ROOT, 'research', d, 'links.md'); if (fs.existsSync(f)) links += fs.readFileSync(f, 'utf8'); });
     R.ok('every goFurther URL appears in research/*/links.md', L.goFurther.every(l => links.indexOf(l.url) >= 0), L.goFurther.filter(l => links.indexOf(l.url) < 0).map(l => l.url).join());
-    R.ok('goFurther entries have type, level, minutes, checked', L.goFurther.every(l => l.type && l.level && l.minutes && /^\d{4}-\d\d-\d\d$/.test(l.checked)));
+    R.ok('goFurther entries have type, level, minutes, checked', L.goFurther.every(l => l.type && l.level && l.minutes && /^(\d{4}-\d\d-\d\d|not yet opened)$/.test(l.checked)));
     R.ok('dates in text say about', lines.concat(L.grownups.misconceptions).every(t => !/\b(1[0-9]{3}|20[0-9]{2})\b/.test(t) || /about/i.test(t)));
   }
   R.done();

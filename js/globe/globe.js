@@ -514,11 +514,12 @@
     }
     this._lastTap = { t: t, x: x, y: y };
     for (var i = this._hitOrder.length - 1; i >= 0; i--) { /* layers first, newest tap wins */ }
+    var stop = false;                                   // a layer tap may return 'stop': it used the tap, so the world's own tap handlers are skipped
     for (var j = this._layers.length - 1; j >= 0; j--) {
       var l = this._layers[j];
-      if (l.visible !== false && typeof l.tap === 'function') { try { if (l.tap(info, this) === true) break; } catch (er) { logError('layer tap ' + l.id, er); } }
+      if (l.visible !== false && typeof l.tap === 'function') { try { var rv = l.tap(info, this); if (rv === 'stop') { stop = true; break; } if (rv === true) break; } catch (er) { logError('layer tap ' + l.id, er); } }
     }
-    this._emit('tap', info);
+    if (!stop) this._emit('tap', info);
   };
   P._doubleTap = function (ll) {
     var z = this._v.zoom;

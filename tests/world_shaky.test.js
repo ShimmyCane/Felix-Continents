@@ -30,7 +30,7 @@ function lint() {
   L.vocab.forEach(v => R.ok('vocab line at most 10 words: ' + v.word, wc(v.say) <= 10));
   R.ok('no digit dates without "about" in guide lines', L.steps.every(s => !/\b\d{3,4}\b/.test(s.guide)));
   const links = fs.readdirSync(path.join(__dirname, '../research')).filter(d => /^\d\d_/.test(d)).filter(d => fs.existsSync(path.join(__dirname, '../research', d, 'links.md'))).map(d => fs.readFileSync(path.join(__dirname, '../research', d, 'links.md'), 'utf8')).join('\n');
-  L.goFurther.forEach(g => { R.ok('goFurther url is in links.md: ' + g.source, links.includes(g.url), g.url); R.ok('goFurther has fields: ' + g.title, g.type && g.title && g.source && g.level && g.minutes && /^\d{4}-\d\d-\d\d$/.test(g.checked)); });
+  L.goFurther.forEach(g => { R.ok('goFurther url is in links.md: ' + g.source, links.includes(g.url), g.url); R.ok('goFurther has fields: ' + g.title, g.type && g.title && g.source && g.level && g.minutes && /^(\d{4}-\d\d-\d\d|not yet opened)$/.test(g.checked)); });
   R.ok('grownups block', L.grownups.goal && L.grownups.misconceptions.length && L.grownups.ask.length && /general guidance/.test(L.grownups.safetyNote));
 }
 

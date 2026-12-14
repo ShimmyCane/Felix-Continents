@@ -469,10 +469,63 @@
     });
   }
 
+  /* ------------------------------------------------------------------------------------------ cities */
+  /* FC.layers.cities({ items?, minZoom: 2.2, max: 15, onTap(city, info) }): small dot + name for well-known cities, only past minZoom.
+   * Bigger (rank 1) first, a name that would overlap one already placed is dropped, at most `max` shown. Off when the 'cities' setting is 0,
+   * when a lesson is 'quiet' (FC.ui.lesson.quiet()), or while the globe shows another time (age or a pose). Tap = onTap(city). */
+  function quietNow() { try { return !!(FC.ui && FC.ui.lesson && FC.ui.lesson.quiet && FC.ui.lesson.quiet()); } catch (e) { return false; } }
+  function cities(opts) {
+    var o = Object.assign({ items: null, minZoom: 2.2, max: 15, onTap: null, hitRadius: 26 }, opts);
+    function list() { return o.items || (FC.data && FC.data.cities) || []; }
+    function on(g) { return settingOn('cities') && !quietNow() && g.zoom >= o.minZoom && !g.hasPose && !(g.age > 0); }
+    function needZoom(c) { return o.minZoom + (c.rank === 3 ? 0.9 : c.rank === 2 ? 0.4 : 0); }
+    return mk({
+      id: o.id || 'cities', opts: o, overlay: true, _shown: [],
+      draw: function (ctx, g) {
+        var op = this.opts, items = list(), cand = [], p = [0, 0], i, shown = (this._shown = []);
+        if (!on(g)) { g.drawn.cities = 0; return; }
+        for (i = 0; i < items.length; i++) {
+          var c = items[i]; if (g.zoom < needZoom(c)) continue;
+          var f = g.facing(c.lonlat[0], c.lonlat[1], p); if (f < 0.12) continue;
+          if (p[0] < 8 || p[0] > g.w - 8 || p[1] < 8 || p[1] > g.h - 8) continue;
+          cand.push({ c: c, x: p[0], y: p[1], f: f });
+        }
+        cand.sort(function (a, b) { return a.c.rank - b.c.rank || (b.c.capital ? 1 : 0) - (a.c.capital ? 1 : 0) || b.f - a.f; });
+        var size = clamp(11 + 0.9 * Math.log(g.zoom) / Math.LN2, 11, 14), rad = clamp(3.6 + 0.4 * Math.log(g.zoom) / Math.LN2, 3.6, 5.2), boxes = [];
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.font = font(g, size, 800);
+        for (i = 0; i < cand.length && shown.length < op.max; i++) {
+          var k = cand[i], w = ctx.measureText(k.c.name).width + 6, h = size * 1.2, bx = k.x - w / 2, by = k.y + rad + 1, clash = false;
+          if (bx < 2 || bx + w > g.w - 2 || by + h > g.h - 2) continue;
+          var dot = [k.x - rad - 2, k.y - rad - 2, k.x + rad + 2, k.y + rad + 2];
+          for (var j = 0; j < boxes.length; j++) {
+            var b = boxes[j];
+            if ((bx < b[2] && bx + w > b[0] && by < b[3] && by + h > b[1]) || (dot[0] < b[2] && dot[2] > b[0] && dot[1] < b[3] && dot[3] > b[1])) { clash = true; break; }
+          }
+          if (clash) continue;
+          boxes.push([bx, by, bx + w, by + h], dot);
+          var a = clamp((k.f - 0.12) / 0.25, 0, 1); ctx.globalAlpha = a;
+          ctx.fillStyle = k.c.capital ? (g.theme.grape || '#8a7cf0') : '#fff'; ctx.strokeStyle = g.ink; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(k.x, k.y, rad, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.strokeText(k.c.name, k.x, by + h / 2);
+          ctx.fillStyle = g.ink; ctx.fillText(k.c.name, k.x, by + h / 2);
+          shown.push({ c: k.c, x: k.x, y: k.y });
+        }
+        ctx.globalAlpha = 1; g.drawn.cities = shown.length;
+      },
+      hit: function (x, y, g) {
+        if (!on(g)) return null;
+        var s = this._shown, best = null, bd = Infinity;
+        for (var i = 0; i < s.length; i++) { var d = Math.hypot(s[i].x - x, s[i].y - y); if (d <= this.opts.hitRadius && d < bd) { bd = d; best = s[i].c; } }
+        return best;
+      },
+      tap: function (info) { if (info.pin && info.pinLayer === this.id && this.opts.onTap) { this.opts.onTap(info.pin, info); return 'stop'; } return false; }
+    });
+  }
+
   /* @@MORE_LAYERS@@ */
 
   FC.layers = {
-    ocean: ocean, graticule: graticule, land: land, countries: countries, seaIce: seaIce, biomes: biomes, labels: labels, pins: pins, lines: lines, dots: dots, sunlight: sunlight,
+    ocean: ocean, graticule: graticule, land: land, countries: countries, seaIce: seaIce, biomes: biomes, labels: labels, pins: pins, lines: lines, dots: dots, sunlight: sunlight, cities: cities,
     util: { hexA: hexA, lighten: lighten, outlineOf: outlineOf, outlineWidth: outlineWidth, font: font, settingOn: settingOn, mk: mk, clamp: clamp, CONT_PLATE: CONT_PLATE }
   };
 })();

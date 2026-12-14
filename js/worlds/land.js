@@ -376,5 +376,5 @@
     s.undo.forEach(function (fn) { try { fn(); } catch (e) { if (FC.log) FC.log.error('Land & Life exit: ' + e.message); } });
   }
 
-  FC.worlds.register({ id: 'land', title: 'Land & Life', emoji: '🌲', tagline: 'Flatlands, mountains, woods, jungle and desert.', color: '#9ad98d', enter: enter, exit: exit });
+  FC.worlds.register({ id: 'land', title: 'Land & Life', emoji: '🌲', tagline: 'Flatlands, mountains, woods, jungle, desert and ice.', color: '#9ad98d', enter: enter, exit: exit });
 })();
