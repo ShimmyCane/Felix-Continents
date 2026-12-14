@@ -44,7 +44,14 @@
     /* free-play toys after the lesson (js/worlds/planet_play.js). Sticker matches use the continent animals from FC.theme. The tunnel
      * line is plain geometry: straight through the middle of the globe the exit is the opposite point (latitude flipped, longitude turned half way round). */
     toys: {
-      stickersBtn: 'Stickers', digBtn: 'Dig a hole',
+      stickersBtn: 'Stickers', digBtn: 'Dig a hole', iceBtn: 'Ice ages', eruptBtn: 'Big eruptions',
+      /* Ice ages: facts P-ICE-1 to P-ICE-4 in research/01_our_planet/facts.md (Last Glacial Maximum: about 26,000 to 20,000 years ago, sea about 125 m lower, ice on about a quarter of the land). A simple picture: the real ice was not round. */
+      ice: { start: 'Long ago, Earth had ice ages. Grow the ice!', dial: 'How much ice', grow: 'Grow the ice', melt: 'Melt it', sea: 'Sea level',
+        none: 'Today. Ice sits at the poles.', some: 'The ice grows toward the middle.', big: 'About 20,000 years ago the sea was about 125 metres lower.',
+        guessQ: 'When lots of water turns into ice on land, what happens to the sea?', guessDown: 'It goes down', guessUp: 'It goes up',
+        guessKind: 'Good guess! Grow the ice and see.', guessRight: 'Yes! Now grow the ice and see.' },
+      /* Big eruptions: tap a volcano from FC.data.features.volcanoes; text for each volcano is that file's own blurb. */
+      erupt: { start: 'Tap a volcano to see it puff steam and ash.', tap: 'Tap a volcano pin.', puff: '{name} puffs!', next: 'Next volcano', far: 'That volcano is round the back. Spin the globe.', steam: 'Steam', full: 'Let go!' },
       stickers: { start: 'Drag each animal to its continent.', armed: 'Now tap where it goes.', yes: 'Yes! {animal} goes with {name}.', land: 'Drop it on land. Try again!',
         done: 'Every animal is home!', tapped: '{animal} is on {name}.', middle: 'Put it in the middle' },
       dig: { start: 'Press and hold on the globe to dig.', hold: 'Keep pressing to dig a hole.', digging: 'Dig, dig, dig!', land: 'You would come out in {name}!',

@@ -69,3 +69,13 @@ Coordinates are from Wikipedia's coordinate data, opened 2026-12-11, rounded to 
 
 Builder notes: (1) the Great Barrier Reef, Galapagos and Wolong points are single representative points for large areas. (2) Pin 22 uses a statue emoji; swap if it reads oddly.
 **Guess first, dig a hole (G2, 2026-12-14):** no new fact. The question "ocean or land on the other side?" is answered by geometry: the opposite point of a spot on the globe (latitude flipped, longitude turned half way round), checked against the app's own continent shapes (CC0 land data). Link to P-01 (ocean covers about 71 percent). The kind line says only "dig and see".
+
+## Ice ages (Our Planet free play, 2026-12-14)
+
+| ID | Claim | Number | Source URL | Status | Note |
+|---|---|---|---|---|---|
+| P-ICE-1 | The Last Glacial Maximum was the time of most ice, about 26,000 to 20,000 years ago | about 26,000 to 20,000 years | https://en.wikipedia.org/wiki/Last_Glacial_Maximum | fetched | The toy says "about 20,000 years ago". |
+| P-ICE-2 | Sea level was about 125 m (410 ft) lower than today, because water was locked up in ice | about 125 m | https://en.wikipedia.org/wiki/Last_Glacial_Maximum | fetched | Shown as "about 125 metres lower". |
+| P-ICE-3 | The Laurentide ice sheet reached roughly the Missouri and Ohio Rivers and east to Manhattan; in Europe the ice edge passed through Germany and Poland | n/a | https://en.wikipedia.org/wiki/Last_Glacial_Maximum | fetched | Page gives places, not latitudes. The toy's biggest cap edge (about 45 degrees) is a simple picture, not a map; the toy says so. |
+| P-ICE-4 | Ice covered about 8 percent of Earth's surface and about 25 percent of the land | 8 percent; 25 percent | https://en.wikipedia.org/wiki/Last_Glacial_Maximum | fetched | Not used in the toy text; for grown-ups. |
+

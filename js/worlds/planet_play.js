@@ -3,6 +3,8 @@
  *   slides the sticker back with a kind line. Stickers stay on the globe; saved with FC.store under 'planet.stickers' (lon/lat only).
  *   Dig a hole: press and hold on the globe; a tunnel line runs through the middle and a pin shows where you come out
  *   (the opposite point: FC.math antipode, then the exact picker g.pick at that spot). Both are tray tools after the lesson.
+ *   Ice ages: a dial (and Grow / Melt buttons) grows soft white caps from both poles toward the middle and back, and a little sea gauge drops.
+ *   Big eruptions: tap a volcano pin (FC.data.features.volcanoes) to puff steam and ash (FC.p3.volcano, Gentle and reduced motion respected).
  * planet.js calls FC.planetPlay.create(env) when the world opens and .mountButtons() when the lesson ends; .teardown() on exit.
  * Licence: original code for this project, no third-party code in this file. */
 (function () {
@@ -14,11 +16,13 @@
 
   function create(env) {
     var g = env.g, ui = env.ui, h = ui.dom.h, M = FC.math, T = env.L.toys, S = T && T.stickers, D = T && T.dig;
-    if (!T || !S || !D || !M) { FC.log.error('Our Planet toys: text or FC.math missing.'); return null; }
+    if (!T || !S || !D || !M || !T.ice || !T.erupt) { FC.log.error('Our Planet toys: text or FC.math missing.'); return null; }
     var timers = [], mode = null, armed = null, misses = {}, token = 0, dead = false;
     var stickers = load(), items = [], digLineItems = [], digPinItems = [], lastDig = null;
     var toysBox = null, panel = null, btns = {}, stkBtns = {}, midBtn = null, ghost = null, ring = null, holdTimer = 0, holdStart = null, pendingFly = null, guessing = false;
     var canvas = document.getElementById('globe');
+    var I = T.ice, E = T.erupt, ice = { level: 0, anim: 0, raf: 0, guessed: false, guessing: false }, iceUi = null, volCtl = null, volPin = null, volAsked = 0;
+    var iceCache = { key: -1, geo: [] }, volItems = [];
 
     function later(ms, fn) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); fn(); }, ms); timers.push(t); return t; }
     function play(n) { if (FC.audio) FC.audio.play(n); }
@@ -47,7 +51,24 @@
     var digLines = Ly.lines({ id: 'planet-dig-line', items: digLineItems });
     var digPins = Ly.pins({ id: 'planet-dig-pins', items: digPinItems, size: 40 });
     var stickerLayer = Ly.pins({ id: 'planet-stickers', items: items, size: 40, hitRadius: 28 });
-    g.addLayer(digLines); g.addLayer(digPins); g.addLayer(stickerLayer);
+    var iceLayer = {
+      id: 'planet-ice', opts: {}, clip: 'disc', visible: false, animated: function () { return !!ice.raf; }, set: function () { return this; },
+      draw: function (ctx, g2) {
+        if (ice.level <= 0.001 || typeof d3 === 'undefined') return;
+        var k = Math.round(ice.level * 200);
+        if (iceCache.key !== k) { var rad = 90 - iceEdge(ice.level); iceCache = { key: k, geo: [d3.geoCircle().center([0, 90]).radius(rad)(), d3.geoCircle().center([0, -90]).radius(rad)()] }; }
+        var th = g2.theme || {}, col = (th.feature && th.feature.ice) || '#eaf6ff';
+        ctx.lineJoin = 'round';
+        iceCache.geo.forEach(function (geo) {
+          ctx.beginPath(); g2.path(geo); ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 16; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 7; ctx.stroke();
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+        });
+      }
+    };
+    var volLayer = Ly.pins({ id: 'planet-volcanoes', items: volItems, size: 44, hitRadius: 30 });
+    g.addLayer(iceLayer); g.addLayer(digLines); g.addLayer(digPins); g.addLayer(stickerLayer); g.addLayer(volLayer);
     rebuildItems();
 
     /* ---------- sticker book ---------- */
@@ -212,6 +233,67 @@
     }
     g.setPointerHook(hook);
 
+    /* ---------- ice ages ---------- */
+    function iceEdge(level) { return 80 - 35 * level; }                  // the cap edge, in degrees of latitude: 80 (small) to 45 (big)
+    function stopIce() { if (ice.raf) { cancelAnimationFrame(ice.raf); ice.raf = 0; } }
+    function setIce(level, quiet) {
+      ice.level = Math.max(0, Math.min(1, level)); iceLayer.visible = ice.level > 0.001; g.requestRender();
+      if (iceUi) {
+        iceUi.dial.value = String(Math.round(ice.level * 100)); iceUi.water.style.height = Math.round(100 - ice.level * 28) + '%';
+        iceUi.say.textContent = ice.level > 0.85 ? I.big : ice.level > 0.05 ? I.some : I.none;
+      }
+      if (!quiet) ui.tray.measure();
+    }
+    function runIce(to) {
+      stopIce(); to = to ? 1 : 0;
+      if (reduced()) { setIce(to); ice.raf = 0; return; }
+      var from = ice.level, ms = (FC.settings && FC.settings.S.gentle ? 6000 : 4000) * Math.abs(to - from), t0 = performance.now();
+      if (ms < 50) { setIce(to); return; }
+      play('whoosh');
+      (function step(now) {
+        var p = Math.min(1, (now - t0) / ms), e = p * p * (3 - 2 * p);
+        setIce(from + (to - from) * e, true);
+        if (p < 1 && !dead) ice.raf = requestAnimationFrame(step); else { ice.raf = 0; g.requestRender(); }
+      })(t0);
+    }
+    function growIce() {
+      if (ice.guessed || !FC.ui.guess || !I.guessQ) { ice.guessed = true; runIce(true); return; }
+      if (ice.guessing) return;
+      ice.guessing = true; var my = token;
+      FC.ui.guess({ question: I.guessQ, options: [{ id: 'down', emoji: '⬇️', label: I.guessDown }, { id: 'up', emoji: '⬆️', label: I.guessUp }],
+        answer: 'down', kindLine: I.guessKind, rightLine: I.guessRight }).then(function (r) {
+        ice.guessing = false; if (my !== token || dead || mode !== 'ice' || !r || r.choice == null) return;
+        ice.guessed = true; runIce(true);
+      });
+    }
+    function leaveIce() { stopIce(); ice.guessed = false; if (ice.guessing) { ice.guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); } setIce(0, true); iceUi = null; }
+
+    /* ---------- big eruptions ---------- */
+    function volScreen(out) {
+      if (!volPin) return false;
+      var p = g.project(volPin.lonlat), r = rect(); if (!p || !g.pick(p[0], p[1])) return false;
+      out.x = r.left + p[0]; out.y = r.top + p[1] - 14; return true;
+    }
+    function ensureVol() {
+      if (volCtl || !FC.p3 || !FC.p3.volcano) return volCtl;
+      volCtl = FC.p3.volcano.create({ anchor: volScreen, gentle: function () { return !!(FC.settings && FC.settings.S.gentle); }, reduced: reduced,
+        play: function (n, gn) { if (FC.audio) FC.audio.play(n, gn); }, steam: E.steam, full: E.full });
+      return volCtl;
+    }
+    function erupt(v) {
+      if (!v || !ensureVol()) return;
+      volPin = v; play('tap');
+      if (!volCtl.quick()) { env.toast(E.far, 2200); return; }
+      var t = fill(E.puff, '', v.name) + ' ' + (v.blurb || ''); env.toast(t, 4200); env.say(t); volAsked++;
+    }
+    function volList() { return (FC.data && FC.data.features && FC.data.features.volcanoes) || []; }
+    function nextVolcano() {                      // the button way: fly to the next volcano and let it puff
+      var list = volList(); if (!list.length) return;
+      var idx = volPin ? list.indexOf(volPin) : -1; idx = (idx + 1) % list.length;
+      var v = list[idx]; volPin = v; g.flyTo(v.lonlat, { zoom: 1.6, ms: reduced() ? 0 : 1100 });
+      later(reduced() ? 80 : 1200, function () { if (mode === 'erupt') erupt(v); });
+    }
+
     /* ---------- the tray ---------- */
     function renderPanel() {
       panel.hidden = !mode; ui.dom.clear(panel); stkBtns = {}; midBtn = null;
@@ -222,6 +304,18 @@
         });
         midBtn = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'stk-middle', hidden: true, onclick: placeMiddle }, '📍 ' + S.middle); panel.appendChild(midBtn);
         refreshButtons();
+      } else if (mode === 'ice') {
+        var dial = h('input', { type: 'range', min: '0', max: '100', step: '1', value: String(Math.round(ice.level * 100)), class: 'w-pp-dial', 'data-test': 'ice-dial', 'aria-label': I.dial });
+        dial.addEventListener('input', function () { stopIce(); setIce(dial.value / 100, true); });
+        var water = h('div', { class: 'w-pp-water' }), say = h('div', { class: 'w-pp-icesay', 'data-test': 'ice-say', 'aria-live': 'polite' }, I.none);
+        iceUi = { dial: dial, water: water, say: say };
+        panel.appendChild(h('div', { class: 'w-pp-sea', 'aria-hidden': 'true', title: I.sea }, [water, h('span', { class: 'w-pp-seatag' }, '🌊')]));
+        panel.appendChild(h('div', { class: 'w-pp-icebox' }, [dial, say]));
+        panel.appendChild(h('button', { type: 'button', class: 'fc-btn', 'data-test': 'ice-grow', onclick: growIce }, '❄️ ' + I.grow));
+        panel.appendChild(h('button', { type: 'button', class: 'fc-btn', 'data-test': 'ice-melt', onclick: function () { runIce(false); } }, '☀️ ' + I.melt));
+        setIce(ice.level, true);
+      } else if (mode === 'erupt') {
+        panel.appendChild(h('button', { type: 'button', class: 'fc-btn', 'data-test': 'erupt-next', onclick: nextVolcano }, '🌋 ' + E.next));
       } else if (mode === 'dig') {
         panel.appendChild(h('button', { type: 'button', class: 'fc-btn', 'data-test': 'dig-middle', onclick: digMiddle }, '⛏️ ' + D.middle));
         panel.appendChild(h('button', { type: 'button', class: 'fc-btn', 'data-test': 'dig-fill', onclick: function () { clearDig(); env.toast(D.filled, 1600); play('tap'); } }, '🧹 ' + D.fill));
@@ -232,17 +326,22 @@
       if (m === mode) m = null;
       armed = null; cancelHold(); env.stopPulse(); env.highlight(null); dropGhost();
       if (mode === 'dig' && m !== 'dig') clearDig();
+      if (mode === 'ice' && m !== 'ice') leaveIce();
+      if (mode === 'erupt' && m !== 'erupt') { volItems.length = 0; volPin = null; if (volCtl) volCtl.cancel(); g.requestRender(); }
       mode = m;
+      if (mode === 'erupt') { volList().forEach(function (v) { volItems.push({ id: v.id, lonlat: v.lonlat, emoji: '🌋', size: 44, name: v.name, blurb: v.blurb }); }); g.requestRender(); }
       Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('is-on', k === mode); btns[k].setAttribute('aria-pressed', k === mode ? 'true' : 'false'); });
       renderPanel();
       if (ui.guide && ui.guide.compact) ui.guide.compact(!!mode);
-      if (mode) { var t = mode === 'stickers' ? S.start : D.start; env.toast(t, 3200); env.say(t); play('tap'); }
+      if (mode) { var t = mode === 'stickers' ? S.start : mode === 'ice' ? I.start : mode === 'erupt' ? E.start : D.start; env.toast(t, 3200); env.say(t); play('tap'); }
     }
     function mountButtons() {
       if (toysBox || dead) return;
       btns.stickers = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'toy-stickers', 'aria-pressed': 'false', onclick: function () { setMode('stickers'); } }, '🏷️ ' + T.stickersBtn);
       btns.dig = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'toy-dig', 'aria-pressed': 'false', onclick: function () { setMode('dig'); } }, '🕳️ ' + T.digBtn);
-      toysBox = h('div', { class: 'w-pp-toys' }, [btns.stickers, btns.dig]);
+      btns.ice = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'toy-ice', 'aria-pressed': 'false', onclick: function () { setMode('ice'); } }, '🧊 ' + T.iceBtn);
+      btns.erupt = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'toy-erupt', 'aria-pressed': 'false', onclick: function () { setMode('erupt'); } }, '🌋 ' + T.eruptBtn);
+      toysBox = h('div', { class: 'w-pp-toys' }, [btns.stickers, btns.dig, btns.ice, btns.erupt]);
       panel = h('div', { class: 'w-pp-panel', hidden: true, 'data-test': 'toy-panel' });
       ui.tray.mount(toysBox); ui.tray.mount(panel);
     }
@@ -253,19 +352,25 @@
       if (info.pin && info.pinLayer === 'planet-stickers' && info.pin.continent) {
         play('pop'); env.toast(fill(S.tapped, animal(info.pin.continent), env.contShort(info.pin.continent)), 2200); return true;
       }
+      if (mode === 'erupt') {
+        if (info.pin && info.pinLayer === 'planet-volcanoes') { var v = volList().filter(function (x) { return x.id === info.pin.id; })[0]; if (v) erupt(v); return true; }
+        if (info.lonlat) { env.toast(E.tap, 2200); env.say(E.tap); } return true;
+      }
+      if (mode === 'ice') return false;
       if (mode === 'dig') { if (info.lonlat) { env.toast(D.hold, 2200); env.say(D.hold); } return true; }
       return false;
     }
 
     function teardown() {
       dead = true; token++; if (guessing) { guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); } timers.forEach(function (t) { clearTimeout(t); }); timers.length = 0;
-      cancelHold(); dropGhost(); hideRing(); try { g.setPointerHook(null); } catch (e) { /* closing */ }
+      cancelHold(); dropGhost(); hideRing(); stopIce(); if (ice.guessing && FC.ui.guess) FC.ui.guess.cancel(); if (volCtl) { volCtl.destroy(); volCtl = null; } try { g.setPointerHook(null); } catch (e) { /* closing */ }
       if (ui.guide && ui.guide.compact) ui.guide.compact(false);
       toysBox = panel = null;
     }
     return {
       mountButtons: mountButtons, onTap: onTap, teardown: teardown,
-      state: function () { return { mode: mode, armed: armed, placed: countPlaced(), stickers: JSON.parse(JSON.stringify(stickers)), dig: lastDig && { from: lastDig.from, to: lastDig.to, answer: lastDig.answer }, buttons: !!toysBox }; },
+      state: function () { return { mode: mode, armed: armed, placed: countPlaced(), stickers: JSON.parse(JSON.stringify(stickers)), dig: lastDig && { from: lastDig.from, to: lastDig.to, answer: lastDig.answer }, buttons: !!toysBox, ice: ice.level, iceRunning: !!ice.raf, volcanoPins: volItems.length, puffs: volCtl ? volCtl.state().puffs : 0, erupted: volAsked }; },
+      setIce: setIce, runIce: runIce,
       setMode: setMode, dig: dig
     };
   }
