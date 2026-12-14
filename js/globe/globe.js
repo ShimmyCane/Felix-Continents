@@ -690,7 +690,7 @@
     var t0 = now(), ctx = this.ctx, g = this._g, w = this.w, h = this.h, cx = this.cx, cy = this.cy, r = this.r, i, L;
     this._dirty = false; this._poseCache = {};
     this._syncProjection(); this._syncFrame();
-    var lo = moving && (this._lod === 'lo' || (this._lod === 'auto' && this._lodLo));
+    var lo = moving && (this._lod === 'lo' || (this._lod === 'auto' && (this._lodLo || this._frames < 2)));   // the very first frame is cold (nothing cached, code not warm): draw it light, the settle pass redraws it sharp
     g.detail = lo ? 'lo' : 'hi'; g.moving = moving; g.now = t; g.drawn = { path2d: 0 };
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -714,7 +714,7 @@
     var cost = now() - t0;
     g.drawn.layers = nDrawn; g.drawn.detail = g.detail;
     this._frames++; this._lastFrameMs = cost; this._ring[this._ringN++ % 30] = cost;
-    if (moving && g.detail === 'hi') { this._hiMoveEMA = this._hiMoveN ? this._hiMoveEMA * 0.8 + cost * 0.2 : cost; this._hiMoveN++; if (this._hiMoveN >= 4 && this._hiMoveEMA > 10) this._lodLo = true; }
+    if (moving && g.detail === 'hi') { this._hiMoveEMA = this._hiMoveN ? this._hiMoveEMA * 0.8 + cost * 0.2 : cost; this._hiMoveN++; if ((this._hiMoveN >= 4 && this._hiMoveEMA > 10) || (this._hiMoveN >= 1 && this._hiMoveEMA > 20)) this._lodLo = true; }
     this._needSettle = g.detail === 'lo';
     this._fr.frames = this._frames; this._fr.lastFrameMs = cost;
     this._emit('frame', this._fr);
