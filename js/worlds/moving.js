@@ -22,6 +22,10 @@
   var LINES = [];                                            // every line this world writes itself, for the text lint
   function say(t) { LINES.push(t); return t; }
   var T = {
+    guessQ: say('Long ago, were the lands closer or farther?'),
+    guessCloser: say('Closer'), guessFarther: say('Farther'),
+    guessKind: say('Good guess! Long ago the lands were closer. Turn the dial and see.'),
+    guessRight: say('Yes! They were closer. Turn the dial and see.'),
     fitDone: say('They fit like puzzle pieces!'),
     oneYear: say('A plate moves a few centimetres in a year. A fingernail grows about as much.'),
     speedCard: say('The Atlantic grows about 2.5 centimetres a year. In 100 million years, that is about 2,500 kilometres!'),
@@ -94,7 +98,7 @@
     '.w-moving-extra[hidden],.w-moving-puz[hidden],.w-moving-row[hidden],.w-moving-chip[hidden]{display:none}' +
     '.w-moving-btn{min-height:56px;font-size:18px}' +
     '.w-moving-status{font-weight:800;font-size:18px;padding:0 6px}' +
-    '@media (max-width:520px){.w-moving-chip{font-size:15px}.w-moving-chip .n{font-size:16px}.w-moving-chip .a{font-size:14px}.w-moving-row{gap:6px}.w-moving-end{font-size:12px}}';
+    '@media (max-width:520px){.w-moving-chip{font-size:15px}.w-moving-chip .n{font-size:16px}.w-moving-chip .a{font-size:14px}.w-moving-row{gap:6px}.w-moving-end{font-size:14px}}';
 
   var S = null;                                             // the running state; null when the world is not entered
 
@@ -612,7 +616,7 @@
     return d;
   }
   function begin(name) { S.step = name; S.d = deferred(); S.onAge = null; return S.d; }
-  function leave() { if (!S) return; S.onAge = null; stopTween(); setExtra(null); S.g.getLayer('land') && (S.g.getLayer('land').opts.dim = null); showPath(false); fossilStop(); if (S.frame) setFrame(null); S.step = ''; S.onAllHome = null; S.onPlaced = null; }
+  function leave() { if (FC.ui && FC.ui.guess) FC.ui.guess.cancel(); if (!S) return; S.onAge = null; stopTween(); setExtra(null); S.g.getLayer('land') && (S.g.getLayer('land').opts.dim = null); showPath(false); fossilStop(); if (S.frame) setFrame(null); S.step = ''; S.onAllHome = null; S.onPlaced = null; }
   function showPath(on) { var l = S.g.getLayer('w-moving-path'); if (l) l.visible = !!on; S.g.requestRender(); }
   function flyMs(n) { return reduced() ? 0 : n; }
 
@@ -641,6 +645,8 @@
           S.g.flyTo([18, 12], { zoom: 1, ms: flyMs(900) });
           S.onAge = function (a) { if (a >= S.max - 10) { d.resolve(); quickCard({ title: T.pangaeaTitle, emoji: '🧩', body: '<p>' + T.pangaeaBody + '</p>', speak: 'Pangaea, said pan-JEE-uh. ' + T.pangaeaBody }, 3800); } };
           S.onAge(S.age);
+          if (FC.ui.guess && !d.done) FC.ui.guess({ question: T.guessQ, options: [{ id: 'closer', emoji: '\uD83E\uDD1D', label: T.guessCloser }, { id: 'farther', emoji: '\u2194\uFE0F', label: T.guessFarther }],
+            answer: 'closer', kindLine: T.guessKind, rightLine: T.guessRight });
         }, exit: leave, done: function () { return S.d.promise; } },
       { id: 'apart', text: t('apart', 'Now slide forward. Watch the land break apart.'), speak: sp('apart'), hint: hn('apart'), emoji: '💥',
         enter: function () {
@@ -690,7 +696,7 @@
           setMode('time'); var d = begin('fossil');
           S.fos = { matched: false, drag: null, glide: null, miss: 0, pulse: 0, target: 1 };
           var fl = S.g.getLayer('w-moving-fossil'); if (fl) fl.visible = true;
-          S.g.flyTo([-17, -46], { zoom: 1, ms: flyMs(900) });
+          S.g.flyTo([-8, -46], { zoom: 1, ms: flyMs(900) });      // a little east of the middle of the two coasts, so the Africa spot clears the zoom buttons
           tween(0, 500);
           S.onAge = function () { if (S.fos && fossilJoined()) { if (!d.done) { play('chime'); toast(T.fossilJoined, 'good'); } d.resolve(); S.g.requestRender(); } else S.g.requestRender(); };
           setExtra([{ label: T.sendBtn, emoji: '🦎', primary: true, test: 'fossil-send', onClick: fossilGlide }]);
@@ -793,6 +799,7 @@
   }
 
   function exit() {
+    if (FC.ui && FC.ui.guess) FC.ui.guess.cancel();
     if (!S) return;
     var s = S;
     try { stopTween(); if (s.snap) cancelAnimationFrame(s.snap.raf); } catch (e0) { /* ignore */ }

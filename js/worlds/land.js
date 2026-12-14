@@ -211,10 +211,29 @@
     if (b === 'desert' && !here('cactus')) return { kind: 'plant', biome: b, emoji: P.otherEmoji, line: P.other };
     return { kind: 'plant', biome: b, emoji: P.emoji, line: P.line };
   }
+  /* guess first: three plants (the true one and two from other places), then the plant grows. Plants and places: research/04_land_and_life/facts.md L-36. */
+  function plantOption(biome, r) {
+    var T = seedText(), P = T.plants[biome], N = T.names, other = r && r.biome === biome && r.emoji !== P.emoji;
+    return { id: biome, emoji: other ? (P.otherEmoji || P.emoji) : P.emoji, label: other ? (N[biome + 'Other'] || N[biome]) : N[biome] };
+  }
+  function plantGuess(ll, onLand, x, y, r) {
+    var T = seedText(), my = ++S.guessTok, ans = plantOption(r.biome, r), opts = [ans];
+    ['rainforest', 'grass', 'taiga', 'desert', 'tundra'].forEach(function (b) {
+      if (opts.length >= 3 || b === r.biome) return;
+      var o = plantOption(b, null); if (opts.some(function (p) { return p.emoji === o.emoji; })) return; opts.push(o);
+    });
+    opts.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    S.guessing = true;
+    FC.ui.guess({ question: T.guessQ, options: opts, answer: r.biome, kindLine: T.kind, rightLine: T.right }).then(function () {
+      if (!S || my !== S.guessTok) return;
+      S.guessing = false; S.seedGuessed = true; plantAt(ll, onLand, x, y);
+    });
+  }
   function plantLayer() { return S && S.g.getLayer('w-land-plants'); }
   function plantAt(ll, onLand, x, y) {
     var r = seedAt(ll, onLand), L = plantLayer(), T = seedText();
     if (r.kind === 'none' || !L) return r;
+    if (r.kind === 'plant' && !S.seedGuessed && FC.ui && FC.ui.guess && T.guessQ) { if (!S.guessing) plantGuess(ll, onLand, x, y, r); return r; }
     S.seedLast = r;
     if (r.kind !== 'plant') { play('tap'); sayKind(r.line, 'info'); return r; }
     var items = L.opts.items, it = { id: 'seed-' + (++S.seedN), lonlat: ll.slice(), emoji: r.emoji, size: 38, plant: true, biome: r.biome };
@@ -236,6 +255,7 @@
     var L = plantLayer(); if (S.clearBtn) S.clearBtn.hidden = !(L && L.opts.items.length);
   }
   function setSeed(on) {
+    if (!on && S.guessing) { S.guessTok++; S.guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); }
     S.seedOn = on; seedUi();
     var T = seedText(); if (on && T) { if (FC.ui && FC.ui.card) FC.ui.card.hide(); sayKind(T.on, 'info'); }
   }
@@ -295,7 +315,7 @@
 
   function enter(ctx) {
     var g = ctx.globe, ui = ctx.ui, h = ui.dom.h, L = FC.data && FC.data.lessons && FC.data.lessons.land;
-    S = { g: g, ctx: ctx, mode: 'free', sel: null, cycle: {}, btns: {}, idx: 0, miss: 0, step: { resolve: function () {} }, cardCount: 0, mountainTaps: 0, mtnsOn: false, undo: [], seedOn: false, seedN: 0, plantCount: 0, seedLast: null,
+    S = { g: g, ctx: ctx, mode: 'free', sel: null, cycle: {}, btns: {}, idx: 0, miss: 0, step: { resolve: function () {} }, cardCount: 0, mountainTaps: 0, mtnsOn: false, undo: [], seedOn: false, seedN: 0, guessTok: 0, guessing: false, seedGuessed: false, plantCount: 0, seedLast: null,
       after: function (n, fn) { return ctx.after(n, function () { if (S) fn(); }); } };
     var st = document.createElement('style'); st.setAttribute('data-w', 'land'); st.textContent = CSS; document.head.appendChild(st); S.undo.push(function () { if (st.parentNode) st.parentNode.removeChild(st); });
 
@@ -351,6 +371,7 @@
   function exit() {
     if (!S) return;
     var s = S; clearHint(); S = null;
+    try { if (FC.ui && FC.ui.guess) FC.ui.guess.cancel(); } catch (eg) { /* ignore */ }
     try { if (FC.ui && FC.ui.card) FC.ui.card.hide(); } catch (e) { /* ignore */ }
     s.undo.forEach(function (fn) { try { fn(); } catch (e) { if (FC.log) FC.log.error('Land & Life exit: ' + e.message); } });
   }

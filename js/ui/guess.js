@@ -11,9 +11,12 @@
 
   function done(res) {
     var c = cur; if (!c) return; cur = null;
+    var back = c.opener && c.opener.isConnected && !c.opener.disabled && !c.opener.closest('[hidden]') ? c.opener : null;
+    var hadFocus = !document.activeElement || document.activeElement === document.body || c.root.contains(document.activeElement);
     if (c.timer) clearTimeout(c.timer);
     document.removeEventListener('keydown', c.onKey, true);
     if (c.root.parentNode) c.root.parentNode.removeChild(c.root);
+    if (back && hadFocus) { try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }   // keyboard users land back on the toy button
     c.resolve(res);
   }
   function guess(o) {
@@ -46,11 +49,16 @@
         b.appendChild(e); b.appendChild(l); b.addEventListener('click', function () { pick(opt); });
         row.appendChild(b); btns.push(b);
       });
-      function onKey(ev) { var n = parseInt(ev.key, 10); if (n >= 1 && n <= opts.length) { ev.preventDefault(); pick(opts[n - 1]); } }
+      function onKey(ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done({ choice: null, correct: false }); return; }      // Escape closes the card (and gives the focus back)
+        var n = parseInt(ev.key, 10); if (n >= 1 && n <= opts.length) { ev.preventDefault(); pick(opts[n - 1]); }
+      }
       document.addEventListener('keydown', onKey, true);
+      var opener = o.opener || document.activeElement;
       var host = o.parent || (FC.ui.dom && FC.ui.dom.$('app')) || document.body;
       host.appendChild(root);
-      cur = { root: root, resolve: resolve, onKey: onKey, timer: 0 };
+      if (ui.toast && ui.toast.hide) ui.toast.hide();                 // the toast sits where the card does
+      cur = { root: root, resolve: resolve, onKey: onKey, timer: 0, opener: opener && opener !== document.body ? opener : null };
       try { btns[0].focus({ preventScroll: true }); } catch (e2) { /* ignore */ }
     });
   }

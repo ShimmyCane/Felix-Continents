@@ -75,6 +75,7 @@ button:disabled { opacity: .55; cursor: default; }
 .speak-btn.is-speaking { background: var(--sun); }
 .guide-buttons, .guide-nav-btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .guide-buttons { margin-top: 10px; }
+.guide.is-compact .guide-buttons { display: none; }
 .guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .guide-btn { min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 16px; font-size: 19px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .guide-btn--primary { min-width: 112px; }
@@ -243,7 +244,7 @@ textarea { resize: vertical; line-height: 1.35; }
   .guide-text { font-size: 18px; }
   .guide-btn { min-height: 48px; font-size: 17px; padding: 0 12px; }
   .guide-nav, .guide-buttons { margin-top: 8px; }
-  .zoom-tools { gap: 10px; }
+  .zoom-tools { gap: 10px; top: auto; bottom: calc(var(--stack-h) + 16px); transform: none; }   /* above the tray, never under it */
   .dock { align-self: flex-start; gap: 3px; margin-left: max(0px, calc(10px - var(--edge))); max-width: calc(100vw - var(--gear) - 3 * var(--gear-gap) - 10px); }
   .dock-btn { width: 56px; height: 56px; min-width: 48px; flex: 0 1 56px; padding: 0; border-radius: 16px; }
   .dock-label { display: none; }

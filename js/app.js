@@ -193,6 +193,16 @@
       if (ui[name] && typeof ui[name].init === 'function') safe('Starting ' + name, function () { ui[name].init(); });
       else err('The ' + name + ' part of the screen did not load.');
     });
+    safe('Warming the land data', function () {          // decode the land and build the outline caches before the first frame, so no drawn frame pays for it
+      ['hi', 'lo'].forEach(function (d) {
+        var L = FC.data && FC.data.landGeo && FC.data.landGeo(d); if (!L) return;
+        [L.continents, L.plates].forEach(function (fc) { if (fc && fc.features && FC.layers && FC.layers.util) fc.features.forEach(function (f) { FC.layers.util.outlineOf(f); }); });
+        if (window.d3 && d3.geoOrthographic && typeof Path2D === 'function' && L.continents) {   // one throwaway projection pass warms d3's code paths (JIT) off the drawn frames
+          var wp = d3.geoOrthographic().clipAngle(90).precision(0.7).rotate([-10, -20, 0]).translate([300, 300]).scale(250);
+          L.continents.features.forEach(function (f) { d3.geoPath(wp, new Path2D())(f); });
+        }
+      });
+    });
     app.globe = hook.globe = makeGlobe();
     if (FC.settings) { applySettings(); FC.settings.on('change', function (key) { applySettings(key); }); }
     window.addEventListener('resize', onResize);

@@ -1,6 +1,7 @@
 /* Felix Continents: the guide card, top left (classic script, sets FC.ui.guide).
  *   FC.ui.guide.say({ text, emoji?, speak?, buttons?: [{ label, icon?, iconAfter?, kind: 'primary'|'ghost', onClick, ariaLabel?, sound? }] })
  *   FC.ui.guide.hide()
+ *   FC.ui.guide.compact(on)   fold away the extra buttons while a toy is open (reset by the next say())
  *   FC.ui.guide.setNav({ buttons: [...], dots: { count, index, done: [bool], label } } | null)   the lesson runner's row: back, next, step dots
  *   FC.ui.guide.speakNow()   what the speaker button does
  * The card has a compass avatar, the line of text, a speaker button, optional buttons and step dots. It pops in. The speaker button
@@ -93,12 +94,15 @@
   function say(o) {
     if (!refs()) return;
     o = o || {};
+    el.classList.remove('is-compact');
     cur = { text: String(o.text == null ? '' : o.text), speak: o.speak ? String(o.speak) : '', emoji: o.emoji || '🧭', buttons: Array.isArray(o.buttons) ? o.buttons : [] };
     render();
     el.hidden = false;
     dom.pop(el);
     autoSpeak();
   }
+  /* compact(true): a toy is open, so the card gives its room back (the extra buttons such as Go further / Passport / Again fold away; the next say() undoes it) */
+  function compact(on) { if (refs()) el.classList.toggle('is-compact', !!on); }
   function hide() {
     if (!refs()) return;
     el.hidden = true;
@@ -110,7 +114,7 @@
   }
 
   ui.guide = {
-    say: say, hide: hide, setNav: setNav, speakNow: speakNow,
+    say: say, hide: hide, compact: compact, setNav: setNav, speakNow: speakNow,
     el: function () { refs(); return el; },
     state: function () { refs(); return { visible: !!el && !el.hidden, text: cur.text, emoji: cur.emoji, buttons: cur.buttons.length, nav: !!nav }; }
   };
