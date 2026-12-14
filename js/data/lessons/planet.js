@@ -48,7 +48,9 @@
       stickers: { start: 'Drag each animal to its continent.', armed: 'Now tap where it goes.', yes: 'Yes! {animal} goes with {name}.', land: 'Drop it on land. Try again!',
         done: 'Every animal is home!', tapped: '{animal} is on {name}.', middle: 'Put it in the middle' },
       dig: { start: 'Press and hold on the globe to dig.', hold: 'Keep pressing to dig a hole.', digging: 'Dig, dig, dig!', land: 'You would come out in {name}!',
-        ocean: 'You would come out in the {name}!', unknown: 'You would come out on the other side!', middle: 'Dig in the middle', fill: 'Fill it in', filled: 'All filled in!' }
+        ocean: 'You would come out in the {name}!',
+        guessQ: 'Dig straight through Earth. What is on the other side?', guessOcean: 'Ocean', guessLand: 'Land',
+        guessKind: 'Good guess! Dig and see where you come out.', guessRight: 'Yes! Now dig and see.', unknown: 'You would come out on the other side!', middle: 'Dig in the middle', fill: 'Fill it in', filled: 'All filled in!' }
     },
     vocab: [
       { word: 'globe', emoji: '🌍', say: 'A round model of Earth.' },

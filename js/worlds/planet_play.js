@@ -17,7 +17,7 @@
     if (!T || !S || !D || !M) { FC.log.error('Our Planet toys: text or FC.math missing.'); return null; }
     var timers = [], mode = null, armed = null, misses = {}, token = 0, dead = false;
     var stickers = load(), items = [], digLineItems = [], digPinItems = [], lastDig = null;
-    var toysBox = null, panel = null, btns = {}, stkBtns = {}, midBtn = null, ghost = null, ring = null, holdTimer = 0, holdStart = null, pendingFly = null;
+    var toysBox = null, panel = null, btns = {}, stkBtns = {}, midBtn = null, ghost = null, ring = null, holdTimer = 0, holdStart = null, pendingFly = null, guessing = false;
     var canvas = document.getElementById('globe');
 
     function later(ms, fn) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); fn(); }, ms); timers.push(t); return t; }
@@ -135,22 +135,42 @@
       for (var i = 0; i <= 48; i++) { var t = Math.PI * i / 48, c = Math.cos(t), s = Math.sin(t); out.push(M.toLonLat([va[0] * c + u[0] * s, va[1] * c + u[1] * s, va[2] * c + u[2] * s])); }
       return out;
     }
-    function clearDig() { token++; digLineItems.length = 0; digPinItems.length = 0; pendingFly = null; lastDig = null; g.requestRender(); }
+    function landAtLL(ll) {                       // true or false: is this spot on a continent? null when the land data is missing
+      try {
+        var data = FC.data && FC.data.landGeo && FC.data.landGeo('hi');
+        if (!data || !data.continents || typeof d3 === 'undefined') return null;
+        if (g._fixData) g._fixData(data);
+        var fs = data.continents.features;
+        for (var i = 0; i < fs.length; i++) if (d3.geoContains(fs[i], ll)) return true;
+        return false;
+      } catch (e) { return null; }
+    }
+    function clearDig() { token++; if (guessing) { guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); } digLineItems.length = 0; digPinItems.length = 0; pendingFly = null; lastDig = null; g.requestRender(); }
     function dig(ll, px, py) {
       clearDig();
       var my = token, B = antipode(ll);
       lastDig = { from: [ll[0], ll[1]], to: B, answer: null };
       digPinItems.push({ id: 'dig-hole', lonlat: ll, emoji: '🕳️', size: 40 });
-      play('pop'); env.toast(D.digging, 1500); g.requestRender();
+      play('pop'); g.requestRender();
       var go = function () {
-        if (my !== token || dead || pendingFly !== go) return; pendingFly = null;
+        if (my !== token || dead || pendingFly !== go) return; pendingFly = null; env.toast(D.digging, 1500);
         digLineItems.push({ id: 'dig-tunnel', path: tunnel(ll, B), color: '#b07a4a', width: 5, dash: [1, 9], outline: true });
         play('whoosh'); g.requestRender();
         g.flyTo(B, { zoom: 1, ms: reduced() ? 0 : 1300 });
         later(reduced() ? 80 : 1450, function () { if (my === token) arrive(B); });
       };
-      pendingFly = go;
-      later(2500, function () { if (pendingFly === go) go(); });      // normally the finger lifting starts the trip
+      var isLand = (FC.ui && FC.ui.guess && D.guessQ) ? landAtLL(B) : null;
+      if (isLand === null) {
+        env.toast(D.digging, 1500); pendingFly = go;
+        later(2500, function () { if (pendingFly === go) go(); });      // normally the finger lifting starts the trip
+        return;
+      }
+      guessing = true;                              // guess first: the other side is ocean or land (the exact land shapes decide)
+      FC.ui.guess({ question: D.guessQ, options: [{ id: 'ocean', emoji: '\uD83C\uDF0A', label: D.guessOcean }, { id: 'land', emoji: '\uD83C\uDFD4\uFE0F', label: D.guessLand }],
+        answer: isLand ? 'land' : 'ocean', kindLine: D.guessKind, rightLine: D.guessRight }).then(function (r) {
+        if (my !== token || dead) return;
+        guessing = false; pendingFly = go; go();
+      });
     }
     function arrive(B) {
       var p = g.project(B), info = p ? g.pick(p[0], p[1]) : null, line;    // the exact picker, at the exact opposite spot
@@ -173,7 +193,7 @@
     function hideRing() { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); ring = null; }
     function cancelHold() { if (holdTimer) { clearTimeout(holdTimer); var i = timers.indexOf(holdTimer); if (i >= 0) timers.splice(i, 1); holdTimer = 0; } holdStart = null; hideRing(); }
     function hook(ev) {                           // never claims the gesture: a drag still spins the globe, and moving cancels the dig
-      if (mode !== 'dig') return false;
+      if (mode !== 'dig' || guessing) return false;
       if (ev.type === 'down') {
         cancelHold();
         if (ev.count === 1 && ev.lonlat) {
@@ -235,7 +255,7 @@
     }
 
     function teardown() {
-      dead = true; token++; timers.forEach(function (t) { clearTimeout(t); }); timers.length = 0;
+      dead = true; token++; if (guessing) { guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); } timers.forEach(function (t) { clearTimeout(t); }); timers.length = 0;
       cancelHold(); dropGhost(); hideRing(); try { g.setPointerHook(null); } catch (e) { /* closing */ }
       toysBox = panel = null;
     }

@@ -166,6 +166,8 @@ async function landPlay(browser, size, full) {
     R.ok(T + name + ': the place is on the globe and not covered', pt && pt.top === 'globe', JSON.stringify(pt));
     if (!pt || pt.top !== 'globe') continue;
     await touch.tap(pt.x, pt.y); await sleep(250);
+    const gb = await center(page, '[data-test="guess-' + biome + '"]');   // the first plant asks "what grows here?" first
+    if (gb && gb.w) { await touch.tap(gb.x, gb.y); await sleep(1900); }
     const s = await page.evaluate(() => { const L = __fc.globe.getLayer('w-land-plants').opts.items; return { n: L.length, last: L[L.length - 1] && L[L.length - 1].biome, st: __fc.land.state().seedLast }; });
     planted++;
     R.ok(T + name + ': a plant for the ' + biome, s.n === planted && s.last === biome, JSON.stringify(s));

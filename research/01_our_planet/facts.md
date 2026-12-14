@@ -68,3 +68,4 @@ Coordinates are from Wikipedia's coordinate data, opened 2026-12-11, rounded to 
 | 28 | Oceania | Aoraki / Mount Cook | ⛰️ | -43.6 | 170.1 | New Zealand's tallest mountain. | Aoraki_/_Mount_Cook |
 
 Builder notes: (1) the Great Barrier Reef, Galapagos and Wolong points are single representative points for large areas. (2) Pin 22 uses a statue emoji; swap if it reads oddly.
+**Guess first, dig a hole (G2, 2026-12-14):** no new fact. The question "ocean or land on the other side?" is answered by geometry: the opposite point of a spot on the globe (latitude flipped, longitude turned half way round), checked against the app's own continent shapes (CC0 land data). Link to P-01 (ocean covers about 71 percent). The kind line says only "dig and see".

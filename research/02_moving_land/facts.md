@@ -38,3 +38,5 @@ Status key: **fetched** = I opened the page (Wikipedia only). **search** = URL a
 Not verified: Pacific shrinking rate (sources conflict, no number given); India's distance travelled.
 
 Fossil bridge toy (js/worlds/moving.js): uses F20 only (Mesosaurus fossils are found in southern Africa and South America, not elsewhere; eli5.md Sprout). The two fossil spots drawn on the globe (about 52 W 27 S and 18 E 28 S) are illustrative spots on land in those two regions, not mapped finds. Nothing else is claimed (no dates, no place names).
+
+**Guess first, Pangaea (G2, 2026-12-14):** "Long ago, were the lands closer or farther?" Answer: closer. Backed by F7 (Pangaea assembled, about 335 to 250 Ma) and F8 (began to break about 200 Ma). No new fact.

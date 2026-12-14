@@ -81,3 +81,5 @@ All rows: **fetched** = I opened the Wikipedia page and read the quoted sentence
 
 Still only "search" status (not opened): oak, maple, deer, owls for the Woods card come from L-23 (kids.nceas.ucsb.edu/biomes/). Weather one-liners are paraphrases of L-02 to L-11 and L-23.
 Note for the owner: js/data/features.js says the reef is "full of colourful fish"; the sourced wording is "more than 1,500 fish species" (L-35). The planet lesson line "A great reef grows nearby" is supported as written, so I did not change js/data/lessons/planet.js.
+
+| L-37 | Guess first before Plant a seed (G2, 2026-12-14): "What grows in the place you tapped?" with three plants; the answer is the plant seedAt() picks for that place | no new fact | rows L-36, L-23, L-27, L-29 to L-32 | as in those rows | The two wrong plants come from other biomes already on cards. |

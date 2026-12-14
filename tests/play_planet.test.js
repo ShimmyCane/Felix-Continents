@@ -6,6 +6,14 @@ const { ROOT, SIZES, launch, openPage, shot, noHScroll, touchDrag, reporter } = 
 const R = reporter('play planet');
 const SHOT_DIR = process.env.FC_SHOTS || undefined;
 
+/* the dig now asks "ocean or land?" first: answer it with a real tap (the wrong-or-right pick does not matter) */
+async function guessIt(page, id) {
+  await page.waitForSelector('.fc-guess', { timeout: 4000 }).catch(() => {});
+  const r = await page.evaluate(sel => { const b = document.querySelector(sel); if (!b) return null; const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, '[data-test=guess-' + (id || 'ocean') + ']');
+  if (r) await tap(page, r[0], r[1]);
+  await page.waitForFunction(() => !document.querySelector('.fc-guess'), null, { timeout: 4000 }).catch(() => {});
+}
+
 async function cdpTouch(page, fn) { const cdp = await page.context().newCDPSession(page); try { await fn(cdp); } finally { await cdp.detach(); } }
 async function tap(page, x, y) {
   await cdpTouch(page, async cdp => {
@@ -123,6 +131,8 @@ async function run(browser, sizeKey) {
   await view(page, 10, 20, 1); await page.waitForTimeout(150); p = await proj(page, 10, 20);
   await hold(page, p[0], p[1], 900, false);
   await page.waitForTimeout(400);
+  R.ok(k + ': a guess card asks before the tunnel', await page.evaluate(() => !!document.querySelector('.fc-guess') && !window.__fc.planet.play().dig.answer));
+  await guessIt(page, 'land');   // a wrong guess is fine: Sahara comes out in the Pacific
   await shot(page, k + '_d1_flying', { dir: SHOT_DIR });
   await page.waitForFunction(() => { const s = window.__fc.planet.play(); return s && s.dig && s.dig.answer; }, null, { timeout: 6000 }).catch(() => {});
   s = await st(page);
@@ -135,17 +145,17 @@ async function run(browser, sizeKey) {
   R.ok(k + ': the globe turned to the exit', await page.evaluate(() => Math.abs(window.__fc.globe.view.lon - (-170)) < 25));
   await shot(page, k + '_d2_exit', { dir: SHOT_DIR });
   /* a land answer: Pacific ocean pressed at the far side, Atlantic Ocean at (-30, 0) lands in the Indian Ocean; Sydney-ish lands in the Atlantic; try Atlantic Africa */
-  await page.evaluate(() => window.__fc.planet.toys().dig([-100, 40]));   // USA, antipode in the Indian Ocean
+  await page.evaluate(() => window.__fc.planet.toys().dig([-100, 40])); await guessIt(page);   // USA, antipode in the Indian Ocean
   await page.waitForFunction(() => { const s = window.__fc.planet.play(); return s.dig && s.dig.answer; }, null, { timeout: 6000 }).catch(() => {});
   R.eq(k + ': USA comes out in the Indian Ocean', (await st(page)).dig.answer, 'indian');
-  await page.evaluate(() => window.__fc.planet.toys().dig([-64, -34]));   // Argentina, antipode in China
+  await page.evaluate(() => window.__fc.planet.toys().dig([-64, -34])); await guessIt(page, 'land');   // Argentina, antipode in China
   await page.waitForFunction(() => { const s = window.__fc.planet.play(); return s.dig && s.dig.answer === 'asia'; }, null, { timeout: 6000 }).catch(() => {});
   R.eq(k + ': Argentina comes out in Asia', (await st(page)).dig.answer, 'asia');
   R.ok(k + ': land line', /come out in Asia!/.test(await toast(page)), await toast(page));
   await shot(page, k + '_d3_land', { dir: SHOT_DIR });
   await tapSel(page, '[data-test=dig-fill]');
   R.eq(k + ': fill it in clears the tunnel', await page.evaluate(() => window.__fc.globe.getLayer('planet-dig-pins').opts.items.length + window.__fc.globe.getLayer('planet-dig-line').opts.items.length), 0);
-  await tapSel(page, '[data-test=dig-middle]');
+  await tapSel(page, '[data-test=dig-middle]'); await guessIt(page);
   await page.waitForFunction(() => { const s = window.__fc.planet.play(); return s.dig && s.dig.answer; }, null, { timeout: 6000 }).catch(() => {});
   R.ok(k + ': the middle button digs too', !!(await st(page)).dig);
   R.ok(k + ': no sideways scroll', await noHScroll(page));

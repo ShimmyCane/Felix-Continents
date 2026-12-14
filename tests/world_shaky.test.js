@@ -92,6 +92,11 @@ async function playLesson(browser, sizeName, full) {
     const [mode, hi, dx, dy, len, ms] = toys[n], si = n + 1;
     R.eq(sizeName + ': step ' + (si + 1) + ' is the ' + mode + ' toy', await page.evaluate(() => [__fc.step(), FC.shaky.view()]), [si, 'toy']);
     await sleep(500);
+    if (mode === 'pull') {                                      // guess first: the toy waits for the answer
+      R.ok(sizeName + ': pull step asks a guess first', await page.evaluate(() => !!document.querySelector('.fc-guess')));
+      const gb = await center(page, '[data-test="guess-water"]'); await touch.tap(gb.x, gb.y); await sleep(1900);
+      R.ok(sizeName + ': guess card is gone, toy ready', await page.evaluate(() => !document.querySelector('.fc-guess')));
+    }
     const fit = await page.evaluate(() => { const w = document.querySelector('.w-shaky-toy').getBoundingClientRect(); const o = s => { const e = document.querySelector(s); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return (r.width && r.height) ? r : null; }; const hits = []; ['#guide', '#bottom', '#zoomTools', '#gear', '.topbar'].forEach(s => { const r = o(s); if (r && !(r.right <= w.left || r.left >= w.right || r.bottom <= w.top || r.top >= w.bottom)) hits.push(s); }); return { w: w.width, h: w.height, hits, canvas: FC.shaky.toy().canvas.getBoundingClientRect().width }; });
     R.ok(sizeName + ': toy canvas fits without covering controls (' + mode + ')', fit.hits.length === 0 && fit.w > 200 && fit.h > 120, JSON.stringify(fit));
     if (full || n === 0 || n === 3) await shot('0' + (si + 1) + '_' + mode + '_start');

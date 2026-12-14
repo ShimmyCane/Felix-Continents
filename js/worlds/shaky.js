@@ -462,10 +462,18 @@
 
     /* ---------- the lesson ---------- */
     function toyStep(i, mode) {
-      var s = L.steps[i];
+      var s = L.steps[i], G = mode === 'pull' && L.guess, tok = 0;
       return {
         id: s.id, text: s.guide, hint: s.hint, autoNext: false,
-        enter: function () { if (st.toy) { st.toy.setMode(mode); st.toy.reset(); } setView('toy'); },
+        enter: function () {
+          var start = function () { if (S === st && st.toy) { st.toy.setMode(mode); st.toy.reset(); } };
+          setView('toy');
+          if (!(G && ui.guess)) { start(); return; }
+          var my = ++tok;                                  // guess first, then the toy wakes up
+          ui.guess({ question: G.pullQ, options: [{ id: 'rock', emoji: '\uD83C\uDF0B', label: G.rock }, { id: 'water', emoji: '\uD83D\uDCA7', label: G.water }, { id: 'ice', emoji: '\uD83E\uDDCA', label: G.ice }],
+            answer: 'rock', kindLine: G.kind, rightLine: G.right }).then(function () { if (my === tok) start(); });
+        },
+        exit: G ? function () { tok++; if (ui.guess) ui.guess.cancel(); } : undefined,
         done: function () { return wait(mode); }
       };
     }
@@ -498,6 +506,7 @@
     S = null;
     if (!st) return;
     try {
+      if (FC.ui && FC.ui.guess) FC.ui.guess.cancel();
       st.timers.forEach(function (t) { clearInterval(t); clearTimeout(t); });
       if (st.p3clean) st.p3clean();
       if (st.fitRaf) cancelAnimationFrame(st.fitRaf);

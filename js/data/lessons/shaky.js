@@ -37,6 +37,9 @@
       misses: { plates: 'That is not an edge. Try a coloured line.', spots: 'Try a 🌋 or a pulsing ring.' }
     },
     /* P3 play: Volcano pressure. Facts: the toy card above (steam, ash and gas puff out of a volcano). Lines are at most 14 words. */
+    /* Guess first (FC.ui.guess) before the pull-apart toy. Fact: research/03_shaky_ground/facts.md G12, G14 and eli5 section 8 (hot rock rises into the gap and makes new sea floor). */
+    guess: { pullQ: 'Plates pull apart under the sea. What fills the gap?', rock: 'Hot rock', water: 'Just water', ice: 'Ice',
+      kind: 'Good guess! Hot rock rises and makes new sea floor.', right: 'Yes! Hot rock rises. Now watch.' },
     play: {
       volcano: {
         label: 'Hold', aria: 'Hold to build steam, then let go to puff',

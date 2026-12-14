@@ -32,6 +32,8 @@
      * L-12 (ice: all months below 0 C, almost no plants). The world picks the oak and the cactus only on the continents the research names. Lines are at most 14 words. */
     play: {
       seed: {
+        guessQ: 'What grows in the place you tapped?', kind: 'Good guess! Watch what grows here.', right: 'Yes! That grows here. Watch!',
+        names: { tundra: 'Moss', taiga: 'Pine tree', forest: 'Oak tree', forestOther: 'Tree', rainforest: 'Jungle tree', grass: 'Grass', desert: 'Cactus', desertOther: 'Shrub' },
         label: 'Plant', aria: 'Plant a seed. Then tap the land.', here: 'Here', hereAria: 'Plant a seed in the middle of the globe', clear: 'Clear', clearAria: 'Clear the plants',
         on: 'Tap the land to plant a seed.',
         sea: 'Seeds need land. Try the land!',

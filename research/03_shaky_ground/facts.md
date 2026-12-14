@@ -31,3 +31,5 @@ Status key: **fetched** = I opened the page (Wikipedia only). **search** = URL a
 | G25 | Can quakes be predicted? | No date for the next one on a fault | https://prod-earthquake.cr.usgs.gov/learn/kids/eqscience.php | search | |
 | G26 | Plates around the Ring | Nazca, Antarctic, Cocos under South America; Pacific, Juan de Fuca under North America; Philippine Sea under Eurasia | https://en.wikipedia.org/wiki/Ring_of_Fire | fetched | |
 | G27 | Himalaya uplift | up to nearly 10 mm a year (Nanga Parbat) | https://en.wikipedia.org/wiki/Geology_of_the_Himalaya | fetched | Everest about 2 mm (see 02, F18) |
+
+**Guess first, pull apart (G2, 2026-12-14):** "Plates pull apart under the sea. What fills the gap?" Answer: hot rock, which makes new sea floor. Backed by G12 (divergent boundary), G14 (mid-ocean ridge) and eli5.md section 8. No new fact.
