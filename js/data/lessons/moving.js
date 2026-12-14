@@ -41,13 +41,13 @@
       { word: 'fossil', emoji: '🦴', say: 'A very old plant or animal, turned to stone.' }
     ],
     goFurther: [
-      { type: 'read', title: 'Pangaea (OLogy card)', source: 'AMNH', url: 'https://www.amnh.org/explore/ology/ology-cards/255-pangaea?view=modal', level: 'eli5', minutes: 3, note: 'A short kids card about the one big land.', checked: '2026-12-11' },
-      { type: 'watch', title: 'Animated Life: Pangea', source: 'DCMP', url: 'https://dcmp.org/media/9284-animated-life-pangea', level: 'eli5', minutes: 7, note: 'A short, captioned animation of the puzzle fit.', checked: '2026-12-11' },
-      { type: 'watch', title: 'Why are continents so big? (But Why)', source: 'PBS', url: 'https://www.pbs.org/video/why-are-continents-so-big-6ajhz5', level: 'eli5', minutes: 10, note: 'Made for curious kids.', checked: '2026-12-11' },
-      { type: 'make', title: 'Pangea puzzle', source: 'Florida Museum', url: 'https://www.floridamuseum.ufl.edu/educators/resource/pangea-puzzle/', level: 'eli5', minutes: 20, note: 'Cut and fit paper continents. A grown-up helps with scissors.', checked: '2026-12-11' },
-      { type: 'read', title: 'Plate tectonics (Kids)', source: 'Britannica Kids', url: 'https://kids.britannica.com/students/article/plate-tectonics/276460', level: 'eli5', minutes: 8, note: 'A kid article. A grown-up reads it aloud.', checked: '2026-12-11' },
-      { type: 'read', title: 'Pangaea (This Dynamic Earth)', source: 'USGS', url: 'https://pubs.usgs.gov/gip/dynamic/Pangaea.html', level: '101', minutes: 5, note: 'Classic Pangaea maps for the grown-up.', checked: '2026-12-11' },
-      { type: 'read', title: 'Australia officially moves 1.8 metres', source: 'Geoscience Australia', url: 'https://www.ga.gov.au/news/news-archive/australia-officially-moves-1.8-metres-northeast', level: '101', minutes: 5, note: 'Proof that the land is still moving.', checked: '2026-12-11' }
+      { type: 'read', title: 'Pangaea (OLogy card)', source: 'AMNH', url: 'https://www.amnh.org/explore/ology/ology-cards/255-pangaea?view=modal', level: 'eli5', minutes: 3, note: 'A short kids card about the one big land.', checked: 'not yet opened' },
+      { type: 'watch', title: 'Animated Life: Pangea', source: 'DCMP', url: 'https://dcmp.org/media/9284-animated-life-pangea', level: 'eli5', minutes: 7, note: 'A short, captioned animation of the puzzle fit.', checked: 'not yet opened' },
+      { type: 'watch', title: 'Why are continents so big? (But Why)', source: 'PBS', url: 'https://www.pbs.org/video/why-are-continents-so-big-6ajhz5', level: 'eli5', minutes: 10, note: 'Made for curious kids.', checked: 'not yet opened' },
+      { type: 'make', title: 'Pangea puzzle', source: 'Florida Museum', url: 'https://www.floridamuseum.ufl.edu/educators/resource/pangea-puzzle/', level: 'eli5', minutes: 20, note: 'Cut and fit paper continents. A grown-up helps with scissors.', checked: 'not yet opened' },
+      { type: 'read', title: 'Plate tectonics (Kids)', source: 'Britannica Kids', url: 'https://kids.britannica.com/students/article/plate-tectonics/276460', level: 'eli5', minutes: 8, note: 'A kid article. A grown-up reads it aloud.', checked: 'not yet opened' },
+      { type: 'read', title: 'Pangaea (This Dynamic Earth)', source: 'USGS', url: 'https://pubs.usgs.gov/gip/dynamic/Pangaea.html', level: '101', minutes: 5, note: 'Classic Pangaea maps for the grown-up.', checked: 'not yet opened' },
+      { type: 'read', title: 'Australia officially moves 1.8 metres', source: 'Geoscience Australia', url: 'https://www.ga.gov.au/news/news-archive/australia-officially-moves-1.8-metres-northeast', level: '101', minutes: 5, note: 'Proof that the land is still moving.', checked: 'not yet opened' }
     ],
     grownups: {
       goal: 'Continents move very slowly. Long ago they fitted together, and they are still moving.',

@@ -1,8 +1,8 @@
 /* Felix Continents: lesson text for World 3, Shaky Ground (classic script, sets FC.data.lessons.shaky).
  * All words a child reads or hears live here so a grown-up can edit them without touching code (the interactions are in js/worlds/shaky.js).
  * Facts come from research/03_shaky_ground/facts.md (G1, G2, G12, G14, G15, G16, G17, G24, G27) and safety.md (kid words only).
- * Go-further links come from research/03_shaky_ground/links.md (all status "search": a link check is still needed).
- * Real quakes are shown only by name, year and size. No casualty numbers. Licence: original text for this project. */
+ * Go-further links come from research/03_shaky_ground/links.md (all status "search": a link check is still needed; labels say 'not yet opened' except Wikipedia pages opened 2026-12-14; the YouTube video's Made for kids status is unconfirmed).
+ * Real quakes are shown only as a place on a plate edge ("A big shake long ago", "Plates met here"): no year, name or story. No casualty numbers. Licence: original text for this project. */
 (function () {
   var FC = (window.FC = window.FC || {});
   FC.data = FC.data || {};
@@ -68,14 +68,14 @@
       { word: 'ridge', emoji: '🌊', say: 'A long crack in the sea floor.' }
     ],
     goFurther: [
-      { type: 'read', title: 'What Is an Earthquake?', source: 'NASA Space Place', url: 'https://spaceplace.nasa.gov/earthquakes/en/', level: 'eli5', minutes: 5, note: 'A kid page with puzzle-piece plates.', checked: '2026-12-11' },
-      { type: 'read', title: 'What Is a Volcano?', source: 'NASA Space Place', url: 'https://spaceplace.nasa.gov/volcanoes2/en/', level: 'eli5', minutes: 5, note: 'A short kid page.', checked: '2026-12-11' },
-      { type: 'read', title: 'Earthquakes', source: 'National Geographic Kids', url: 'https://kids.nationalgeographic.com/science/article/earthquake', level: 'eli5', minutes: 5, note: 'A kid article with pictures.', checked: '2026-12-11' },
-      { type: 'read', title: 'Here for Each Other: Earthquakes', source: 'Sesame Workshop', url: 'https://sesameworkshop.org/resources/here-for-each-other-earthquakes/', level: 'eli5', minutes: 5, note: 'Familiar friends help with feelings.', checked: '2026-12-11' },
-      { type: 'watch', title: 'Why Do Volcanoes Erupt? (Explained for Kids)', source: 'YouTube', url: 'https://www.youtube.com/watch?v=jZJIaI1Ml0g', level: 'eli5', minutes: 5, note: 'Made for kids. A grown-up can preview it.', checked: '2026-12-11' },
-      { type: 'make', title: 'Make a Volcano', source: 'NASA JPL', url: 'https://www.jpl.nasa.gov/edu/resources/project/make-a-volcano/', level: 'eli5', minutes: 60, note: 'A playdough cone and some fizz.', checked: '2026-12-11' },
-      { type: 'make', title: 'Earthquake activity, grades K to 1', source: 'American Red Cross', url: 'https://www.redcross.org/content/dam/redcross/get-help/youth/pedro-supplemental-activity-EARTHQUAKE.pdf', level: 'eli5', minutes: 15, note: 'Practise Drop, Cover, Hold on together.', checked: '2026-12-11' },
-      { type: 'diagram', title: 'The Ring of Fire', source: 'USGS This Dynamic Earth', url: 'https://pubs.usgs.gov/gip/dynamic/fire.html', level: '101', minutes: 5, note: 'A map of the ring. For grown-ups to share.', checked: '2026-12-11' }
+      { type: 'read', title: 'What Is an Earthquake?', source: 'NASA Space Place', url: 'https://spaceplace.nasa.gov/earthquakes/en/', level: 'eli5', minutes: 5, note: 'A kid page with puzzle-piece plates.', checked: 'not yet opened' },
+      { type: 'read', title: 'What Is a Volcano?', source: 'NASA Space Place', url: 'https://spaceplace.nasa.gov/volcanoes2/en/', level: 'eli5', minutes: 5, note: 'A short kid page.', checked: 'not yet opened' },
+      { type: 'read', title: 'Earthquakes', source: 'National Geographic Kids', url: 'https://kids.nationalgeographic.com/science/article/earthquake', level: 'eli5', minutes: 5, note: 'A kid article with pictures.', checked: 'not yet opened' },
+      { type: 'read', title: 'Here for Each Other: Earthquakes', source: 'Sesame Workshop', url: 'https://sesameworkshop.org/resources/here-for-each-other-earthquakes/', level: 'eli5', minutes: 5, note: 'Familiar friends help with feelings.', checked: 'not yet opened' },
+      { type: 'watch', title: 'Why Do Volcanoes Erupt? (Explained for Kids)', source: 'YouTube', url: 'https://www.youtube.com/watch?v=jZJIaI1Ml0g', level: 'eli5', minutes: 5, note: 'Meant for kids, but not confirmed. A grown-up previews it first.', checked: 'not yet opened' },
+      { type: 'make', title: 'Make a Volcano', source: 'NASA JPL', url: 'https://www.jpl.nasa.gov/edu/resources/project/make-a-volcano/', level: 'eli5', minutes: 60, note: 'A playdough cone and some fizz.', checked: 'not yet opened' },
+      { type: 'make', title: 'Earthquake activity, grades K to 1', source: 'American Red Cross', url: 'https://www.redcross.org/content/dam/redcross/get-help/youth/pedro-supplemental-activity-EARTHQUAKE.pdf', level: 'eli5', minutes: 15, note: 'Practise Drop, Cover, Hold on together.', checked: 'not yet opened' },
+      { type: 'diagram', title: 'The Ring of Fire', source: 'USGS This Dynamic Earth', url: 'https://pubs.usgs.gov/gip/dynamic/fire.html', level: '101', minutes: 5, note: 'A map of the ring. For grown-ups to share.', checked: 'not yet opened' }
     ],
     grownups: {
       goal: 'I can name three ways plates move (bump, pull apart, slide) and say what each makes. I can show Drop, Cover, Hold on.',

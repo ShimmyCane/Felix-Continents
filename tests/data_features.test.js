@@ -105,15 +105,17 @@ F.rivers.forEach(r => (PASS[r.id] || []).forEach(q => {
 F.volcanoes.forEach(v => {
   t.ok(lonlatOk(v.lonlat) && PLATES_ALL.indexOf(v.plate) >= 0, v.id + ': lonlat and plate');
   t.ok(words(v.blurb) <= 12, v.id + ': blurb at most 12 words (' + words(v.blurb) + ')');
+  t.ok(!/\b(1[0-9]|20)\d\d\b/.test(v.blurb), v.id + ': no exact year in blurb');
 });
 
-// ---------- quakes ----------
+// ---------- quakes (place on a plate edge only: no year, no name, no story; convo v0.5 q1) ----------
 F.quakes.forEach(q => {
-  t.ok(lonlatOk(q.lonlat) && q.year >= 1900 && q.year <= 2026 && q.mag >= 7 && q.mag <= 9.6, q.id + ': year, mag, lonlat');
-  t.ok(words(q.blurb) <= 12, q.id + ': blurb at most 12 words (' + words(q.blurb) + ')');
-  t.ok(!/\d{3,}|died|dead|killed|deaths?|victims?/i.test(q.blurb), q.id + ': no casualty wording');
+  t.ok(lonlatOk(q.lonlat) && q.mag >= 7 && q.mag <= 9.6, q.id + ': mag (dot size only) and lonlat');
+  t.ok(q.year === undefined && q.name === undefined && q.blurb === undefined, q.id + ': no year, name or story fields');
+  t.ok(!/\d{4}/.test(q.id), q.id + ': id has no year');
+  t.eq(q.id + ': kind line', q.kind, 'A big shake long ago');
+  t.eq(q.id + ': edge line', q.edge, 'Plates met here');
 });
-t.ok(F.quakes.some(q => q.name === 'Chile' && q.year === 1960 && q.mag === 9.5), 'Chile 1960 is listed');
 
 // ---------- boundaries ----------
 F.boundaries.forEach(b => {

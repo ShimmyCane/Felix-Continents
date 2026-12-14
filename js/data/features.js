@@ -34,6 +34,10 @@
  *    plate-tectonic maps and from well-known on-axis places (trench epicentres, Iceland rift, TAG and Lucky
  *    Strike vents, Afar, Mendocino, Bouvet). No third-party dataset is copied. Not for navigation.
  *
+ * QUALIFIER (convo v0.5 q3): landmark, river and volcano facts here are common knowledge, sourced from the group
+ * sources above (Wikipedia, Smithsonian GVP, USGS, Britannica). They are NOT individually verified and most have no
+ * row in a research facts.md. See research/features_sources.md. Child text is kept modest. Past dates are 'about'.
+ *
  * KEY CHOICES: plate ids on pins follow the country-based plates of land.js (Italy, Iceland, Japan and the
  * Indonesian islands are EA; India, Nepal and Bangladesh are IN; Australia, NZ and New Guinea are AU).
  * Pins with no since/until exist at every age; only mountains/volcanoes with a well-dated rise have them.
@@ -224,17 +228,17 @@
     { id: 'v-stromboli', name: 'Stromboli', lonlat: [15.21, 38.79], plate: 'EA', blurb: 'Stromboli lights up the night with small bursts of lava.' },
     { id: 'v-santorini', name: 'Santorini', lonlat: [25.4, 36.4], plate: 'EA', blurb: 'Santorini is a ring of islands around an old volcano.' },
     { id: 'v-hekla', name: 'Hekla', lonlat: [-19.67, 63.98], plate: 'EA', blurb: 'Hekla is a snowy volcano in Iceland.' },
-    { id: 'v-eyjafjallajokull', name: 'Eyjafjallajökull', lonlat: [-19.63, 63.63], plate: 'EA', blurb: 'Its ash cloud stopped many planes in Europe in 2010.' },
+    { id: 'v-eyjafjallajokull', name: 'Eyjafjallajökull', lonlat: [-19.63, 63.63], plate: 'EA', blurb: 'Its ash cloud stopped many planes in Europe about 15 years ago.' },
     { id: 'v-fuji', name: 'Mount Fuji', lonlat: [138.73, 35.36], plate: 'EA', blurb: 'Mount Fuji is the tallest mountain in Japan.' },
     { id: 'v-krakatau', name: 'Anak Krakatau', lonlat: [105.42, -6.1], plate: 'EA', blurb: 'Anak Krakatau is a young volcano that grew from the sea.' },
-    { id: 'v-pinatubo', name: 'Pinatubo', lonlat: [120.35, 15.14], plate: 'EA', blurb: 'Pinatubo erupted in 1991 and cooled the whole Earth a little.' },
+    { id: 'v-pinatubo', name: 'Pinatubo', lonlat: [120.35, 15.14], plate: 'EA', blurb: 'Pinatubo erupted about 35 years ago and cooled the whole Earth a little.' },
     { id: 'v-merapi', name: 'Merapi', lonlat: [110.45, -7.54], plate: 'EA', blurb: 'Merapi is a busy volcano on the island of Java.' },
     { id: 'v-mauna-loa', name: 'Mauna Loa', lonlat: [-155.61, 19.48], plate: 'PA', blurb: 'Mauna Loa is the largest active volcano on Earth.' },
     { id: 'v-kilauea', name: 'Kīlauea', lonlat: [-155.29, 19.42], plate: 'PA', blurb: 'Kilauea lets rivers of glowing lava flow in Hawaii.' },
-    { id: 'v-st-helens', name: 'Mount St. Helens', lonlat: [-122.19, 46.19], plate: 'NA', blurb: 'Mount St. Helens blew its top in 1980.' },
+    { id: 'v-st-helens', name: 'Mount St. Helens', lonlat: [-122.19, 46.19], plate: 'NA', blurb: 'Mount St. Helens blew its top about 45 years ago.' },
     { id: 'v-rainier', name: 'Mount Rainier', lonlat: [-121.76, 46.85], plate: 'NA', blurb: 'Mount Rainier is a snowy volcano in Washington.' },
     { id: 'v-popocatepetl', name: 'Popocatépetl', lonlat: [-98.62, 19.02], plate: 'NA', blurb: 'Popocatepetl, near Mexico City, often puffs smoke.' },
-    { id: 'v-paricutin', name: 'Paracútin', lonlat: [-102.25, 19.49], plate: 'NA', blurb: 'Paricutin popped up in a Mexican cornfield in 1943.' },
+    { id: 'v-paricutin', name: 'Paracútin', lonlat: [-102.25, 19.49], plate: 'NA', blurb: 'Paricutin popped up in a Mexican cornfield about 80 years ago.' },
     { id: 'v-cotopaxi', name: 'Cotopaxi', lonlat: [-78.44, -0.68], plate: 'SA', blurb: 'Cotopaxi is a snowy volcano in Ecuador.' },
     { id: 'v-nevado-del-ruiz', name: 'Nevado del Ruiz', lonlat: [-75.32, 4.89], plate: 'SA', blurb: 'Nevado del Ruiz wears a snowy cap in Colombia.' },
     { id: 'v-villarrica', name: 'Villarrica', lonlat: [-71.93, -39.42], plate: 'SA', blurb: 'Villarrica has a lake of lava in its crater.' },
@@ -247,22 +251,24 @@
   ];
 
   // epicentres rounded to 0.1 degree (USGS event pages); named by country or sea only
+  /* Quake dots: place and size only. Jimmy's answer (convo v0.5 q1): no year, no name, no event story in anything a child sees.
+   * Source of the places: USGS list of large earthquakes (epicentres rounded to 0.1 degree). 'mag' only sets the dot size and is never shown. */
   var quakes = [
-    { id: 'q-chile-1960', name: 'Chile', year: 1960, mag: 9.5, lonlat: [-73.4, -38.1], blurb: 'The strongest earthquake ever measured shook southern Chile.' },
-    { id: 'q-alaska-1964', name: 'Alaska', year: 1964, mag: 9.2, lonlat: [-147.3, 60.9], blurb: 'A giant quake shook Alaska and moved the ground.' },
-    { id: 'q-indian-ocean-2004', name: 'Indian Ocean', year: 2004, mag: 9.1, lonlat: [95.9, 3.3], blurb: 'A huge sea quake near Sumatra sent waves across the ocean.' },
-    { id: 'q-japan-2011', name: 'Japan', year: 2011, mag: 9.1, lonlat: [142.4, 38.3], blurb: 'A huge sea quake off Japan made big waves.' },
-    { id: 'q-russia-2025', name: 'Russia', year: 2025, mag: 8.8, lonlat: [160.2, 52.5], blurb: 'A huge quake shook the Kamchatka coast in 2025.' },
-    { id: 'q-aleutians-1965', name: 'North Pacific Ocean', year: 1965, mag: 8.7, lonlat: [178.7, 51.3], blurb: 'A big quake shook the Aleutian Islands in the north Pacific.' },
-    { id: 'q-china-1950', name: 'China', year: 1950, mag: 8.6, lonlat: [96.4, 28.4], blurb: 'A mighty quake shook the mountains near Tibet and Assam.' },
-    { id: 'q-banda-sea-1938', name: 'Banda Sea', year: 1938, mag: 8.5, lonlat: [131.6, -5.0], blurb: 'A very strong quake shook the Banda Sea.' },
-    { id: 'q-peru-2001', name: 'Peru', year: 2001, mag: 8.4, lonlat: [-73.6, -16.3], blurb: 'A big quake shook the coast of southern Peru.' },
-    { id: 'q-mexico-2017', name: 'Mexico', year: 2017, mag: 8.2, lonlat: [-93.9, 15.0], blurb: 'A strong quake shook the coast of southern Mexico.' },
-    { id: 'q-scotia-sea-2021', name: 'Scotia Sea', year: 2021, mag: 8.1, lonlat: [-25.3, -58.4], blurb: 'A strong quake shook the cold Scotia Sea.' },
-    { id: 'q-pacific-2021', name: 'Pacific Ocean', year: 2021, mag: 8.1, lonlat: [-177.3, -29.7], blurb: 'A strong quake shook the sea near the Kermadec Islands.' },
-    { id: 'q-nepal-2015', name: 'Nepal', year: 2015, mag: 7.8, lonlat: [84.7, 28.2], blurb: 'The ground shook in Nepal, high in the Himalayas.' },
-    { id: 'q-new-zealand-2016', name: 'New Zealand', year: 2016, mag: 7.8, lonlat: [173.1, -42.7], blurb: 'A strong quake shook the north of New Zealand’s South Island.' },
-    { id: 'q-san-francisco-1906', name: 'United States', year: 1906, mag: 7.9, lonlat: [-122.6, 37.8], blurb: 'The San Andreas Fault shook San Francisco in 1906.' }
+    { id: 'q-01', mag: 9.5, lonlat: [-73.4, -38.1], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-02', mag: 9.2, lonlat: [-147.3, 60.9], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-03', mag: 9.1, lonlat: [95.9, 3.3], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-04', mag: 9.1, lonlat: [142.4, 38.3], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-05', mag: 8.8, lonlat: [160.2, 52.5], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-06', mag: 8.7, lonlat: [178.7, 51.3], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-07', mag: 8.6, lonlat: [96.4, 28.4], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-08', mag: 8.5, lonlat: [131.6, -5.0], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-09', mag: 8.4, lonlat: [-73.6, -16.3], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-10', mag: 8.2, lonlat: [-93.9, 15.0], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-11', mag: 8.1, lonlat: [-25.3, -58.4], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-12', mag: 8.1, lonlat: [-177.3, -29.7], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-13', mag: 7.8, lonlat: [84.7, 28.2], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-14', mag: 7.8, lonlat: [173.1, -42.7], kind: 'A big shake long ago', edge: 'Plates met here' },
+    { id: 'q-15', mag: 7.9, lonlat: [-122.6, 37.8], kind: 'A big shake long ago', edge: 'Plates met here' }
   ];
 
   // type: bump = plates push together, pull = plates pull apart, slide = plates slide past each other

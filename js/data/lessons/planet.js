@@ -67,12 +67,12 @@
       { word: 'pole', emoji: '🧭', say: 'The very top or bottom of Earth.' }
     ],
     goFurther: [
-      { type: 'read', title: 'Continents and oceans: what can we find out about the world?', source: 'Oak National Academy', url: 'https://www.thenational.academy/pupils/programmes/geography-primary-year-1/units/continents-and-oceans-what-can-we-find-out-about-the-world/lessons', level: 'eli5', minutes: 20, note: 'Six free lessons for ages about 5 to 7.', checked: '2026-12-11' },
-      { type: 'watch', title: 'Seven continents for kids', source: 'DCMP (captioned video)', url: 'https://dcmp.org/media/24465-seven-continents-for-kids', level: 'eli5', minutes: 5, note: 'Captioned, so you can read along.', checked: '2026-12-11' },
-      { type: 'watch', title: 'The world\'s five oceans', source: 'Oak National Academy', url: 'https://thenational.academy/pupils/lessons/the-worlds-five-oceans/video', level: 'eli5', minutes: 15, note: 'A lesson video with questions to answer.', checked: '2026-12-11' },
-      { type: 'read', title: 'Which pole is colder?', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/earth/which-pole-is-colder/', level: 'eli5', minutes: 5, note: 'Frozen sea at the top, frozen land at the bottom.', checked: '2026-12-11' },
-      { type: 'make', title: 'Middle of the Map (satsuma flattening)', source: 'Woodcraft Folk', url: 'https://woodcraft.org.uk/activity/middle-of-the-map/', level: 'eli5', minutes: 15, note: 'Peel a fruit and see why flat maps stretch.', checked: '2026-12-11' },
-      { type: 'read', title: 'Continent', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Continent', level: '101', minutes: 10, note: 'For grown-ups: why some places count six continents.', checked: '2026-12-11' }
+      { type: 'read', title: 'Continents and oceans: what can we find out about the world?', source: 'Oak National Academy', url: 'https://www.thenational.academy/pupils/programmes/geography-primary-year-1/units/continents-and-oceans-what-can-we-find-out-about-the-world/lessons', level: 'eli5', minutes: 20, note: 'Six free lessons for ages about 5 to 7.', checked: 'not yet opened' },
+      { type: 'watch', title: 'Seven continents for kids', source: 'DCMP (captioned video)', url: 'https://dcmp.org/media/24465-seven-continents-for-kids', level: 'eli5', minutes: 5, note: 'Captioned, so you can read along.', checked: 'not yet opened' },
+      { type: 'watch', title: 'The world\'s five oceans', source: 'Oak National Academy', url: 'https://thenational.academy/pupils/lessons/the-worlds-five-oceans/video', level: 'eli5', minutes: 15, note: 'A lesson video with questions to answer.', checked: 'not yet opened' },
+      { type: 'read', title: 'Which pole is colder?', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/earth/which-pole-is-colder/', level: 'eli5', minutes: 5, note: 'Frozen sea at the top, frozen land at the bottom.', checked: 'not yet opened' },
+      { type: 'make', title: 'Middle of the Map (satsuma flattening)', source: 'Woodcraft Folk', url: 'https://woodcraft.org.uk/activity/middle-of-the-map/', level: 'eli5', minutes: 15, note: 'Peel a fruit and see why flat maps stretch.', checked: 'not yet opened' },
+      { type: 'read', title: 'Continent', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Continent', level: '101', minutes: 10, note: 'For grown-ups: why some places count six continents.', checked: '2026-12-14' }
     ],
     grownups: {
       goal: 'Your child can name the seven continents, find the five oceans and both poles, and zoom in to meet places.',

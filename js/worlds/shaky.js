@@ -316,7 +316,7 @@
     }
     function showQuake(q, info) {
       if (ctx.audio) ctx.audio.play('pop');
-      card({ title: q.name + ', ' + q.year, emoji: '〰️', color: T.sun, body: '<p>Size ' + esc(q.mag) + '.</p><p>' + esc(L.cards.quake) + '</p>', anchor: info && { x: info.x, y: info.y } });
+      card({ title: 'On a plate edge', emoji: '〰️', color: T.sun, body: '<p>' + esc(q.kind || 'A big shake long ago') + '.</p><p>' + esc(q.edge || 'Plates met here') + '.</p><p>' + esc(L.cards.quake) + '</p>', anchor: info && { x: info.x, y: info.y } });
       resolve('spots');
     }
     function resolve(k) { var r = st.resolve[k]; if (r) { st.resolve[k] = null; r(true); } }

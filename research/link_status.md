@@ -4,6 +4,8 @@ Checked 2026-12-14 from the build sandbox. Only hosts that open here were tested
 
 Totals: 82 unique URLs in research/*/links.md; 4 Wikipedia (live); 78 search (not opened).
 
+**App labels (convo v0.5 q4, 2026-12-14).** Every go-further link in `js/data/lessons/*.js` and `js/ui/placeholder.js` now says `checked: 'not yet opened'`, except the 4 Wikipedia pages, which carry the real date 2026-12-14. The old label "checked: 2026-12-11" overstated what was done. The YouTube volcano video (shaky.js) is *meant* for kids, but its YouTube "Made for kids" status is unconfirmed; its note says so.
+
 ## Go-further data (js/data/lessons/*.js) against links.md
 
 | Lesson file | Title in app | URL | In a links.md? | Title match | Status |

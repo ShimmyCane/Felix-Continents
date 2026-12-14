@@ -57,13 +57,13 @@
       { word: 'tundra', emoji: '🥶', say: 'Cold land where trees do not grow.' }
     ],
     goFurther: [
-      { type: 'read', title: 'Biome (kids article)', source: 'Britannica Kids', url: 'https://kids.britannica.com/kids/article/biome/403913', level: 'eli5', minutes: 5, note: 'A kid-level meaning of biome.', checked: '2026-12-11' },
-      { type: 'read', title: 'Biomes', source: 'NCEAS Kids (UC Santa Barbara)', url: 'https://kids.nceas.ucsb.edu/biomes/', level: 'eli5', minutes: 10, note: 'Plants and animals, biome by biome.', checked: '2026-12-11' },
-      { type: 'read', title: 'Jungle layers', source: 'TIME for Kids', url: 'https://www.timeforkids.com/g2/jungle-layers/', level: 'eli5', minutes: 5, note: 'The four layers of a rainforest.', checked: '2026-12-11' },
-      { type: 'watch', title: 'Deserts: not just sand', source: 'PBS', url: 'https://www.pbs.org/video/deserts-not-just-sand-rhglju', level: 'eli5', minutes: 5, note: 'A short video that busts the "all sand" idea.', checked: '2026-12-11' },
-      { type: 'make', title: 'Build a rainforest', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/earth/mission-biomes/hobuildrainforest', level: 'eli5', minutes: 30, note: 'A rainforest in a bottle. A grown-up cuts the bottle.', checked: '2026-12-11' },
-      { type: 'read', title: 'Jungle vs rainforest: what is the difference?', source: 'Discover Wildlife', url: 'https://www.discoverwildlife.com/trees/jungle-rainforest-difference', level: '101', minutes: 5, note: 'Settles the word question.', checked: '2026-12-11' },
-      { type: 'read', title: 'Koppen climate classification', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/K%C3%B6ppen_climate_classification', level: '101', minutes: 15, note: 'Where the map colours come from.', checked: '2026-12-11' }
+      { type: 'read', title: 'Biome (kids article)', source: 'Britannica Kids', url: 'https://kids.britannica.com/kids/article/biome/403913', level: 'eli5', minutes: 5, note: 'A kid-level meaning of biome.', checked: 'not yet opened' },
+      { type: 'read', title: 'Biomes', source: 'NCEAS Kids (UC Santa Barbara)', url: 'https://kids.nceas.ucsb.edu/biomes/', level: 'eli5', minutes: 10, note: 'Plants and animals, biome by biome.', checked: 'not yet opened' },
+      { type: 'read', title: 'Jungle layers', source: 'TIME for Kids', url: 'https://www.timeforkids.com/g2/jungle-layers/', level: 'eli5', minutes: 5, note: 'The four layers of a rainforest.', checked: 'not yet opened' },
+      { type: 'watch', title: 'Deserts: not just sand', source: 'PBS', url: 'https://www.pbs.org/video/deserts-not-just-sand-rhglju', level: 'eli5', minutes: 5, note: 'A short video that busts the "all sand" idea.', checked: 'not yet opened' },
+      { type: 'make', title: 'Build a rainforest', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/earth/mission-biomes/hobuildrainforest', level: 'eli5', minutes: 30, note: 'A rainforest in a bottle. A grown-up cuts the bottle.', checked: 'not yet opened' },
+      { type: 'read', title: 'Jungle vs rainforest: what is the difference?', source: 'Discover Wildlife', url: 'https://www.discoverwildlife.com/trees/jungle-rainforest-difference', level: '101', minutes: 5, note: 'Settles the word question.', checked: 'not yet opened' },
+      { type: 'read', title: 'Koppen climate classification', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/K%C3%B6ppen_climate_classification', level: '101', minutes: 15, note: 'Where the map colours come from.', checked: '2026-12-14' }
     ],
     grownups: {
       goal: 'Different lands grow different plants, and animals live where they fit.',

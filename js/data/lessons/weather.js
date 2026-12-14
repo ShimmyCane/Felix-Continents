@@ -65,12 +65,12 @@
       { word: 'rain shadow', emoji: '🏜️', say: 'The dry side of a mountain.' }
     ],
     goFurther: [
-      { type: 'read', title: 'Friendly Floatees', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Friendly_Floatees', level: '101', minutes: 10, note: 'For grown-ups: the real bath toys that drifted across the sea.', checked: '2026-12-13' },
-      { type: 'read', title: 'Weather and climate', source: 'NASA Climate Kids', url: 'https://climatekids.nasa.gov/weather-climate', level: 'eli5', minutes: 5, note: 'A kid page on weather versus climate.', checked: '2026-12-11' },
-      { type: 'watch', title: 'What is the difference between weather and climate?', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/videos/video-whats-the-difference-between-weather-and-climate/', level: 'eli5', minutes: 3, note: 'A short video.', checked: '2026-12-11' },
-      { type: 'make', title: 'DIY: hot equator, cold poles', source: 'Lawrence Hall of Science', url: 'https://lawrencehallofscience.org/wp-content/uploads/2022/06/diy_ss_hot_equator_cold_poles.pdf', level: 'eli5', minutes: 15, note: 'Try a torch on a ball. Never shine it in eyes.', checked: '2026-12-11' },
-      { type: 'read', title: 'Weather and climate poster', source: 'NASA Climate Kids', url: 'https://climatekids.nasa.gov/weather-climate/weather-climate_poster.pdf', level: 'eli5', minutes: 5, note: 'Print it and talk it through.', checked: '2026-12-11' },
-      { type: 'read', title: 'Rain shadow', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Rain_shadow', level: '101', minutes: 10, note: 'For grown-ups: how mountains make a dry side.', checked: '2026-12-11' }
+      { type: 'read', title: 'Friendly Floatees', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Friendly_Floatees', level: '101', minutes: 10, note: 'For grown-ups: the real bath toys that drifted across the sea.', checked: '2026-12-14' },
+      { type: 'read', title: 'Weather and climate', source: 'NASA Climate Kids', url: 'https://climatekids.nasa.gov/weather-climate', level: 'eli5', minutes: 5, note: 'A kid page on weather versus climate.', checked: 'not yet opened' },
+      { type: 'watch', title: 'What is the difference between weather and climate?', source: 'NASA Climate Kids', url: 'https://science.nasa.gov/kids/videos/video-whats-the-difference-between-weather-and-climate/', level: 'eli5', minutes: 3, note: 'A short video.', checked: 'not yet opened' },
+      { type: 'make', title: 'DIY: hot equator, cold poles', source: 'Lawrence Hall of Science', url: 'https://lawrencehallofscience.org/wp-content/uploads/2022/06/diy_ss_hot_equator_cold_poles.pdf', level: 'eli5', minutes: 15, note: 'Try a torch on a ball. Never shine it in eyes.', checked: 'not yet opened' },
+      { type: 'read', title: 'Weather and climate poster', source: 'NASA Climate Kids', url: 'https://climatekids.nasa.gov/weather-climate/weather-climate_poster.pdf', level: 'eli5', minutes: 5, note: 'Print it and talk it through.', checked: 'not yet opened' },
+      { type: 'read', title: 'Rain shadow', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Rain_shadow', level: '101', minutes: 10, note: 'For grown-ups: how mountains make a dry side.', checked: '2026-12-14' }
     ],
     grownups: {
       goal: 'Sunshine, wind and rain make places hot, cold, wet or dry.',

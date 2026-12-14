@@ -44,7 +44,7 @@ Data tables that other agents build from:
 
 ## Link-verification legend
 
-Every URL in these files carries one of three statuses. The date checked is **2026-12-11**.
+Every URL in these files carries one of three statuses. Status date 2026-12-11; labels in the app now say 'not yet opened' except Wikipedia pages opened 2026-12-14 (see link_status.md).
 
 | Status | Meaning |
 |---|---|
