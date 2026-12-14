@@ -1,5 +1,5 @@
 /* Felix Continents: version and settings (classic script, sets FC.VERSION and FC.settings).
- *   FC.settings.S                the live settings: { sound, read, spin, labels, borders, gentle, reduceMotion, showErrors }, each 0 or 1
+ *   FC.settings.S                the live settings: { sound, read, spin, labels, borders, cities, gentle, reduceMotion, showErrors }, each 0 or 1
  *   FC.settings.set(key, value)  changes one, saves it, and tells the listeners
  *   FC.settings.on('change', fn) fn(key, value, S) runs after every change (returns a function that stops listening)
  *   FC.settings.reduced()        true when reduced motion is wanted: the switch in the drawer OR the device setting
@@ -10,8 +10,8 @@
   var FC = (window.FC = window.FC || {});
   FC.VERSION = '0.5.0';
 
-  var KEYS = ['sound', 'read', 'spin', 'labels', 'borders', 'gentle', 'reduceMotion', 'showErrors'];
-  var DEFAULTS = { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, gentle: 1, reduceMotion: 0, showErrors: 0 };
+  var KEYS = ['sound', 'read', 'spin', 'labels', 'borders', 'cities', 'gentle', 'reduceMotion', 'showErrors'];
+  var DEFAULTS = { sound: 1, read: 0, spin: 1, labels: 1, borders: 0, cities: 1, gentle: 1, reduceMotion: 0, showErrors: 0 };
 
   var mq = null;
   try { mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { mq = null; }

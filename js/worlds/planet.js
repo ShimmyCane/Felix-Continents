@@ -307,5 +307,5 @@
     live = null;
   }
 
-  FC.worlds.register({ id: 'planet', title: 'Our Planet', emoji: '🌍', tagline: 'Seven continents, five oceans and the poles.', color: '#bfe8d2', enter: enter, exit: exit });
+  FC.worlds.register({ id: 'planet', title: 'Our Planet', emoji: '🌍', tagline: 'Seven continents, five oceans and two poles.', color: '#bfe8d2', enter: enter, exit: exit });
 })();

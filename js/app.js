@@ -49,6 +49,22 @@
     g.fillStyle = t.continents.asia.color; g.beginPath(); g.ellipse(cx + r * 0.2, cy - r * 0.2, r * 0.32, r * 0.2, -0.4, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = t.continents['south-america'].color; g.beginPath(); g.ellipse(cx - r * 0.35, cy + r * 0.3, r * 0.14, r * 0.26, 0.3, 0, Math.PI * 2); g.fill(); g.stroke();
   }
+  /* the cities layer rides along with every setLayers call, first in the list so landmark pins win a tap */
+  function addCities(g) {
+    if (!FC.layers || typeof FC.layers.cities !== 'function' || typeof g.setLayers !== 'function') return;
+    var layer = FC.layers.cities({ onTap: showCity }), orig = g.setLayers;
+    g.setLayers = function (list) {
+      var arr = (list || []).filter(Boolean).filter(function (l) { return l.id !== 'cities'; });
+      arr.unshift(layer);
+      return orig.call(this, arr);
+    };
+  }
+  function showCity(c) {
+    if (!FC.ui || !FC.ui.card) return;
+    var th = FC.theme && FC.theme.continents && FC.theme.continents[c.continent], cn = th ? th.name : c.continent;
+    if (FC.audio) FC.audio.play('tap');
+    FC.ui.card.show({ title: c.name, emoji: '🏙️', body: '<p>' + (c.capital ? 'A capital city' : 'A city') + ' in ' + cn + '.</p>' });
+  }
   function makeGlobe() {
     var canvas = $('globe');
     if (typeof FC.Globe !== 'function') {
@@ -58,6 +74,7 @@
     }
     try {
       var g = new FC.Globe(canvas, { theme: FC.theme });
+      addCities(g);
       var layers = defaultLayers();
       if (layers.length && typeof g.setLayers === 'function') g.setLayers(layers);
       return g;

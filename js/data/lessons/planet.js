@@ -56,7 +56,7 @@
       { word: 'globe', emoji: '🌍', say: 'A round model of Earth.' },
       { word: 'continent', emoji: '🗺️', say: 'A huge piece of land.' },
       { word: 'ocean', emoji: '🌊', say: 'A huge area of salty water.' },
-      { word: 'equator', emoji: '〰️', say: 'An imaginary line around Earth\'s middle.' },
+      { word: 'equator', emoji: '⭕', say: 'An imaginary line around Earth\'s middle.' },
       { word: 'pole', emoji: '🧭', say: 'The very top or bottom of Earth.' }
     ],
     goFurther: [

@@ -171,6 +171,7 @@
     next: next, back: back, goTo: goStep, finish: finish, stop: stop, state: stateOf,
     complete: function () { if (L) complete(L.index, L.token); },
     active: function () { return !!L; },
+    quiet: function () { var d = L && FC.data && FC.data.lessons && FC.data.lessons[L.id]; return !!(L && (L.opts.quiet || (d && d.quiet))); },
     restoreText: function () { if (L && L.index >= 0 && L.index < L.steps.length) renderStep(); }
   };
   ui.lesson = ctl;

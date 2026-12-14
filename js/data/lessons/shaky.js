@@ -23,7 +23,7 @@
       boundary: {
         bump: { title: 'Bump', body: 'Two plates push together. Land crumples up into mountains. Sometimes one plate dives under the other.' },
         pull: { title: 'Pull apart', body: 'Two plates pull apart. Hot rock rises in the gap and makes new sea floor.' },
-        slide: { title: 'Slide', body: 'Two plates slide past each other. They snag, then slip. A slip makes a quake.' }
+        slide: { title: 'Slide', body: 'Two plates slide past each other. They get stuck, then slip. A slip makes a quake.' }
       },
       toy: {
         bump: { title: 'A mountain!', emoji: '⛰️', body: 'Mountains rise where plates bump. The Himalayas still grow a little every year.' },
@@ -52,7 +52,7 @@
     safety: {
       moves: [
         { id: 'drop', label: 'Drop', emoji: '🧎', say: 'Get down on your hands and knees.' },
-        { id: 'cover', label: 'Cover', emoji: '🪑', say: 'Cover your head and neck. Go under a sturdy table.' },
+        { id: 'cover', label: 'Cover', emoji: '🪑', say: 'Cover your head and neck. Go under a strong table.' },
         { id: 'hold', label: 'Hold on', emoji: '✊', say: 'Hold on to the table leg until the shaking stops.' }
       ],
       wrong: ['First, Drop!', 'Next, Cover!', 'Last, Hold on!'],
@@ -61,7 +61,7 @@
       question: 'What lives on all these mountains and flatlands?'
     },
     vocab: [
-      { word: 'plate', emoji: '🧩', say: 'A big piece of Earth’s rocky skin.' },
+      { word: 'plate', emoji: '🍪', say: 'A big piece of Earth’s rocky skin.' },
       { word: 'earthquake', emoji: '〰️', say: 'When the ground shakes.' },
       { word: 'volcano', emoji: '🌋', say: 'A mountain where hot melted rock comes out.' },
       { word: 'mountain', emoji: '⛰️', say: 'Land pushed up high.' },
