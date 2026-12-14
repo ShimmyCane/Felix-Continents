@@ -20,7 +20,7 @@
     '.w-planet-poles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}' +
     '.w-planet-poles button{min-height:68px;min-width:150px;font-size:20px}' +
     '.w-planet-poles button.is-visited{background:#bfe8d2}' +
-    '@media (max-width:520px){.w-planet-poles button{min-width:0;flex:1 1 130px;font-size:17px}.w-planet-find .w-planet-name{font-size:18px}}';
+    '@media (max-width:520px){.w-planet-poles button{min-width:0;min-height:52px;flex:1 1 130px;font-size:17px}.w-planet-find .w-planet-name{font-size:18px}}';
 
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(t, name) { return String(t).replace('{name}', name); }

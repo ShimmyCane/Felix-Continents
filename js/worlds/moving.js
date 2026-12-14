@@ -98,7 +98,7 @@
     '.w-moving-extra[hidden],.w-moving-puz[hidden],.w-moving-row[hidden],.w-moving-chip[hidden]{display:none}' +
     '.w-moving-btn{min-height:56px;font-size:18px}' +
     '.w-moving-status{font-weight:800;font-size:18px;padding:0 6px}' +
-    '@media (max-width:520px){.w-moving-chip{font-size:15px}.w-moving-chip .n{font-size:16px}.w-moving-chip .a{font-size:14px}.w-moving-row{gap:6px}.w-moving-end{font-size:12px}}';
+    '@media (max-width:520px){.w-moving-chip{font-size:15px}.w-moving-chip .n{font-size:16px}.w-moving-chip .a{font-size:14px}.w-moving-row{gap:6px}.w-moving-end{font-size:14px}}';
 
   var S = null;                                             // the running state; null when the world is not entered
 
@@ -696,7 +696,7 @@
           setMode('time'); var d = begin('fossil');
           S.fos = { matched: false, drag: null, glide: null, miss: 0, pulse: 0, target: 1 };
           var fl = S.g.getLayer('w-moving-fossil'); if (fl) fl.visible = true;
-          S.g.flyTo([-17, -46], { zoom: 1, ms: flyMs(900) });
+          S.g.flyTo([-8, -46], { zoom: 1, ms: flyMs(900) });      // a little east of the middle of the two coasts, so the Africa spot clears the zoom buttons
           tween(0, 500);
           S.onAge = function () { if (S.fos && fossilJoined()) { if (!d.done) { play('chime'); toast(T.fossilJoined, 'good'); } d.resolve(); S.g.requestRender(); } else S.g.requestRender(); };
           setExtra([{ label: T.sendBtn, emoji: '🦎', primary: true, test: 'fossil-send', onClick: fossilGlide }]);

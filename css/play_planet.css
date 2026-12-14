@@ -18,4 +18,9 @@
 .w-pp-ring { position: fixed; z-index: 60; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--grape);
   background: rgba(138, 124, 240, .15); pointer-events: none; animation: w-pp-ring .55s linear forwards; }
 @keyframes w-pp-ring { from { transform: scale(1.7); opacity: .2; } to { transform: scale(.7); opacity: 1; } }
-@media (max-width: 520px) { .w-pp-toys button { min-width: 0; flex: 1 1 130px; font-size: 17px; } .w-pp-stk { width: 54px; height: 54px; min-width: 54px; font-size: 29px; } }
+@media (max-width: 520px) {
+  .w-pp-toys { gap: 8px; } .w-pp-toys button { min-width: 0; min-height: 52px; flex: 1 1 130px; font-size: 17px; }
+  .w-pp-panel { gap: 2px; } .w-pp-panel .fc-btn { flex: 1 1 130px; min-height: 48px; font-size: 16px; padding: 0 8px; }
+  .w-pp-stk { width: 48px; height: 48px; min-width: 48px; flex: none; font-size: 26px; }
+  .w-pp-stk .w-pp-tick { width: 18px; height: 18px; font-size: 11px; line-height: 14px; right: -4px; top: -4px; }
+}

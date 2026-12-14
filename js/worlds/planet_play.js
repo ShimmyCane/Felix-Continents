@@ -23,6 +23,8 @@
     function later(ms, fn) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); fn(); }, ms); timers.push(t); return t; }
     function play(n) { if (FC.audio) FC.audio.play(n); }
     function reduced() { return FC.settings ? FC.settings.reduced() : false; }
+    var ANAME = { '🦁': 'Lion', '🐧': 'Penguin', '🐼': 'Panda', '🦊': 'Fox', '🦅': 'Eagle', '🦘': 'Kangaroo', '🦙': 'Llama' };
+    function animalName(id) { return ANAME[animal(id)] || 'Animal'; }
     function animal(id) { return (env.th.continents && env.th.continents[id] && env.th.continents[id].animal) || '🌍'; }
     function rect() { return canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }; }
     function validLL(a) { return a && a.length === 2 && isFinite(a[0]) && isFinite(a[1]); }
@@ -215,7 +217,7 @@
       panel.hidden = !mode; ui.dom.clear(panel); stkBtns = {}; midBtn = null;
       if (mode === 'stickers') {
         ORDER.forEach(function (id) {
-          var b = h('button', { type: 'button', class: 'w-pp-stk', 'data-test': 'stk-' + id, 'aria-label': animal(id) + ' sticker for ' + env.contName(id) }, [animal(id), h('span', { class: 'w-pp-tick', 'aria-hidden': 'true' }, '✓')]);
+          var b = h('button', { type: 'button', class: 'w-pp-stk', 'data-test': 'stk-' + id, 'aria-label': animalName(id) + ' sticker for ' + env.contName(id) }, [animal(id), h('span', { class: 'w-pp-tick', 'aria-hidden': 'true' }, '✓')]);
           stkBtns[id] = b; bindSticker(id, b); panel.appendChild(b);
         });
         midBtn = h('button', { type: 'button', class: 'fc-btn', 'data-test': 'stk-middle', hidden: true, onclick: placeMiddle }, '📍 ' + S.middle); panel.appendChild(midBtn);
@@ -233,6 +235,7 @@
       mode = m;
       Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('is-on', k === mode); btns[k].setAttribute('aria-pressed', k === mode ? 'true' : 'false'); });
       renderPanel();
+      if (ui.guide && ui.guide.compact) ui.guide.compact(!!mode);
       if (mode) { var t = mode === 'stickers' ? S.start : D.start; env.toast(t, 3200); env.say(t); play('tap'); }
     }
     function mountButtons() {
@@ -257,6 +260,7 @@
     function teardown() {
       dead = true; token++; if (guessing) { guessing = false; if (FC.ui.guess) FC.ui.guess.cancel(); } timers.forEach(function (t) { clearTimeout(t); }); timers.length = 0;
       cancelHold(); dropGhost(); hideRing(); try { g.setPointerHook(null); } catch (e) { /* closing */ }
+      if (ui.guide && ui.guide.compact) ui.guide.compact(false);
       toysBox = panel = null;
     }
     return {

@@ -149,6 +149,9 @@ async function playLesson(browser, sizeName, full) {
   await next(touch, page); await sleep(500);
   R.ok(sizeName + ': stamp earned', await page.evaluate(() => FC.ui.passport.has('shaky')));
   // free exploring: tools still work after the last step
+  // the finale opens the "Go further" sheet 1.3 s after the last step; wait for it and close it, or it can land on top of the picker mid-tap
+  await page.waitForSelector('.modal-sheet', { timeout: 4000 }).catch(() => {});
+  await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('.modal-sheet'), null, { timeout: 3000 }).catch(() => {}); await sleep(300);
   const sg = await center(page, '.w-shaky-seg [data-view="slide"]'); await touch.tap(sg.x, sg.y); await sleep(500);
   R.eq(sizeName + ': free play: picker still switches views', await page.evaluate(() => [FC.shaky.view(), FC.shaky.toy().getMode()]), ['toy', 'slide']);
   const dk = await center(page, '[data-world="planet"], .dock-btn'); if (dk) { /* dock exists */ }

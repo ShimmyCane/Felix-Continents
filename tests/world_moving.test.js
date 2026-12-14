@@ -231,7 +231,9 @@ async function playLesson(browser, sizeName, full) {
   R.ok(sizeName + ': dial still works in free play (snapped to a stop near 100)', Math.abs((await mstate(page)).age - 100) < 1, JSON.stringify(await mstate(page)));
   await next(touch, page);
   R.ok(sizeName + ': lesson finishes', await page.evaluate(() => FC.ui.lesson.state().atFinale));
-  await page.keyboard.press('Escape'); await sleep(300);
+  // the finale opens the "Go further" sheet 1.3 s after the last step: wait for it, then close it (an early Escape would race it and the sheet would cover the dial)
+  await page.waitForSelector('.modal-sheet', { timeout: 4000 }).catch(() => {});
+  await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('.modal-sheet'), null, { timeout: 3000 }).catch(() => {}); await sleep(300);
   await touch.follow(await dialPath(page, 100, 66, 8));
   R.ok(sizeName + ': time machine still on after the finale', Math.abs((await mstate(page)).age - 66) < 1);
   R.ok(sizeName + ': no sideways scroll', await H.noHScroll(page));
@@ -287,8 +289,11 @@ async function playLesson(browser, sizeName, full) {
     R.ok('the globe turns by touch after leaving', Math.abs((await page.evaluate(() => __fc.globe.view.lon)) - v0) > 1);
     // mouse path: a mouse drag round the dial
     await page.evaluate(() => FC.app.go('moving')); await sleep(700);
-    const mp = await dialPath(page, 0, 180, 10);
-    await page.mouse.move(mp[0].x, mp[0].y); await page.mouse.down(); for (const q of mp.slice(1)) await page.mouse.move(q.x, q.y); await page.mouse.up(); await sleep(500);
+    // the first step ends mid-drag and its button row goes away, so the dial slides down: aim at the dial's live position at every move
+    const p0 = await dialXY(page, 0);
+    await page.mouse.move(p0.x, p0.y); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { const q = await dialXY(page, 180 * i / 10); await page.mouse.move(q.x, q.y); }
+    await page.mouse.up(); await sleep(500);
     R.ok('a mouse drag round the dial works (snaps to the stop at 180)', Math.abs((await mstate(page)).age - 180) < 1, JSON.stringify(await mstate(page)));
     // two-finger twist: a clockwise quarter turn moves time forward, a counter-clockwise one back
     await page.evaluate(() => __fc.moving.setAge(125));
