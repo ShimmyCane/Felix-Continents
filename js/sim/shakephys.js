@@ -117,7 +117,7 @@
     W.height = function () { var h = 0; W.nodes.forEach(function (n) { if (n.oy > h) h = n.oy; }); return h; };
     /* 'stands' unless it swayed a lot, sagged, or something went limp */
     W.result = function () {
-      var wob = W.peak > 0.3 || W.sag > 0.4 || W.loose > 0;
+      var wob = W.peak > 0.15 || W.sag > 0.4 || W.loose > 0;
       return { stands: !wob, peak: W.peak, sag: W.sag, loose: W.loose, bad: W.bad };
     };
     W.run = function (strength, scale, secs) { W.begin(strength, scale, secs); var n = 0; while (!W.done() && n++ < 20000) W.step(); return W.result(); };
@@ -125,17 +125,17 @@
   }
 
   /* the two starter towers: same footprint and height; the triangle one has a brace across every wall */
-  function tower(w, braced, glue) {
-    var lv = 3, i, ids = [], c = [[0, 0], [1, 0], [1, 1], [0, 1]], x0 = -0.5 + 0.5 - 1, z0 = -1;   // corner cell at (-1..0, -1..0)
+  function tower(w, braced, kind, glue) {
+    var lv = 3, i, ids = [], c = [[0, 0], [1, 0], [1, 1], [0, 1]], x0 = -0.5, z0 = -0.5, kd = kind || 'pick';   // one cell, centred on the table
     for (var y = 0; y <= lv; y++) { ids[y] = c.map(function (p) { return w.addNode(p[0] + x0, y, p[1] + z0, !!glue); }); }
     for (var y2 = 0; y2 <= lv; y2++) {
       for (i = 0; i < 4; i++) {
-        if (y2 > 0) w.addStick(ids[y2][i], ids[y2][(i + 1) % 4], 'pick');
-        if (y2 < lv) w.addStick(ids[y2][i], ids[y2 + 1][i], 'pick');
-        if (braced && y2 < lv) w.addStick(ids[y2][i], ids[y2 + 1][(i + 1) % 4], 'pick');
+        if (y2 > 0) w.addStick(ids[y2][i], ids[y2][(i + 1) % 4], kd);
+        if (y2 < lv) w.addStick(ids[y2][i], ids[y2 + 1][i], kd);
+        if (braced && y2 < lv) w.addStick(ids[y2][i], ids[y2 + 1][(i + 1) % 4], kd);
       }
     }
-    for (i = 0; i < 4; i++) w.addStick(ids[0][i], ids[0][(i + 1) % 4], 'pick');
+    for (i = 0; i < 4; i++) w.addStick(ids[0][i], ids[0][(i + 1) % 4], kd);
     return ids;
   }
 

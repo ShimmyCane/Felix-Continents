@@ -6,6 +6,7 @@ const H = require('./helpers.js');
 const R = H.reporter('globe');
 const STUB = process.argv.includes('--stub'), PERF = process.argv.includes('--perf');
 const base = '?hideui=1' + (STUB ? '&stub=1' : '');
+const RASTER_RATIO = 1.5;  /* frame (incl. raster) must cost at most this many reference workloads */
 const WAIT = 'window.__globeDemo && window.__globeDemo.ready';
 
 const PLACES = [  // name, lon, lat, continent
@@ -305,11 +306,14 @@ async function contactSheet(browser, shots, labels) {
         for (const profile of [false, true]) {
           const { ctx, page, errors } = await H.openPage(browser, 'tests/globe_demo.html', 'ipadLandscape', { dpr, query: base + '&spin=1&hideui=1&profile=' + (profile ? 1 : 0), waitFor: WAIT });
           await page.evaluate(z => { const g = window.__globeDemo.globe; g.setView({ lon: 10, lat: 25, zoom: z }, { ms: 0 }); g.setAutoSpin(true); g._lastInteract = -1e9; }, zoom);
-          await page.waitForTimeout(800); await page.evaluate(() => window.__globeDemo.globe.resetStats()); await page.waitForTimeout(3000);
+          /* calibration: the cost of a fixed reference canvas workload (same canvas size, then a pixel read-back to force the raster) on this machine, measured in this page before the globe spins */
+          const ref = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = Math.round(1180 * (window.devicePixelRatio || 1)); c.height = Math.round(820 * (window.devicePixelRatio || 1)); const x = c.getContext('2d'); const run = () => { const g = x.createRadialGradient(c.width / 2, c.height / 2, 10, c.width / 2, c.height / 2, c.height / 2); g.addColorStop(0, '#9cf'); g.addColorStop(1, '#136'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < 300; i++) { x.beginPath(); x.arc((i * 37) % c.width, (i * 91) % c.height, 20 + i % 30, 0, 6.3); x.fillStyle = 'rgba(' + (i % 255) + ',120,80,0.5)'; x.fill(); x.stroke(); } x.getImageData(0, 0, 1, 1); }; run(); const t0 = performance.now(); for (let i = 0; i < 20; i++) run(); return (performance.now() - t0) / 20; });
+          await page.waitForTimeout(800); await page.evaluate(() => window.__globeDemo.globe.resetStats()); await page.waitForTimeout(6000);
           const st = await page.evaluate(() => window.__globeDemo.globe.stats()), v = await gl(page);
           console.log(`  frames while spinning (${label}${profile ? ', with raster flush' : ''}): n=${st.frames} avg=${st.avgFrameMs.toFixed(2)} ms last=${st.lastFrameMs.toFixed(2)} ms detail=${st.detail} lodLo=${st.lodLo} lon=${v.lon.toFixed(1)}`);
           if (!profile && dpr === 1 && zoom === 1) R.ok('(j) avg frame <= 8 ms spinning at zoom 1, 1180x820, DPR 1 (JS time)', st.avgFrameMs <= 8, st.avgFrameMs.toFixed(2) + ' ms');
-          if (profile && dpr === 1 && zoom === 1) R.ok('(j) avg frame <= 8 ms spinning at zoom 1 incl. rasterising (software)', st.avgFrameMs <= 8, st.avgFrameMs.toFixed(2) + ' ms');
+          console.log('  reference raster workload on this machine: ' + ref.toFixed(2) + ' ms; globe frame / reference = ' + (st.avgFrameMs / ref).toFixed(3));
+          if (profile && dpr === 1 && zoom === 1) R.ok('(j) avg frame incl. rasterising stays within ' + RASTER_RATIO + 'x a fixed reference raster workload on the same machine (software rendering)', st.avgFrameMs <= RASTER_RATIO * ref, st.avgFrameMs.toFixed(2) + ' ms vs ref ' + ref.toFixed(2) + ' ms');
           R.ok('(j) the globe really spins (' + label + (profile ? ', flush' : '') + ')', st.frames > 20, 'frames ' + st.frames);
           R.ok('(i) ' + label + ': no page errors', errors.length === 0, errors.join(' | ')); await ctx.close();
         }

@@ -1,0 +1,21 @@
+/* Build and shake toy (Shaky Ground). Licence: original. */
+.sb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;min-height:0}
+.sb-stage{position:relative;flex:1 1 0;min-height:140px;border:3px solid var(--ink);border-radius:22px;background:#eaf6ff;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.sb-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.sb-stage canvas:focus-visible{box-shadow:inset 0 0 0 4px #ffbe3d}
+.sb-top{position:absolute;left:8px;right:8px;top:6px;display:flex;flex-direction:column;gap:4px;pointer-events:none;align-items:flex-start}
+.sb-say{margin:0;padding:4px 10px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);font-weight:800;font-size:17px;line-height:1.2;color:var(--ink);max-width:100%}
+.sb-say.is-big{font-size:20px}
+.sb-meter{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:2px 8px}
+.sb-bar{width:110px;height:14px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+.sb-fill{height:100%;width:0;background:#7fd6a8;transition:width .1s linear,background .2s}
+.sb-fill.is-high{background:#ffbe3d}
+.sb-bar-wrap{display:flex;align-items:center}
+.sb-ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sb-ctl .fc-btn{min-height:48px;min-width:48px;padding:0 10px;font-size:16px;gap:5px}
+.sb-ctl .fc-btn[aria-pressed="true"]{background:var(--sun,#ffe08a)}
+.sb-ctl .fc-btn[disabled]{opacity:.55}
+.sb-ctl .sb-shake{min-height:56px;padding:0 18px;background:#ffb39a;font-size:19px}
+.sb-grp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+@media (max-width:520px){.sb-ctl{gap:4px}.sb-ctl .fc-btn{min-width:44px;min-height:46px;padding:0 6px;font-size:14px}.sb-ctl .fc-btn .t{display:none}.sb-ctl .fc-btn.sb-keep .t{display:inline}.sb-ctl .sb-shake{padding:0 12px}.sb-say{font-size:15px}.sb-bar{width:80px}.sb-say.is-big{font-size:17px}}
+.w-shaky-build{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}

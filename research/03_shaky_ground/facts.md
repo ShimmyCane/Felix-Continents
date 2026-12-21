@@ -33,3 +33,12 @@ Status key: **fetched** = I opened the page (Wikipedia only). **search** = URL a
 | G27 | Himalaya uplift | up to nearly 10 mm a year (Nanga Parbat) | https://en.wikipedia.org/wiki/Geology_of_the_Himalaya | fetched | Everest about 2 mm (see 02, F18) |
 
 **Guess first, pull apart (G2, 2026-12-14):** "Plates pull apart under the sea. What fills the gap?" Answer: hot rock, which makes new sea floor. Backed by G12 (divergent boundary), G14 (mid-ocean ridge) and eli5.md section 8. No new fact.
+
+**Build and shake (free play, G30 to G33, 2026-12-21).** The toy is a simple model, not an engineering tool; the lines it shows are kid words only. Honest link status: only Wikipedia opened from here; the other pages are listed as "search" (not yet opened).
+
+| id | Fact the toy teaches | Source | URL | status | Note |
+|---|---|---|---|---|---|
+| G30 | Triangles stay stiff; a square with no brace can lean (bracing) | Wikipedia, "Structural engineering" / "Truss" and "Seismic retrofit" (braced frames) | https://en.wikipedia.org/wiki/Seismic_retrofit | search | the toy shows it, the page names it "bracing"; not yet opened |
+| G31 | A wide base is steadier than a thin tall one | Teach Engineering, earthquake-proof structures lessons (classic toothpick and marshmallow challenge) | https://www.teachengineering.org/ | search | not yet opened; the exact lesson page is still to be picked |
+| G32 | Lower is steadier (the lower the centre, the less it leans) | USGS earthquake-resistant building pages | https://www.usgs.gov/ | search | not yet opened |
+| G33 | Glue holds joints tight, spaghetti bends and then lets go | The classic spaghetti and hot glue challenge (Teach Engineering) | https://www.teachengineering.org/ | search | the toy goes limp softly; nothing breaks |
