@@ -67,7 +67,7 @@ button:disabled { opacity: .55; cursor: default; }
 .passport-btn.pop .passport-star { animation: starpop .5s ease-out; }
 
 /* ---------- the guide card (top left) ---------- */
-.guide { position: fixed; z-index: 12; top: calc(var(--sat) + var(--header-h)); left: max(var(--edge), var(--sal)); width: clamp(280px, 38vw, 480px);
+.guide { position: fixed; z-index: 12; top: calc(var(--sat) + var(--header-h)); left: max(var(--edge), var(--sal)); width: min(clamp(280px, 38vw, 480px), calc(100vw - 2 * var(--edge)));
   background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px; box-shadow: var(--shadow); padding: 12px;
   max-height: calc(100vh - var(--sat) - var(--header-h) - 12px); max-height: calc(100dvh - var(--sat) - var(--header-h) - 12px); overflow-y: auto; overscroll-behavior: contain; }
 .guide.pop { animation: pop .24s ease-out; }
@@ -263,6 +263,12 @@ textarea { resize: vertical; line-height: 1.35; }
   .setting-name { font-size: 1.0625rem; }
   .seg button { min-width: 60px; }
   .toast-host { padding: 0 calc(var(--gear) + 3 * var(--gear-gap)); }
+}
+
+/* ---------- very large text or page zoom on a phone: the guide card (with its Next button) rides above the tray and keeps scrolling inside itself ---------- */
+@media (max-width: 260px), (max-height: 300px) {
+  .guide { z-index: 16; max-height: 62vh; max-height: 62dvh; }
+  .tray { max-height: 26vh; }
 }
 
 /* ---------- a short landscape screen (a phone on its side) ---------- */

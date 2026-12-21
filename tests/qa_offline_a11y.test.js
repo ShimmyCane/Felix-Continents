@@ -175,8 +175,9 @@ async function walk(browser, size) {
       await page.evaluate(() => FC.app.go('land', { force: true })); await page.waitForTimeout(500);
       const fsz = await page.evaluate(() => [...document.querySelectorAll('.w-land-b span')].map(e => parseFloat(getComputedStyle(e).fontSize)));
       R.ok('land tray labels are 14 px or more', fsz.length > 0 && Math.min.apply(null, fsz) >= 14, fsz.join(','));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.evaluate(() => { FC.ui.modal.close && FC.ui.modal.close(); }); await page.waitForTimeout(200);
       await page.evaluate(() => { FC.ui.goFurther.show([{ title: 'T', url: 'https://example.org/', kind: 'video', source: 's' }]); }); await page.waitForTimeout(300);
-      const hint = await page.evaluate(() => (document.querySelector('.gf-hint') || {}).textContent || '');
+      const hint = await page.evaluate(() => (document.querySelector('.gf-hint') || {}).textContent || ('NOSHEET open=' + FC.ui.modal.isOpen()));
       R.ok('go-further sheet tells keyboard users to hold Enter or Space', /Enter or Space/.test(hint), hint);
       await ctx.close();
     }
@@ -189,7 +190,7 @@ async function walk(browser, size) {
       for (const w of WORLDS) {
         await page.evaluate(id => FC.app.go(id, { force: true }), w); await page.waitForTimeout(400);
         for (let i = 0; i < 2; i++) {
-          const ok = await page.evaluate(() => { const b = document.querySelector('#guide [data-slot="next"],#guide .guide-btn--primary'); if (!b) return true; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= 0; });
+          const ok = await page.evaluate(() => { const b = document.querySelector('#guide [data-slot="next"],#guide .guide-btn--primary'); if (!b) return true; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight + 1 && r.top >= 0 && !!t && b.contains(t); });
           if (!ok) bad.push(w + i);
           await page.evaluate(() => FC.ui.lesson.next()); await page.waitForTimeout(200);
         }

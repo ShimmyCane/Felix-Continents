@@ -96,7 +96,7 @@
     return ui.modal.open({ title: o.title || 'Go further', className: 'gf-sheet', onClose: o.onClose, build: function (body) {
       body.appendChild(dom.h('p', { class: 'modal-lead', text: 'Other people made these. Pick one with a grown-up.' }));
       body.appendChild(dom.h('p', { class: 'gf-hint', text: 'Grown-up gate: press and hold a button for one and a half seconds, then let go. With a keyboard: hold Enter or Space for 1.5 seconds, then let go.' }));
-      renderList(body, links);
+      renderList(body.appendChild(dom.h("div")), links);
     } });
   }
 
