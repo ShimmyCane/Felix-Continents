@@ -37,14 +37,14 @@ const px = (page) => page.evaluate(() => { const c = document.getElementById('c'
 
     // ---- slide: quake fires, snap resets stress, sounds, gentle vs normal shake
     await page.evaluate(() => { __xs.reset(); __xs.setMode('slide'); __events.length = 0; FC.audio.calls.length = 0; __xs.setGentle(true); __xs.setProgress(0.99); __xs.setProgress(1); });
-    await sleep(500);
+    await H.until(page, () => __xs.getState().quakes >= 1 && __xs.getState().progress === 0);
     let s1 = await st(page); const ev = await page.evaluate(() => __events.filter(e => e.type === 'quake'));
     R.ok('slide: quake event fired with size', ev.length === 1 && ev[0].size > 0 && ev[0].size <= 1, JSON.stringify(ev));
     R.ok('slide: stress drops to zero after the snap', s1.stress === 0 && s1.progress === 0, JSON.stringify(s1));
     R.ok('slide: crack sound at the gentle gain', await page.evaluate(() => FC.audio.calls.some(c => c.name === 'crack' && c.opts.gain <= 0.4 + 1e-6)));
     const gPeak = s1.shakePeak;
     await sleep(1500);
-    await page.evaluate(() => { __xs.setGentle(false); __xs.setProgress(0.99); __xs.setProgress(1); }); await sleep(400);
+    await page.evaluate(() => { __xs.setGentle(false); __xs.setProgress(0.99); __xs.setProgress(1); }); await H.until(page, () => __xs.getState().quakes >= 2); await sleep(400);
     const nPeak = (await st(page)).shakePeak;
     R.ok('gentle shake is smaller than normal', gPeak > 0 && gPeak < nPeak * 0.6, gPeak + ' vs ' + nPeak);
     await page.evaluate(() => { __xs.setGentle(true); });
@@ -62,15 +62,15 @@ const px = (page) => page.evaluate(() => { const c = document.getElementById('c'
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
     R.ok('keyboard arrows change progress', Math.abs((await st(page)).progress - 0.1) < 1e-6);
     await page.keyboard.press('ArrowLeft'); R.ok('left arrow lowers progress', Math.abs((await st(page)).progress - 0.05) < 1e-6);
-    await page.keyboard.press('Space'); await sleep(300); R.ok('space starts play', (await st(page)).playing === true); await page.keyboard.press('Space');
+    await page.keyboard.press('Space'); await H.until(page, () => __xs.getState().playing === true); R.ok('space starts play', (await st(page)).playing === true); await page.keyboard.press('Space');
     R.ok('canvas has role img and a label', await page.evaluate(() => { const c = document.getElementById('c'); return c.getAttribute('role') === 'img' && /./.test(c.getAttribute('aria-label')) && c.style.touchAction === 'none'; }));
     // play + pause + reset
-    await page.evaluate(() => { __xs.reset(); __xs.play(500); }); await sleep(800);
+    await page.evaluate(() => { __xs.reset(); __xs.play(500); }); await H.until(page, () => __xs.getState().progress === 1, null, 20000);
     R.ok('play(ms) reaches 1', (await st(page)).progress === 1);
     await page.evaluate(() => __xs.reset()); R.ok('reset works', (await st(page)).progress === 0 && (await st(page)).milestones.length === 0);
     // reset button drawn on the canvas
     await page.evaluate(() => __xs.setProgress(0.6)); const rp = await page.evaluate(() => { const r = document.getElementById('c').getBoundingClientRect(), c = __xs._resetPos(); return { x: r.left + c.x, y: r.top + c.y }; });
-    await page.mouse.click(rp.x, rp.y); await sleep(100); R.ok('on-canvas reset button works', (await st(page)).progress === 0);
+    await page.mouse.click(rp.x, rp.y); await H.until(page, () => __xs.getState().progress === 0); R.ok('on-canvas reset button works', (await st(page)).progress === 0);
     // events
     const names = await page.evaluate(() => { __events.length = 0; __xs.setMode('dive'); __xs.setProgress(1); return Array.from(new Set(__events.map(e => e.type))); });
     R.ok('events: mode, progress, volcano, milestone', ['mode', 'progress', 'volcano', 'milestone'].every(n => names.includes(n)), names.join());

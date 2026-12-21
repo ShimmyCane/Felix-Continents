@@ -21,13 +21,7 @@ const R = H.reporter('world weather');
   R.ok('every goFurther URL is in links.md', L.goFurther.every(g => links.includes(g.url)), L.goFurther.filter(g => !links.includes(g.url)).map(g => g.url).join(' '));
 })();
 
-async function cdpTap(page, x, y) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-  await page.waitForTimeout(40);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
-}
+const cdpTap = (page, x, y) => H.tap(page, x, y);
 const ev = (page, f, a) => page.evaluate(f, a);
 const st = page => ev(page, () => FC.weatherWorld && FC.weatherWorld.state());
 const idx = page => ev(page, () => __fc.step());

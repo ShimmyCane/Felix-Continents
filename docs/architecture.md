@@ -1,6 +1,7 @@
 # Felix Continents: architecture contract (round 8, Worlds rebuild)
 
 This is the contract every module is built against. It is owned by the orchestrator: do not edit it. If you need a change, say so in your report.
+**Status (2026-12-21, round 10 clean-up):** checked against the code. Sections 2, 3, 5.4, 5.6 to 5.8, 8, 9 and 12 were updated to what is built; section 6 and 7 list the main API and were spot-checked, not line by line. Parts marked **[stale]** or **[changed]** describe the original plan.
 Design and teaching goals are in `schematic.md` and `research/`. This file is only about how the pieces fit.
 
 ## 1. What we are building
@@ -29,35 +30,47 @@ Hard constraints (from `CLAUDE.md` and the family preferences):
 ```
 index.html                  shell (U1)
 css/tokens.css              design tokens (orchestrator, done)   css/app.css (U1)
-vendor/                     d3-array, d3-geo (done, do not edit)
+css/play_planet.css play_moving.css guess.css duck.css p3.css   (toys and guess card)
+vendor/                     d3-array, d3-geo, topojson-client (done, do not edit; see vendor/README.md)
 js/core/theme.js            palette (orchestrator, done)         js/core/geomath.js  quaternions (orchestrator, done)
 js/core/store.js settings.js log.js audio.js speech.js notes.js  (U1)
-js/data/land.js             (D1)    js/data/features.js (D3)    js/data/biomes.js (D4)    js/data/drift.js (D2)
+js/data/land.js             (D1)    js/data/features.js (D3)    js/data/drift.js (D2)
+js/data/climate.js          (own climate model + biomes, built by tools/build_climate.js)
+js/data/cities.js currents.js  (hand-made lists, CC0)
+js/data/biomes.js           [stale] Koppen biomes, replaced by climate.js, NOT loaded by index.html (kept for Jimmy to decide)
 js/data/lessons/<world>.js  (the world's own agent)
 js/globe/globe.js layers.js (G1)
-js/sim/crosssection.js      (X1)
-js/ui/*.js  js/app.js       (U1)
+js/sim/crosssection.js      (X1)    js/sim/duck.js (rubber duck on sea currents)
+js/ui/*.js  js/app.js       (U1; js/ui/guess.js is the guess-first helper)
 js/worlds/<world>.js        (the world's own agent)
-tools/                      dev-time Node scripts that generate js/data/*.js (never loaded by the page)
+js/worlds/planet_play.js p3_play.js   (free-play toys: FC.planetPlay, FC.p3)
+tools/                      dev-time Node scripts that generate js/data/*.js (never loaded by the page); see tools/README.md
 tests/                      Playwright and Node tests (helpers.js and geomath.test.js exist)
 research/                   curriculum and research notes (R-A, R-B)
 archive/                    the old V1 to V5 pages, kept, not linked from the new app except in ⚙️
-docs/                       this file
+docs/                       this file, note-for-index-reaper.md
+convo/                      Q&A with Jimmy (versions v0.1 to v0.5, never compacted)
+supabase/                   SQL for the optional family notes table (fc_notes)
+THIRD-PARTY.md LICENSE todo.md schematic.md   licences, GPL-3.0, plan, design
 ```
-Write only inside the paths your brief gives you. Never edit another agent's files. Do not commit, stash, reset or checkout: the orchestrator commits.
+Write only inside the paths your brief gives you. Never edit another agent's files. Do not commit, stash, reset or checkout: the orchestrator commits. (Historical build rules; they describe how the agents worked.)
 
 ## 3. Script order in `index.html`
 
+Checked against `index.html` (2026-12-21). Stylesheets: `tokens, app, play_planet, play_moving, guess, duck, p3`.
 ```
 vendor/d3-array.min.js, vendor/d3-geo.min.js
 js/core/theme.js, geomath.js, log.js, store.js, settings.js, audio.js, speech.js, notes.js
-js/data/land.js, features.js, biomes.js, drift.js, lessons/*.js
+vendor/topojson-client.min.js
+js/data/land.js, features.js, cities.js, climate.js, drift.js, currents.js
+js/data/lessons/planet.js, moving.js, shaky.js, land.js, weather.js
 js/globe/globe.js, layers.js
-js/sim/crosssection.js
-js/ui/*.js
-js/worlds/*.js
+js/sim/crosssection.js, duck.js
+js/ui/dom.js, worlds.js, modal.js, toast.js, confetti.js, guide.js, tray.js, card.js, dock.js, zoom.js, passport.js, gofurther.js, guess.js, lesson.js, placeholder.js, notes_panel.js, drawer.js
+js/worlds/planet_play.js, planet.js, moving.js, shaky.js, p3_play.js, land.js, weather.js
 js/app.js
 ```
+[changed] `js/data/biomes.js` is no longer loaded; `FC.data.biomes` now comes from `js/data/climate.js`. `topojson-client` loads before `land.js` (as `vendor/README.md` says). The shake-table files added in round 10 (see `todo.md`) will extend the `js/worlds/` and `css/` lists; this section does not list them until they are in `index.html`.
 Every file is an IIFE that reads and writes `window.FC`. Order matters only as listed. A file that needs another must feature-detect it (`FC.audio && FC.audio.play(...)`) so it still loads in a test page without it.
 
 ## 4. Conventions
@@ -117,7 +130,7 @@ Plates are rigid. Overlaps are allowed only where plates really collide (India a
 }
 ```
 
-### 5.4 `FC.data.biomes` (D4)
+### 5.4 `FC.data.biomes` [changed: now made by `tools/build_climate.js` and set by `js/data/climate.js`; same shape]
 ```js
 { meta:{ source, licence, licenceStatus, cite }, order:['ice','tundra','taiga','forest','rainforest','grass','desert'],
   shapes: FeatureCollection   // properties { biome }; polygons cover every land cell and spill a little over the coast; the biomes layer clips them to the land path when it draws
@@ -125,13 +138,19 @@ Plates are rigid. Overlaps are allowed only where plates really collide (India a
 ```
 Mountains are not a biome here: they are `landmarks` of kind `mountain` plus the `FC.theme.biomes.mountain` colour for overlays.
 
+### 5.4b More data files (added after round 8)
+- `FC.data.climate` (`js/data/climate.js`): `{ meta, grid, land (bit mask), cont, elev, tann, ... }` for every 1 degree cell, packed (base64 and run-length); decoded lazily inside the file. Spec: `research/06_earth_systems/model_spec.md`. Used by the Land & Life and Sun, Wind & Rain worlds.
+- `FC.data.cities` (`js/data/cities.js`): `[{ id, name, lonlat, continent, capital:bool, rank:1|2|3 }]`, 65 well-known cities, no population numbers. Drawn by `FC.layers.cities` (see section 6).
+- `FC.data.currents` (`js/data/currents.js`): `{ meta, loops:[{ id, name, dir, pts }], drops:[...] }`, hand-made sea-current loops for the duck toy (`FC.Duck`).
+
 ### 5.5 Lessons: `FC.data.lessons.<world>` (the world's agent)
 ```js
 { id, title, emoji, tagline,
   steps: [ { id, guide:'≤ 14 words', speak:'optional longer text for read-aloud', hint:'optional' } ],
   vocab: [ { word, emoji, say:'≤ 10 words' } ],                    // at most 5
   goFurther: [ { type:'read'|'watch'|'make'|'ask', title, source, url, level:'eli5'|'101', minutes, note, checked:'YYYY-MM-DD' } ],
-  grownups: { goal, misconceptions:[...], ask:[...] } }
+  grownups: { goal, misconceptions:[...], ask:[...] },
+  quiet?: true }                                                    // optional: a quiet lesson hides the cities layer while it runs (see FC.ui.lesson.quiet below)
 ```
 Only use URLs that appear in `research/*/links.md` (they are checked there).
 
@@ -173,6 +192,7 @@ Built-in layers (`FC.layers.*(opts)` return layer objects):
 - `lines({ items: [{ id, path | paths, color, width, dash?, plate? }] })`  plate edges, rivers
 - `dots({ items: [{ id, lonlat, color, r, pulse? }] })`  pulsing earthquake rings
 - `sunlight({ lat })` (for `weather`): day side, rays, terminator
+- `cities({ items?, minZoom: 2.2, max: 15, onTap(city, info) })`  small dot and name for well-known cities (`FC.data.cities`) once zoomed in; biggest first, overlapping names dropped. Off when the `cities` setting is 0, in a **quiet** lesson, when a past age or a plate pose is set. Added after round 8.
 
 Poles and the date line must draw correctly at every view. Antarctica must not show a hole or a ring at the pole. Continents must not have hairline seams.
 Budget: an average frame of 8 ms or less at 1180×820 with `lastFrameMs` measured in headless Chromium while spinning at zoom 1 (real iPad is faster than software rendering). If over, use `detail: 'lo'` data while a drag or tween is running.
@@ -195,7 +215,8 @@ The child moves the plates by dragging them (or a big grab handle) sideways; the
 
 ```js
 FC.store.get(key, fallback) / set(key, value) / remove(key)      // localStorage under 'felixContinents.', JSON, try/catch, works if blocked
-FC.settings.S   // { sound:1, read:0, spin:1, labels:1, borders:0, gentle:1, reduceMotion:0, showErrors:0 } persisted; FC.settings.set(key,val); FC.settings.on('change', fn)
+FC.settings.S   // { sound:1, read:0, spin:1, labels:1, borders:0, cities:1, gentle:1, reduceMotion:0, showErrors:0 }, each 0 or 1. Only changed keys are saved (store key 'settings'); reduceMotion follows the device setting until changed.
+                // FC.settings.set(key,val); FC.settings.on('change', fn(key,value,S)) returns an off function; FC.settings.reduced(); FC.VERSION is set here (0.5.0)
 FC.log.error(msg) / FC.log.list()          // feeds the bottom error panel (opt-in from ⚙️)
 FC.audio.play(name, { gain, rate })        // names: tap pop chime win snap whoosh rumble crack boing page. Web Audio synthesis, no files. No-op if sound is off, not unlocked yet, or unsupported. unlock() on first gesture.
 FC.speak.say(text) / stop() / supported    // speechSynthesis, rate 0.9, picks an English voice; no-op if unsupported or on its own error
@@ -219,10 +240,11 @@ FC.ui.runLesson({ id, steps: [{ id, text, speak?, enter?(), exit?(), done?: () =
 FC.ui.tray.mount(element) -> element   // world controls (slider, mode buttons, game status) sit in a row above the dock; tray.clear()
 FC.ui.card.show({ title, emoji, color?, body (html string), actions?: [{label, onClick}], anchor?: {x,y} }) / hide()   // continent and feature cards (bubble)
 FC.ui.toast(text, { ms, kind })  FC.ui.confetti(x,y)
+FC.ui.lesson.quiet() -> bool   // true while a lesson that is quiet is running: runLesson opts.quiet, or FC.data.lessons[id].quiet. Layers such as cities read it to stay out of the way.
 FC.ui.goFurther.show(linksArray)       // grown-up gate: press and hold 1.5 s to open an outside link in a new tab
 FC.ui.passport.stamp(worldId) / FC.ui.passport.has(worldId)
 FC.ui.dock.setProgress(worldId, 0..1)
-FC.ui.guess({ question, speak?, options: [{ id, emoji, label }] (2 or 3), answer: id, kindLine?, rightLine? }) -> Promise<{ choice, correct }>   // js/ui/guess.js, css/guess.css: "Guess first, then watch". Big buttons (96 px), keys 1-3, never scolds: a wrong pick only glows the right button and shows kindLine. FC.ui.guess.cancel() in exit().
+FC.ui.guess({ question, speak?, options: [{ id, emoji, label }] (2 or 3), answer: id, kindLine?, rightLine?, parent? }) -> Promise<{ choice, correct }>   // js/ui/guess.js, css/guess.css: "Guess first, then watch". Big buttons (at least 88 px), keys 1-3, never scolds: a wrong pick only glows the right button and shows kindLine. FC.ui.guess.cancel() in exit().
 ```
 Layout (iPad landscape 1180×820): small title top-left, ⭐ passport top-right, globe fills the stage, guide card top-left under the title (max 38% width), zoom buttons (＋ − and 🌍 reset) mid-right, controls tray above the dock, **world dock** bottom centre (five round 72 px buttons with a label), ⚙️ lower right (68 px). Portrait and phone: guide card on top, globe in the middle, tray and dock under it (icons only on the phone). The page never scrolls. Nothing overlaps the gear.
 Reading level: guide text at most 14 words, short words, one idea. Every guide line has a 🔊. Emoji for animals and things, inline SVG for control icons that must render everywhere (▶ ⏸ ↺ ↻ ＋ −).
@@ -236,3 +258,10 @@ A change is not done until: zero page errors at 1180×820, 768×1024 and 390×84
 ## 11. Voice and tone (all child-facing text)
 
 Read-aloud friendly. Short words. At most 14 words per guide line, one idea per screen. Present tense, active, concrete. Ask, then show. Numbers worked out ("as fast as your fingernails grow"). No scary framing, no casualty numbers, no "disaster". Earthquakes are natural, mostly small, and we know how to stay safe. Dates are "about". Never invent a fact: if it is not in `research/`, leave it out and say so in the report.
+
+## 12. Added after round 8 (what else exists)
+
+- Toys: `FC.planetPlay` (`js/worlds/planet_play.js`: sticker book, dig a hole, ice-age time dial for Our Planet), `FC.p3` (`js/worlds/p3_play.js`: volcano pressure for Shaky Ground; plant a seed is in the Land & Life world, `js/worlds/land.js`), `FC.Duck` (`js/sim/duck.js`: rubber duck on `FC.data.currents`), fossil bridge and time dial in Moving Land (`js/worlds/moving.js`). Every world uses `FC.ui.guess` for a guess-first step.
+- Tests: see `tests/` (`node tests/<name>.test.js`; Playwright tests need Chromium). `tests/globe_demo.html` and `tests/crosssection_demo.html` are demo pages the globe and cross-section tests load; `tests/fixtures/` holds stubs and `drift_metrics.json`.
+- Storage keys (all under `felixContinents.`): `settings`, `lastWorld`, `passport`, `planet.stickers`, and the notes and session keys of `js/core/notes.js` (`notes`, `session`). No database in V1; `supabase/` only holds the optional notes table.
+- Data builders and how to run them: `tools/README.md`.

@@ -1,17 +1,10 @@
 /* Cities layer tests (Playwright, headless Chromium, file://, real CDP touch): FC_SHOTS=<dir> node tests/cities_layer.test.js
  * Checks: nothing at zoom 1, a few names past the zoom threshold (at most 15, no overlaps), a real touch tap opens a card with the name and
  * the continent, the Cities switch in the drawer, the 'quiet' lesson setting, zero errors, at three sizes. Licence: original test code. */
-const { SIZES, launch, openPage, shot, reporter } = require('./helpers.js');
+const { SIZES, launch, openPage, shot, reporter } = require('./helpers.js'), H = require('./helpers.js');
 const R = reporter('cities layer');
 
-async function tap(page, x, y) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-  await page.waitForTimeout(40);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
-  await page.waitForTimeout(200);
-}
+const tap = (page, x, y) => H.tap(page, x, y, { settle: 200 });
 const view = (page, lon, lat, zoom) => page.evaluate(([lo, la, z]) => window.__fc.globe.setView({ lon: lo, lat: la, zoom: z }, { ms: 0 }), [lon, lat, zoom]).then(() => page.waitForTimeout(150));
 const shown = page => page.evaluate(() => { window.__fc.globe.requestRender(); return new Promise(r => setTimeout(r, 120)).then(() => { const l = window.__fc.globe.getLayer('cities'); return l ? l._shown.map(s => ({ id: s.c.id, name: s.c.name, continent: s.c.continent, x: s.x, y: s.y })) : null; }); });
 const cardTitle = page => page.evaluate(() => { const c = document.getElementById('infoCard'); return c && !c.hidden ? { t: (c.querySelector('.info-title') || {}).textContent, b: c.textContent } : null; });

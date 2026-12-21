@@ -17,11 +17,7 @@ const ev = (page, f, a) => page.evaluate(f, a);
   R.ok('currents file has source + CC0 and 6 loops that close', C.FC.data.currents.meta.licence === 'CC0' && C.FC.data.currents.loops.length === 6 && C.FC.data.currents.loops.every(l => l.pts[0][0] === l.pts[l.pts.length - 1][0] && l.pts[0][1] === l.pts[l.pts.length - 1][1]));
 })();
 
-async function tap(page, x, y) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(40);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach();
-}
+const tap = (page, x, y) => H.tap(page, x, y);
 async function tapEl(page, sel) { const r = await ev(page, s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, h: b.height, w: b.width }; }, sel); await tap(page, r.x, r.y); return r; }
 
 async function at(browser, size, full) {

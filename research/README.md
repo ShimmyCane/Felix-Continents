@@ -24,6 +24,11 @@ World ids in the code (`docs/architecture.md`): `planet`, `moving`, `shaky`, `la
 | [00_curriculum/pedagogy.md](00_curriculum/pedagogy.md) | Evidence-informed principles for ages 5 to 8, with sources. |
 | [00_curriculum/standards.md](00_curriculum/standards.md) | How the worlds line up with NGSS, the C3 Framework (geography) and the National Geography Standards. |
 | [ideas.md](ideas.md) | Parked ideas, each with a one-line cost and benefit, and risks noticed in the plan. |
+| [07_play_ideas.md](07_play_ideas.md) | A menu of gestures, toys and choices for learning through play (many are built now; see `todo.md`). |
+| [link_status.md](link_status.md) | Which go-further links were opened and when (82 unique URLs; only the Wikipedia ones are live-checked) and what the app labels say. |
+| [hosts_to_allow.md](hosts_to_allow.md) | Exact hostnames to allow in the environment so a later session can open and verify the links. |
+| [features_sources.md](features_sources.md) | Where the landmark, river and volcano facts in `js/data/features.js` come from, and the "qualified, not fully sourced" decision (convo v0.5). |
+| [00_curriculum/content_review.md](00_curriculum/content_review.md) | Review of child-facing content (used with `tests/content_lint.test.js`). |
 
 ## What is in each world folder
 
@@ -40,7 +45,7 @@ Data tables that other agents build from:
 | Table | Where | Used for |
 |---|---|---|
 | Pin list (28 landmarks and animals, lat/lon, one-line blurbs) | [01_our_planet/facts.md](01_our_planet/facts.md) | `FC.data.features` landmarks |
-| Köppen-Geiger class to kid biome mapping | [04_land_and_life/facts.md](04_land_and_life/facts.md) | `FC.data.biomes` (the biome colour layer) |
+| Köppen-Geiger class to kid biome mapping | [04_land_and_life/facts.md](04_land_and_life/facts.md) | the biome kinds; the data itself now comes from our own model (`06_earth_systems/model_spec.md`), the old Köppen build is unused |
 
 ## Link-verification legend
 
@@ -64,8 +69,15 @@ research/
   ideas.md                   parked ideas and risks
   00_curriculum/             curriculum.md, pedagogy.md, standards.md
   01_our_planet/             eli5, facts (+ pin list), links, activities, misconceptions
-  02_moving_land/            (R-A)
-  03_shaky_ground/           (R-A)
+  02_moving_land/            eli5, facts, links, activities, misconceptions, ideas (R-A)
+  03_shaky_ground/           the same plus datasets, safety (R-A)
   04_land_and_life/          eli5, facts (+ Köppen mapping), links, activities, misconceptions
   05_sun_wind_rain/          eli5, facts, links, activities, misconceptions
+  06_earth_systems/          curriculum, facts (E-nn), links, model_spec (the climate model spec)
+  07_play_ideas.md           play and gesture ideas
+  link_status.md  hosts_to_allow.md  features_sources.md
+  00_curriculum/content_review.md
 ```
+Folders 02 and 03 also hold `ideas.md`; 03 also holds `datasets.md` and `safety.md`.
+
+Folder `06_earth_systems/` (written by R-C, 2026-12-12) extends world 5 and ties worlds 1 to 4 together: `curriculum.md` (seeds), `facts.md` (facts E-nn), `links.md`, and `model_spec.md`, the spec that `tools/build_climate.js` follows.

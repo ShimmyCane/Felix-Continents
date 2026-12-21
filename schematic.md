@@ -54,12 +54,23 @@ Pastel, bold dark outlines (3 px), offset shadows, rounded shapes, big buttons (
 | File | What | Source |
 |---|---|---|
 | `js/data/land.js` | 7 continents, 10 plates, countries, Arctic sea ice, 5 oceans, label points | Natural Earth 1:50m (public domain), our own continent and plate assignment; `tools/build_land.js` |
-| `js/data/biomes.js` | ice, tundra, taiga, forest, rainforest, grass, desert shapes | Köppen–Geiger climate grid (npm `koppen-climate-lookup`); `tools/build_biomes.js` |
+| `js/data/climate.js` | our own small climate model (temperature, rain, biome per 1 degree cell) and the biome shapes (ice, tundra, taiga, forest, rainforest, grass, desert) | made by `tools/build_climate.js` from our land polygons and hand-written tables; CC0 |
+| `js/data/cities.js` | 65 well-known cities, shown when zoomed in | hand-made, CC0 |
+| `js/data/currents.js` | simple sea-current loops for the rubber duck | hand-made, CC0 |
+| `js/data/biomes.js` | old Köppen–Geiger biome shapes. **Not loaded any more**; kept until Jimmy decides (upstream licence unclear) | `tools/build_biomes.js` |
 | `js/data/drift.js` | rigid plate poses at about 250, 180, 100, 66 million years ago and today; `poseAt(age)` | published approximate rotations and fits; `tools/build_drift.js` |
 | `js/data/features.js` | landmarks, rivers, volcanoes, quakes, plate edges | short lists written from public facts, each with its source in `research/` |
 | `js/data/lessons/*.js` | each world's steps, vocabulary and go-further links | `research/` |
 
 Rules: dates are "about"; shapes are simplified and the page says so; data sources are open licence and named in the header of the file that holds them (`THIRD-PARTY.md`).
+
+### Where it stands now (round 10, 2026-12-21)
+
+- **Play toys** (free play after each lesson, no scores): Our Planet has a sticker book (drag each continent's animal home), dig a hole (where do you come out on the other side?) and an ice-age dial; Moving Land has a time dial, a fossil bridge and a guess-first step; Shaky Ground has volcano pressure (press and hold, let go, it puffs); Land & Life has plant a seed; Sun, Wind & Rain has the rubber duck that rides sea currents. Every world starts a step with **guess first, then watch** (`FC.ui.guess`, never scolds).
+- **Cities:** about 65 famous cities appear when you zoom in (names at most about 15 at a time); ⚙️ has a switch. Quiet lessons hide them.
+- **Climate model:** the Land & Life and Sun, Wind & Rain worlds use our own procedural climate (`js/data/climate.js`), not the old Köppen data. Known weak spots are listed in `todo.md` (a few regions a little dry).
+- **Shake kit (in progress, agent S1):** a build-and-shake-test activity (a small structure of toothpicks and marshmallows, or spaghetti and glue, tested on a shaking table). Not yet part of the shipped page; see `todo.md`.
+- Clean-up: repo and docs tidy-up with no behaviour change; the architecture file now matches what is built (`docs/architecture.md`), the data builders are explained in `tools/README.md`.
 
 ### Stack
 
@@ -71,7 +82,7 @@ Playwright (headless Chromium) and Node scripts in `tests/`; run each file with 
 
 ### Not in round 8
 
-Rodinia and earlier stops, the Moon-forming impact, ice ages as animations, human history, countries over time and random worlds (the last three are in `archive/`). See `todo.md` ("Parked") and the convo.
+Rodinia and earlier stops, the Moon-forming impact, human history, countries over time and random worlds (the last three are in `archive/`). See `todo.md` ("Parked") and the convo.
 
 ### Notes saved in the family database
 

@@ -2,7 +2,7 @@
  * Real CDP touch gestures at three sizes, persistence, wrong-continent bounce, hold-to-dig, clean exit, text lint.
  * Licence: original test code for this project. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const { ROOT, SIZES, launch, openPage, shot, noHScroll, touchDrag, reporter } = require('./helpers.js');
+const { ROOT, SIZES, launch, openPage, shot, noHScroll, touchDrag, reporter } = require('./helpers.js'), H = require('./helpers.js');
 const R = reporter('play planet');
 const SHOT_DIR = process.env.FC_SHOTS || undefined;
 
@@ -14,22 +14,7 @@ async function guessIt(page, id) {
   await page.waitForFunction(() => !document.querySelector('.fc-guess'), null, { timeout: 4000 }).catch(() => {});
 }
 
-async function cdpTouch(page, fn) { const cdp = await page.context().newCDPSession(page); try { await fn(cdp); } finally { await cdp.detach(); } }
-async function tap(page, x, y) {
-  await cdpTouch(page, async cdp => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(40);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  });
-  await page.waitForTimeout(150);
-}
-async function hold(page, x, y, ms, jiggle) {
-  await cdpTouch(page, async cdp => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-    if (jiggle) { for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i * 8, y, id: 1 }] }); await page.waitForTimeout(40); } }
-    await page.waitForTimeout(ms);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  });
-}
+const tap = (page, x, y) => H.tap(page, x, y, { settle: 150 }), hold = (page, x, y, ms, jiggle) => H.hold(page, x, y, ms, jiggle);
 const centerOf = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, sel);
 async function tapSel(page, sel) { const c = await centerOf(page, sel); if (!c) throw new Error('missing ' + sel); await tap(page, c[0], c[1]); }
 const view = (page, lon, lat, zoom) => page.evaluate(([lo, la, z]) => window.__fc.globe.setView({ lon: lo, lat: la, zoom: z }, { ms: 0 }), [lon, lat, zoom]);

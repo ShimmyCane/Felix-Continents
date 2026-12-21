@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, SIZES, launch, openPage, shot, noHScroll, reporter } = require('./helpers.js');
+const { ROOT, SIZES, launch, openPage, shot, noHScroll, reporter } = require('./helpers.js'), H = require('./helpers.js');
 const R = reporter('land world');
 
 /* ---------------------------------------------------------------- part 1 */
@@ -38,15 +38,7 @@ Object.keys(W.INFO).forEach(b => { const i = W.INFO[b]; R.ok('card for ' + b + '
 R.ok('card lines have no forbidden words', Object.keys(W.INFO).every(b => !BAD.test(JSON.stringify(W.INFO[b]))));
 
 /* ---------------------------------------------------------------- part 2 */
-async function tapPx(page, x, y) {
-  await page.waitForTimeout(450);                           // no accidental double-tap
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-  await page.waitForTimeout(40);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
-  await page.waitForTimeout(120);
-}
+const tapPx = async (page, x, y) => { await page.waitForTimeout(450); /* no accidental double-tap */ await H.tap(page, x, y, { settle: 120 }); };
 async function view(page, lon, lat, zoom) { await page.evaluate(([a, b, z]) => __fc.globe.setView({ lon: a, lat: b, zoom: z }, { ms: 0 }), [lon, lat, zoom || 1]); await page.waitForTimeout(80); }
 async function tapLL(page, lon, lat, zoom) {
   await page.keyboard.press('Escape');                       // close any card so it cannot sit on the target          // spin the place to the middle, then a real touch tap on it
