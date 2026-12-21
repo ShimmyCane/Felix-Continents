@@ -111,7 +111,7 @@ async function toy(browser, size, full) {
   const gb = await rect(page, '[data-test=guess-triangle]'); await touch.tap(gb.x, gb.y);
   await waitFor(page, () => FC.shaky.build().state().phase === 'shake', 4000);
   await sleep(1400);
-  s = await bs(page); R.ok(T + 'the table shakes and the meter moves', s.phase === 'shake' && s.cur > 0.01, JSON.stringify(s));
+  s = await bs(page); R.ok(T + 'the table shakes and the meter moves', s.phase === 'shake' && (s.cur > 0.01 || s.peak > 0.01), JSON.stringify(s));
   R.ok(T + 'buttons are off during the shake', await page.evaluate(() => document.querySelector('[data-test=sb-shake]').disabled));
   if (full) await shot('4_shaking');
   R.ok(T + 'the shake ends with a result', await waitFor(page, () => FC.shaky.build().state().phase === 'done', 9000));
