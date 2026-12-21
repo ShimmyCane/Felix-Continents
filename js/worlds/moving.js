@@ -137,7 +137,7 @@
     S.chipN.textContent = c.name; S.chipN.hidden = !c.name; S.chipA.textContent = c.ago; S.chipA.hidden = !c.ago;
     [S.slider, S.dial].forEach(function (el) {
       el.setAttribute('aria-valuenow', String(Math.round(S.age)));
-      el.setAttribute('aria-valuetext', c.name ? c.name + ', ' + c.ago : c.ago);
+      el.setAttribute('aria-valuetext', c.name ? c.name + ', ' + (c.ago || 'now') : c.ago);
     });
   }
   function setFrame(fr) { S.frame = fr; S.poses = computePoses(); S.g.invalidatePose(); }

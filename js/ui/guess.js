@@ -51,6 +51,12 @@
       });
       function onKey(ev) {
         if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done({ choice: null, correct: false }); return; }      // Escape closes the card (and gives the focus back)
+        if (ev.key === 'Tab') {                                       // keep Tab inside the card while it is open
+          var fs = [].filter.call(root.querySelectorAll('button'), function (b) { return !b.disabled; });
+          if (!fs.length) { ev.preventDefault(); return; }
+          var i0 = fs.indexOf(document.activeElement), nx = ev.shiftKey ? (i0 <= 0 ? fs.length - 1 : i0 - 1) : (i0 < 0 || i0 === fs.length - 1 ? 0 : i0 + 1);
+          ev.preventDefault(); fs[nx].focus({ preventScroll: true }); return;
+        }
         var n = parseInt(ev.key, 10); if (n >= 1 && n <= opts.length) { ev.preventDefault(); pick(opts[n - 1]); }
       }
       document.addEventListener('keydown', onKey, true);

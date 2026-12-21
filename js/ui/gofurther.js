@@ -23,7 +23,7 @@
   function holdButton(link) {
     var label = dom.h('span', { class: 'hold-label', text: 'Hold to open' });
     var fill = dom.h('span', { class: 'hold-fill', 'aria-hidden': 'true' });
-    var btn = dom.h('button', { type: 'button', class: 'hold-btn', 'aria-label': 'Press and hold to open: ' + (link.title || 'link') }, [fill, label]);
+    var btn = dom.h('button', { type: 'button', class: 'hold-btn', 'aria-label': 'Press and hold to open (keyboard: hold Enter or Space for 1.5 seconds): ' + (link.title || 'link') }, [fill, label]);
     var timer = 0, ready = false, active = false;
 
     function reset() { clearTimeout(timer); timer = 0; ready = false; active = false; btn.classList.remove('is-holding', 'is-ready'); label.textContent = 'Hold to open'; }
@@ -95,7 +95,7 @@
     if (!links.length) { if (ui.toast) ui.toast('No links for this world yet.'); return null; }
     return ui.modal.open({ title: o.title || 'Go further', className: 'gf-sheet', onClose: o.onClose, build: function (body) {
       body.appendChild(dom.h('p', { class: 'modal-lead', text: 'Other people made these. Pick one with a grown-up.' }));
-      body.appendChild(dom.h('p', { class: 'gf-hint', text: 'Grown-up gate: press and hold a button for one and a half seconds, then let go.' }));
+      body.appendChild(dom.h('p', { class: 'gf-hint', text: 'Grown-up gate: press and hold a button for one and a half seconds, then let go. With a keyboard: hold Enter or Space for 1.5 seconds, then let go.' }));
       renderList(body, links);
     } });
   }

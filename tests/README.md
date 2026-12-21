@@ -45,6 +45,7 @@ Browser tests (Playwright, headless Chromium, `file://`):
 - `world_planet`, `world_moving`, `world_shaky`, `world_weather` each world's full lesson at three sizes, clean exit, world switching, text lint.
 - `play_planet`, `play_planet2`, `play_duck`, `play_guess`, `play_p3` the play toys (sticker book, dig a hole, ice ages, eruptions,
   rubber duck, guess-first cards, volcano pressure, plant a seed).
+- `qa_offline_a11y` offline use and accessibility checks (added by QA).
 - `play_moving` only runs `world_moving.test.js` again (see below).
 
 ## Known failures (in `KNOWN`, `globe.test.js`)

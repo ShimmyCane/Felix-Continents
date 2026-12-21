@@ -132,6 +132,8 @@
     canvas.addEventListener('wheel', this._h.wheel, { passive: false });
     canvas.addEventListener('gesturestart', this._h.gesture); canvas.addEventListener('gesturechange', this._h.gesture);
     canvas.addEventListener('contextmenu', this._h.ctx);
+    if (canvas.setAttribute && canvas.addEventListener && canvas.hasAttribute && !canvas.hasAttribute('tabindex')) canvas.setAttribute('tabindex', '0');
+    this._h.key = function (e) { self._onKey(e); }; canvas.addEventListener('keydown', this._h.key);
     window.addEventListener('resize', this._h.resize);
     window.addEventListener('orientationchange', this._h.resize);
     if (typeof ResizeObserver !== 'undefined') { this._ro = new ResizeObserver(this._h.resize); this._ro.observe(canvas); }
@@ -504,6 +506,21 @@
     iv.vLon *= k; iv.vLat *= k;
     if (Math.hypot(iv.vLon, iv.vLat) < 4) { this._inertia = null; return false; }
     return true;
+  };
+  /* keyboard: arrows turn the globe, + and - zoom, Enter or Space picks what is at the centre (the same picker and tap path as a finger), Escape leaves the globe */
+  P._onKey = function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, v = this._v, step = 14 / Math.max(1, v.zoom), ms = reduceMotion() ? 0 : 160, used = true;
+    if (k === 'ArrowLeft') this.setView({ lon: v.lon - step, lat: v.lat }, { ms: ms });
+    else if (k === 'ArrowRight') this.setView({ lon: v.lon + step, lat: v.lat }, { ms: ms });
+    else if (k === 'ArrowUp') this.setView({ lon: v.lon, lat: clamp(v.lat + step, -MAX_LAT, MAX_LAT) }, { ms: ms });
+    else if (k === 'ArrowDown') this.setView({ lon: v.lon, lat: clamp(v.lat - step, -MAX_LAT, MAX_LAT) }, { ms: ms });
+    else if (k === '+' || k === '=') this.setView({ zoom: clamp(v.zoom * 1.4, this.minZoom, this.maxZoom) }, { ms: ms });
+    else if (k === '-' || k === '_') this.setView({ zoom: clamp(v.zoom / 1.4, this.minZoom, this.maxZoom) }, { ms: ms });
+    else if (k === 'Enter' || k === ' ') { if (!e.repeat) this._fireTap(this.cx, this.cy, 'keyboard'); }
+    else if (k === 'Escape') { if (this.canvas && this.canvas.blur) this.canvas.blur(); }
+    else used = false;
+    if (used) { e.preventDefault(); e.stopPropagation(); this._touch(); }
   };
   P._fireTap = function (x, y, type) {
     var info = this.pick(x, y) || { lonlat: null, lonlatToday: null, continent: null, country: null, ocean: null, plate: null, pin: null, pinLayer: null };

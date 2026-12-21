@@ -126,7 +126,7 @@
     st.panel = buildPanel();
     ctx.stage.appendChild(st.panel);
     /* free play: build a thing on a table and shake it (js/sim/shakebuild.js) */
-    st.buildWrap = h('div', { class: PFX + 'toy w-shaky-build', 'data-test': 'shaky-build' });
+    st.buildWrap = h('div', { class: 'w-shaky-bwrap', 'data-test': 'shaky-build' });
     ctx.stage.appendChild(st.buildWrap);
 
     if (FC.CrossSection) {

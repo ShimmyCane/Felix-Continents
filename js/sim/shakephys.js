@@ -86,18 +86,20 @@
         for (i = 0; i < S.length; i++) {
           s = S[i];
           var k = s.k * ((s.la || s.lb) ? 0.12 : 1);
-          var diff = pull(N[s.a], N[s.b], s.L, k);
-          if (s.kind === 'spag' && it === ITER - 1) {
-            var lim = (N[s.a].glued && N[s.b].glued) ? 0.22 : (N[s.a].glued || N[s.b].glued ? 0.16 : 0.1);
-            if (Math.abs(diff) > lim && !(s.la || s.lb)) { if (++s.over > 8) { if (N[s.a].glued && !N[s.b].glued) s.lb = 1; else s.la = 1; s.snap = W.t; N[s.a].hot = N[s.b].hot = W.t; W.loose++; } }
-            else if (s.over > 0) s.over -= 0.25;
-          }
+          pull(N[s.a], N[s.b], s.L, k);
         }
         for (i = 0; i < W.angs.length; i++) pull(N[W.angs[i].a], N[W.angs[i].b], W.angs[i].L, W.angs[i].k);
         for (i = 0; i < N.length; i++) {
           n = N[i];
           if (n.y <= 0 && !n.fixed) { n.y = 0; n.x += dtx; n.px = n.x - (n.x - n.px) * 0.2; }     // resting on the table: carried along
         }
+      }
+      for (i = 0; i < S.length; i++) {                         // spaghetti that is bent too far lets go at its weaker end, softly
+        s = S[i]; if (s.kind !== 'spag' || s.la || s.lb) continue;
+        var A = N[s.a], B = N[s.b], ex = (B.x - A.x) - (B.ox - A.ox), ey = (B.y - A.y) - (B.oy - A.oy), ez = (B.z - A.z) - (B.oz - A.oz);
+        var lim = (A.glued && B.glued) ? 1.0 : (A.glued || B.glued ? 0.7 : 0.45);
+        if (Math.sqrt(ex * ex + ey * ey + ez * ez) / s.L > lim) { if (++s.over > 8) { if (A.glued && !B.glued) s.lb = 1; else s.la = 1; s.snap = W.t; A.hot = B.hot = W.t; W.loose++; } }
+        else if (s.over > 0) s.over -= 0.25;
       }
       var cur = 0, sag = 0;
       for (i = 0; i < N.length; i++) {

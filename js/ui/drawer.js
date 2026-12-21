@@ -141,6 +141,15 @@
     $('gear').addEventListener('click', toggle);
     $('drawerClose').addEventListener('click', function () { if (FC.audio) FC.audio.play('tap'); close(); });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && opened && !(ui.modal && ui.modal.isOpen())) {      // Tab stays inside the open drawer
+        var d = $('drawer'), fs = [].filter.call(d.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (fs.length) {
+          var i0 = fs.indexOf(document.activeElement), last = fs.length - 1;
+          if (e.shiftKey && i0 <= 0) { e.preventDefault(); fs[last].focus(); }
+          else if (!e.shiftKey && (i0 === last || i0 < 0)) { e.preventDefault(); fs[0].focus(); }
+        }
+        return;
+      }
       if (e.key === 'Escape' && opened && !(ui.modal && ui.modal.isOpen()) && !(ui.card && ui.card.isOpen())) close();
     });
     Array.prototype.forEach.call(document.querySelectorAll('.seg[data-key] button'), function (b) {

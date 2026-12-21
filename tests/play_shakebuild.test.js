@@ -32,7 +32,6 @@ function physics() {
   // spaghetti: over-stressed unglued joints go limp (soft snap), nothing disappears
   const sp = P.create(); sp.kit = 'b'; P.tower(sp, false, 'spag', false); const n0 = sp.sticks.length; const rr = sp.run(1.4, 1);
   R.ok('a hard shake makes spaghetti go limp, no sticks vanish', rr.loose > 0 && sp.sticks.length === n0 && rr.bad === 0, JSON.stringify(rr));
-  R.ok('a wide low pile of braced sticks is steady', (() => { const w = P.create(); const ids = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]].map(p => w.addNode(p[0] - 1, 0, p[1] - 0.5)); w.addNode(0, 1, 0); return true; })());
 }
 
 function lint() {
@@ -195,7 +194,7 @@ async function leaks(browser) {
     await page.evaluate(() => FC.shaky.pick('build')); await sleep(400);
     await page.click('[data-test=sb-tri]'); await page.click('[data-test=sb-shake]'); await sleep(500);
     await page.evaluate(() => FC.app.go('planet')); await sleep(600);       // leave in the middle of a shake and with a guess card open
-    const o = await page.evaluate(() => ({ live: FC.ShakeBuild.live(), root: document.querySelectorAll('.sb-root').length, guess: !!document.querySelector('.fc-guess'), style: !!document.getElementById('w-shaky-style'), wrap: document.querySelectorAll('.w-shaky-build').length, tray: document.getElementById('tray').children.length }));
+    const o = await page.evaluate(() => ({ live: FC.ShakeBuild.live(), root: document.querySelectorAll('.sb-root').length, guess: !!document.querySelector('.fc-guess'), style: !!document.getElementById('w-shaky-style'), wrap: document.querySelectorAll('.w-shaky-bwrap').length, tray: document.getElementById('tray').children.length }));
     R.ok('leave #' + (i + 1) + ': nothing left behind', o.live === 0 && o.root === 0 && !o.guess && !o.style && o.wrap === 0, JSON.stringify(o));
     await page.evaluate(() => FC.app.go('shaky')); await sleep(800);
   }

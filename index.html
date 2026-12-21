@@ -27,7 +27,7 @@
 
   <!-- The stage: the globe canvas fills the whole screen, behind everything else. -->
   <main id="stage" class="stage">
-    <canvas id="globe" class="globe" role="img" aria-label="A globe. Drag it to spin it."></canvas>
+    <canvas id="globe" class="globe" role="application" tabindex="0" aria-label="A globe. Drag it to spin it. With a keyboard: arrow keys turn it, plus and minus zoom, Enter or Space picks what is in the middle, Escape leaves it."></canvas>
     <div id="stageOverlay" class="stage-overlay"></div>
   </main>
 
@@ -42,7 +42,7 @@
   <section id="guide" class="guide" role="region" aria-label="Guide" hidden>
     <div class="guide-main">
       <div id="guideAvatar" class="guide-avatar" aria-hidden="true">🧭</div>
-      <p id="guideText" class="guide-text"></p>
+      <p id="guideText" class="guide-text" aria-live="polite" aria-atomic="true"></p>
       <button id="guideSpeak" class="speak-btn" type="button" aria-label="Read this out loud">🔊</button>
     </div>
     <div id="guideButtons" class="guide-buttons" hidden></div>
