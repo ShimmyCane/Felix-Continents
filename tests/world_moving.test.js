@@ -199,7 +199,7 @@ async function playLesson(browser, sizeName, full) {
     const c0 = await page.evaluate(() => __fc.globe.view.lon), pp = await page.evaluate(s => { const p = __fc.globe.project([s.lo, s.la]), r = document.getElementById('globe').getBoundingClientRect(); return { x: r.left + p[0], y: r.top + p[1] }; }, seaSpot);
     await touch.drag(pp.x, pp.y, pp.x + 40, pp.y, 8);
     R.ok(sizeName + ': drag on empty sea turns the globe', Math.abs((await page.evaluate(() => __fc.globe.view.lon)) - c0) > 2);
-  } else R.ok(sizeName + ': drag on empty sea turns the globe', true, 'no sea spot found (all covered)');
+  } else R.ok(sizeName + ': drag on empty sea turns the globe', false, 'no sea spot found on the 5-degree grid (pieces cover it all), so the check could not run');
   // place the pieces: centre the view on the home, drag the piece with a finger along a computed path
   const ids = await page.evaluate(() => __fc.moving.pieceIds());
   for (let pass = 0; pass < 3; pass++) {

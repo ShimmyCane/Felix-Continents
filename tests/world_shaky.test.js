@@ -20,6 +20,8 @@ function lint() {
   L.steps.forEach(s => { lines.push(s.guide); if (s.hint) lines.push(s.hint); });
   Object.values(L.cards.boundary).forEach(c => lines.push(c.body));
   Object.values(L.cards.toy).forEach(c => lines.push(c.body));
+  lines.push(L.cards.build.body, L.buildButton);
+  R.eq('lesson has 8 steps, the last is build', [L.steps.length, L.steps[7].id], [8, 'build']);
   lines.push(L.cards.quake, L.cards.volcano, L.cards.mountain, L.cards.misses.plates, L.cards.misses.spots);
   L.safety.moves.forEach(m => lines.push(m.say)); L.safety.wrong.forEach(w => lines.push(w)); lines.push(L.safety.closing, L.safety.calm, L.safety.question);
   L.vocab.forEach(v => lines.push(v.say));
@@ -146,6 +148,26 @@ async function playLesson(browser, sizeName, full) {
   R.ok(sizeName + ': the closing line shows', await page.evaluate(() => /natural\. Grown-ups know/.test(document.querySelector('.w-shaky-say').textContent)));
   await sleep(300);
   if (full || sizeName !== 'ipadLandscape') await shot('07_safe_done');
+  await next(touch, page); await sleep(500);
+
+  // step 8: Build and shake, opened by the button in the guide card; a triangle tower, one shake, the result line
+  R.eq(sizeName + ': step 8 is Build and shake', await page.evaluate(() => [__fc.step(), FC.shaky.view()]), [7, 'globe']);
+  const bb = await page.evaluate(() => { const b = [...document.querySelectorAll('#guide .guide-btn')].find(x => /Build and shake/.test(x.textContent)); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
+  R.ok(sizeName + ': step 8 guide card has a Build and shake button >= 44 px', !!bb && bb.w >= 44 && bb.h >= 44, JSON.stringify(bb));
+  await touch.tap(bb.x, bb.y); await sleep(700);
+  R.eq(sizeName + ': the button opens the build table', await page.evaluate(() => FC.shaky.view()), 'build');
+  if (full || sizeName === 'phone') await shot('08_build_start');
+  const tri = await center(page, '[data-test="sb-tri"]'); await touch.tap(tri.x, tri.y); await sleep(300);
+  const sh = await center(page, '[data-test="sb-shake"]'); await touch.tap(sh.x, sh.y); await sleep(500);
+  R.ok(sizeName + ': the first shake asks which shape stands', await page.evaluate(() => !!document.querySelector('.fc-guess')));
+  const gt = await center(page, '[data-test="guess-triangle"]'); await touch.tap(gt.x, gt.y);
+  await page.waitForFunction(() => FC.shaky.build().state().phase === 'done', null, { timeout: 12000 }).catch(() => {});
+  const bres = await page.evaluate(() => FC.shaky.build().state());
+  R.ok(sizeName + ': the triangle tower stands after one shake', bres.stands === true && /It stands!/.test(bres.say), JSON.stringify(bres));
+  R.ok(sizeName + ': step 8 done by the shake result', await waitDone(page, 7, 4000));
+  R.ok(sizeName + ': the Look card names the triangle', await page.evaluate(() => !document.getElementById('infoCard').hidden && /Triangles stay stiff/.test(document.getElementById('infoCard').textContent)));
+  await sleep(300);
+  if (full || sizeName === 'phone') await shot('08_build_done');
   await next(touch, page); await sleep(500);
   R.ok(sizeName + ': stamp earned', await page.evaluate(() => FC.ui.passport.has('shaky')));
   // free exploring: tools still work after the last step

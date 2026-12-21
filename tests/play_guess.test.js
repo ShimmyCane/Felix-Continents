@@ -21,16 +21,7 @@ const words = t => t.trim().split(/\s+/).length;
   R.ok('facts.md notes the four guesses', /Guess first, dig a hole/.test(f('01_our_planet')) && /Guess first, Pangaea/.test(f('02_moving_land')) && /Guess first, pull apart/.test(f('03_shaky_ground')) && /L-37/.test(f('04_land_and_life')));
 })();
 
-async function tap(page, x, y) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(40);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach();
-}
-async function hold(page, x, y, ms) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(ms);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cdp.detach();
-}
+const tap = (page, x, y) => H.tap(page, x, y), hold = (page, x, y, ms) => H.hold(page, x, y, ms);
 const centre = (page, sel) => ev(page, s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; }, sel);
 async function tapSel(page, sel) { const c = await centre(page, sel); if (!c) throw new Error('missing ' + sel); await tap(page, c.x, c.y); return c; }
 const card = page => ev(page, () => { const c = document.querySelector('.fc-guess'); if (!c) return null; const r = c.getBoundingClientRect(), b = [...c.querySelectorAll('.fc-guess-btn')].map(x => x.getBoundingClientRect());

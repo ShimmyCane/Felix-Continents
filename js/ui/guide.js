@@ -48,7 +48,7 @@
   function render() {
     var active = document.activeElement, keep = null;
     if (active && el.contains(active)) keep = active.getAttribute('data-slot') || (active === speakBtn ? 'speak' : '');
-    textEl.textContent = cur.text;
+    if (textEl.textContent !== cur.text) textEl.textContent = cur.text;   // only a new line is announced (the live region)
     avatarEl.textContent = cur.emoji;
     dom.clear(btnsEl);
     cur.buttons.forEach(function (s, i) { btnsEl.appendChild(makeButton(s, 'custom-' + i)); });

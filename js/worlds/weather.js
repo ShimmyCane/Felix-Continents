@@ -260,7 +260,6 @@
   }
 
   /* ---------- steps ---------- */
-  function guideLine(i) { var L = lesson(); return L.steps[i]; }
   function buildSteps() {
     var L = lesson(), st = run, steps = [];
     function mk(i, extra) { var s = L.steps[i], o = { id: s.id, text: s.guide, speak: s.speak, hint: s.hint }; for (var k in extra) o[k] = extra[k]; return o; }

@@ -80,13 +80,13 @@
   /* ------------------------------------------------------------------------------------------ the world */
   var CSS =
     '.w-land-tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:100%}' +
-    '.w-land-b{flex-direction:column;gap:0;width:76px;min-height:64px;padding:4px 2px;font-size:13px;line-height:1.1;background:var(--c,#fff);border-radius:18px;text-align:center}' +
+    '.w-land-b{flex-direction:column;gap:0;width:76px;min-height:64px;padding:4px 2px;font-size:14px;line-height:1.1;background:var(--c,#fff);border-radius:18px;text-align:center}' +
     '.w-land-b .e{font-size:28px;line-height:1.15}' +
     '.w-land-b.is-on{outline:4px solid #2f2d3d;outline-offset:2px;transform:translateY(-3px)}' +
     '.w-land-b.is-pulse{animation:w-land-wob .9s ease-in-out 2}' +
     '.w-land-status{flex:1 0 100%;text-align:center;font-weight:800;font-size:16px}' +
     '@keyframes w-land-wob{0%,100%{transform:none}50%{transform:scale(1.12)}}' +
-    '@media (max-width:520px){.w-land-b{width:72px;min-height:60px;font-size:12px}.w-land-b .e{font-size:26px}}' +
+    '@media (max-width:520px){.w-land-b{width:72px;min-height:60px;font-size:14px}.w-land-b .e{font-size:26px}}' +
     '.reduce-motion .w-land-b.is-pulse{animation:none}';
 
   var S = null;                                             // the running state; null when the world is not entered

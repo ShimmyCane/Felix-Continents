@@ -1,28 +1,28 @@
 /* Felix Continents: free-play toys of "Our Planet" (sticker book, dig a hole). Written by agent P1. Prefix .w-pp-. Original code. */
 .w-pp-toys { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.w-pp-toys button { min-height: 68px; min-width: 150px; font-size: 20px; }
+.w-pp-toys button { min-height: 68px; min-width: 150px; font-size: 1.25rem; }
 .w-pp-toys button.is-on { background: var(--sun); }
 .w-pp-panel { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; width: 100%; }
 .w-pp-panel[hidden] { display: none; }
-.w-pp-stk { position: relative; width: 60px; height: 60px; min-width: 60px; padding: 0; border-radius: 50%; font-size: 32px; line-height: 1;
+.w-pp-stk { position: relative; width: 60px; height: 60px; min-width: 60px; padding: 0; border-radius: 50%; font-size: 2rem; line-height: 1;
   touch-action: none; -webkit-user-select: none; user-select: none; background: #fff; }
 .w-pp-stk.is-placed { background: #bfe8d2; }
 .w-pp-stk.is-armed { background: var(--sun); transform: scale(1.1); }
 .w-pp-stk .w-pp-tick { display: none; position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
-  border: 2px solid var(--ink); font-size: 13px; line-height: 18px; text-align: center; }
+  border: 2px solid var(--ink); font-size: 0.8125rem; line-height: 18px; text-align: center; }
 .w-pp-stk.is-placed .w-pp-tick { display: block; }
-.w-pp-panel .fc-btn { min-height: 52px; font-size: 17px; }
+.w-pp-panel .fc-btn { min-height: 52px; font-size: 1.0625rem; }
 .w-pp-ghost { position: fixed; z-index: 60; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: #fff;
-  border: 3px solid var(--ink); box-shadow: var(--shadow); font-size: 40px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  border: 3px solid var(--ink); box-shadow: var(--shadow); font-size: 2.5rem; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .w-pp-ghost.is-back { transition: transform .3s ease-out, opacity .3s ease-out; opacity: .3; }
 .w-pp-ring { position: fixed; z-index: 60; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--grape);
   background: rgba(138, 124, 240, .15); pointer-events: none; animation: w-pp-ring .55s linear forwards; }
 @keyframes w-pp-ring { from { transform: scale(1.7); opacity: .2; } to { transform: scale(.7); opacity: 1; } }
 @media (max-width: 520px) {
-  .w-pp-toys { gap: 8px; } .w-pp-toys button { min-width: 0; min-height: 52px; flex: 1 1 130px; font-size: 17px; }
-  .w-pp-panel { gap: 2px; } .w-pp-panel .fc-btn { flex: 1 1 130px; min-height: 48px; font-size: 16px; padding: 0 8px; }
-  .w-pp-stk { width: 48px; height: 48px; min-width: 48px; flex: none; font-size: 26px; }
-  .w-pp-stk .w-pp-tick { width: 18px; height: 18px; font-size: 11px; line-height: 14px; right: -4px; top: -4px; }
+  .w-pp-toys { gap: 8px; } .w-pp-toys button { min-width: 0; min-height: 52px; flex: 1 1 130px; font-size: 1.0625rem; }
+  .w-pp-panel { gap: 2px; } .w-pp-panel .fc-btn { flex: 1 1 130px; min-height: 48px; font-size: 1rem; padding: 0 8px; }
+  .w-pp-stk { width: 48px; height: 48px; min-width: 48px; flex: none; font-size: 1.625rem; }
+  .w-pp-stk .w-pp-tick { width: 18px; height: 18px; font-size: 0.6875rem; line-height: 14px; right: -4px; top: -4px; }
 }
 /* ice ages dial and sea gauge; big eruptions button */
 .w-pp-icebox { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 180px; max-width: 420px; }
@@ -30,5 +30,5 @@
 .w-pp-icesay { font: 700 15px/1.25 var(--font, system-ui); color: var(--ink, #2f2d3d); text-align: center; }
 .w-pp-sea { position: relative; width: 44px; height: 64px; border: 3px solid var(--ink, #2f2d3d); border-radius: 10px; background: #fffdf7; overflow: hidden; flex: none; }
 .w-pp-water { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: #6fb7e6; transition: height .2s; }
-.w-pp-seatag { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font-size: 16px; }
-@media (max-width: 520px) { .w-pp-toys button { min-width: 0; flex: 1 1 42%; padding: 0 8px; font-size: 17px; min-height: 56px; } .w-pp-icesay { font-size: 14px; } }
+.w-pp-seatag { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font-size: 1rem; }
+@media (max-width: 520px) { .w-pp-toys button { min-width: 0; flex: 1 1 42%; padding: 0 8px; font-size: 1.0625rem; min-height: 56px; } .w-pp-icesay { font-size: 0.875rem; } }

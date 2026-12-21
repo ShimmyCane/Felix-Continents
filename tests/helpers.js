@@ -82,6 +82,42 @@ async function touchDrag(page, x0, y0, x1, y1, steps = 12) {
   await cdp.detach();
 }
 
+/* One-finger tap with real touch events. press = ms the finger stays down; settle = ms to wait afterwards. */
+async function tap(page, x, y, o = {}) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    await page.waitForTimeout(o.press == null ? 40 : o.press);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally { await cdp.detach(); }
+  if (o.settle) await page.waitForTimeout(o.settle);
+}
+
+/* Finger held down for `ms` (optionally wiggling sideways), then lifted. */
+async function hold(page, x, y, ms, jiggle) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    if (jiggle) for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i * 8, y, id: 1 }] }); await page.waitForTimeout(40); }
+    await page.waitForTimeout(ms);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally { await cdp.detach(); }
+}
+
+/* Collects page errors and console errors of a page into the returned array (openPage already does this for its own page). */
+function collectErrors(page) {
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+  return errors;
+}
+
+/* Polls `fn` (page-side string or function) until it is truthy. Resolves true, or false after `timeout` ms (never throws),
+ * so the assertion that follows reports the failure. Use instead of a fixed sleep before an assertion. */
+async function until(page, fn, arg, timeout = 20000) {
+  try { await page.waitForFunction(fn, arg, { timeout, polling: 50 }); return true; } catch (e) { return false; }
+}
+
 /* tiny assertion reporter: collects results, prints a summary, exits non-zero on failure */
 function reporter(title) {
   const rows = [];
@@ -99,4 +135,4 @@ function reporter(title) {
   };
 }
 
-module.exports = { ROOT, SHOTS, SIZES, launch, openPage, shot, noHScroll, pinch, touchDrag, reporter };
+module.exports = { ROOT, SHOTS, SIZES, launch, openPage, shot, noHScroll, pinch, touchDrag, tap, hold, collectErrors, until, reporter };

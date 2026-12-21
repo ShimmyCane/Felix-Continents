@@ -51,8 +51,9 @@
     if (open) {
       var name = head.parentNode.parentNode.getAttribute('data-panel');
       if (name === 'grownups') buildGrownups();
+      else if (name === 'refs') buildRefs();
       else if (name === 'about') buildAbout();
-      else if (name === 'notes' && ui.notesPanel) ui.notesPanel.renderNotes();
+      else if (name === 'notes') { if (ui.notesPanel) ui.notesPanel.renderNotes(); if (ui.askMore) ui.askMore.renderFeedback(); }
       else if (name === 'family' && ui.notesPanel) ui.notesPanel.renderFamily();
     }
   }
@@ -80,6 +81,18 @@
         blk.appendChild(ui.goFurther.renderList(dom.h('div'), links));
       }
       box.appendChild(blk);
+    });
+    if (!worlds.length) box.appendChild(dom.h('p', { class: 'note-line', text: 'No worlds are loaded.' }));
+  }
+
+  /* References: one block per world, the same press-and-hold gate and honest status as the go-further sheet */
+  function buildRefs() {
+    var box = $('refsBody');
+    if (!box || !ui.goFurther) return;
+    dom.clear(box);
+    var worlds = FC.worlds ? FC.worlds.list() : [];
+    worlds.forEach(function (def) {
+      box.appendChild(dom.h('div', { class: 'world-block' }, [dom.h('h4', { text: (def.emoji || '') + ' ' + def.title }), ui.goFurther.referenceList(dom.h('div'), def.id)]));
     });
     if (!worlds.length) box.appendChild(dom.h('p', { class: 'note-line', text: 'No worlds are loaded.' }));
   }
@@ -141,6 +154,15 @@
     $('gear').addEventListener('click', toggle);
     $('drawerClose').addEventListener('click', function () { if (FC.audio) FC.audio.play('tap'); close(); });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && opened && !(ui.modal && ui.modal.isOpen())) {      // Tab stays inside the open drawer
+        var d = $('drawer'), fs = [].filter.call(d.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (fs.length) {
+          var i0 = fs.indexOf(document.activeElement), last = fs.length - 1;
+          if (e.shiftKey && i0 <= 0) { e.preventDefault(); fs[last].focus(); }
+          else if (!e.shiftKey && (i0 === last || i0 < 0)) { e.preventDefault(); fs[0].focus(); }
+        }
+        return;
+      }
       if (e.key === 'Escape' && opened && !(ui.modal && ui.modal.isOpen()) && !(ui.card && ui.card.isOpen())) close();
     });
     Array.prototype.forEach.call(document.querySelectorAll('.seg[data-key] button'), function (b) {

@@ -2,7 +2,7 @@
  * Real CDP touch gestures at three sizes, persistence, wrong-continent bounce, hold-to-dig, clean exit, text lint.
  * Licence: original test code for this project. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const { ROOT, SIZES, launch, openPage, shot, noHScroll, touchDrag, reporter } = require('./helpers.js');
+const { ROOT, SIZES, launch, openPage, shot, noHScroll, touchDrag, reporter } = require('./helpers.js'), H = require('./helpers.js');
 const R = reporter('play planet');
 const SHOT_DIR = process.env.FC_SHOTS || undefined;
 
@@ -14,22 +14,7 @@ async function guessIt(page, id) {
   await page.waitForFunction(() => !document.querySelector('.fc-guess'), null, { timeout: 4000 }).catch(() => {});
 }
 
-async function cdpTouch(page, fn) { const cdp = await page.context().newCDPSession(page); try { await fn(cdp); } finally { await cdp.detach(); } }
-async function tap(page, x, y) {
-  await cdpTouch(page, async cdp => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(40);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  });
-  await page.waitForTimeout(150);
-}
-async function hold(page, x, y, ms, jiggle) {
-  await cdpTouch(page, async cdp => {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
-    if (jiggle) { for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i * 8, y, id: 1 }] }); await page.waitForTimeout(40); } }
-    await page.waitForTimeout(ms);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  });
-}
+const tap = (page, x, y) => H.tap(page, x, y, { settle: 150 }), hold = (page, x, y, ms, jiggle) => H.hold(page, x, y, ms, jiggle);
 const centerOf = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, sel);
 async function tapSel(page, sel) { const c = await centerOf(page, sel); if (!c) throw new Error('missing ' + sel); await tap(page, c[0], c[1]); }
 const view = (page, lon, lat, zoom) => page.evaluate(([lo, la, z]) => window.__fc.globe.setView({ lon: lo, lat: la, zoom: z }, { ms: 0 }), [lon, lat, zoom]);
@@ -79,8 +64,9 @@ async function run(browser, sizeKey) {
   await touchDrag(page, dd[0] - dd[2] * 0.45, dd[1], dd[0], dd[1], 8); await page.waitForTimeout(300);
   const lv = (await st(page)).ice; R.ok(k + ': dragging the dial grows ice', lv > 0.2 && lv < 0.9, String(lv));
   await shot(page, k + '_i2_half', { dir: SHOT_DIR });
-  await tapSel(page, '[data-test=ice-melt]'); await page.waitForFunction(() => window.__fc.planet.play().ice === 0, null, { timeout: 9000 });
-  R.ok(k + ': animated melt ends at 0', true);
+  await tapSel(page, '[data-test=ice-melt]');
+  const melted = await page.waitForFunction(() => window.__fc.planet.play().ice === 0, null, { timeout: 9000 }).then(() => true, () => false);
+  R.ok(k + ': animated melt ends at 0', melted && (await st(page)).ice === 0);
 
   /* ---- big eruptions ---- */
   await tapSel(page, '[data-test=toy-erupt]');
@@ -107,8 +93,9 @@ async function run(browser, sizeKey) {
   await page.evaluate(() => FC.settings.set('reduceMotion', 0));
   await page.waitForTimeout(2600);
   /* the button way */
-  await tapSel(page, '[data-test=erupt-next]'); await page.waitForFunction(() => window.__fc.planet.play().puffs >= 3, null, { timeout: 5000 });
-  R.ok(k + ': next-volcano button puffs too', true);
+  await tapSel(page, '[data-test=erupt-next]');
+  const puffed = await page.waitForFunction(() => window.__fc.planet.play().puffs >= 3, null, { timeout: 5000 }).then(() => true, () => false);
+  R.ok(k + ': next-volcano button puffs too', puffed);
   await tapSel(page, '[data-test=toy-erupt]');
   R.eq(k + ': pins gone after leaving', (await st(page)).volcanoPins, 0);
 

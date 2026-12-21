@@ -1,6 +1,7 @@
 /* Felix Continents: the "go further" sheet with the grown-up gate (classic script, sets FC.ui.goFurther).
- *   FC.ui.goFurther.show(links, { title })      a full sheet of big cards: 📖 Read, 🎬 Watch, 🧪 Make, 💬 Ask
+ *   FC.ui.goFurther.show(links, { title, worldId })  a full sheet of big cards: 📖 Read, 🎬 Watch, 🧪 Make, 💬 Ask; worldId adds References at the bottom
  *   FC.ui.goFurther.renderList(container, links) the same cards inside any element (the ⚙️ drawer uses this)
+ *   FC.ui.goFurther.referenceList(container, worldId) the References for one world (FC.data.ideas.references), same gate, status shown honestly
  * links: [{ type: 'read'|'watch'|'make'|'ask', title, source, url, level: 'eli5'|'101', minutes, note, checked }]
  * THE GATE: a link opens only after a press and hold of 1.5 seconds on its button (the fill shows the time). A plain tap only says
  * "Ask a grown-up: hold to open". When the fill is full the button says "Let go to open"; the page opens when the finger or key is
@@ -23,7 +24,7 @@
   function holdButton(link) {
     var label = dom.h('span', { class: 'hold-label', text: 'Hold to open' });
     var fill = dom.h('span', { class: 'hold-fill', 'aria-hidden': 'true' });
-    var btn = dom.h('button', { type: 'button', class: 'hold-btn', 'aria-label': 'Press and hold to open: ' + (link.title || 'link') }, [fill, label]);
+    var btn = dom.h('button', { type: 'button', class: 'hold-btn', 'aria-label': 'Press and hold to open (keyboard: hold Enter or Space for 1.5 seconds): ' + (link.title || 'link') }, [fill, label]);
     var timer = 0, ready = false, active = false;
 
     function reset() { clearTimeout(timer); timer = 0; ready = false; active = false; btn.classList.remove('is-holding', 'is-ready'); label.textContent = 'Hold to open'; }
@@ -81,6 +82,29 @@
     ]);
   }
 
+  /* References: grown-up pages from the research link lists (js/data/ideas.js). Same press-and-hold gate. Status is shown honestly. */
+  function refsOf(worldId) {
+    var D = FC.data && FC.data.ideas, list = D && D.references && D.references[worldId];
+    return Array.isArray(list) ? list.filter(function (r) { return r && safeUrl(r.url); }) : [];
+  }
+  function refCard(ref) {
+    var opened = ref.status === 'opened';
+    return dom.h('article', { class: 'ref-card', 'data-status': opened ? 'opened' : 'not-yet' }, [
+      dom.h('h4', { class: 'ref-title', text: ref.title || '' }),
+      ref.source ? dom.h('p', { class: 'gf-source', text: ref.source }) : null,
+      dom.h('div', { class: 'gf-chips' }, [dom.h('span', { class: 'chip ref-status' + (opened ? ' is-opened' : ''), text: opened ? 'Opened ' + (ref.checked || '') : 'Not yet opened' })]),
+      holdButton(ref)
+    ]);
+  }
+  function referenceList(container, worldId) {
+    var list = refsOf(worldId);
+    var box = dom.h('div', { class: 'ref-list' });
+    if (!list.length) box.appendChild(dom.h('p', { class: 'note-line', text: 'No references for this world yet.' }));
+    else list.forEach(function (r) { box.appendChild(refCard(r)); });
+    container.appendChild(box);
+    return container;
+  }
+
   function renderList(container, links) {
     dom.clear(container);
     links = (links || []).filter(Boolean);
@@ -89,16 +113,29 @@
     return container;
   }
 
+  /* o.worldId adds that world's References at the bottom of the sheet */
   function show(links, o) {
     o = o || {};
     links = (links || []).filter(Boolean);
-    if (!links.length) { if (ui.toast) ui.toast('No links for this world yet.'); return null; }
+    var refs = o.worldId ? refsOf(o.worldId) : [];
+    if (!links.length && !refs.length) { if (ui.toast) ui.toast('No links for this world yet.'); return null; }
     return ui.modal.open({ title: o.title || 'Go further', className: 'gf-sheet', onClose: o.onClose, build: function (body) {
       body.appendChild(dom.h('p', { class: 'modal-lead', text: 'Other people made these. Pick one with a grown-up.' }));
-      body.appendChild(dom.h('p', { class: 'gf-hint', text: 'Grown-up gate: press and hold a button for one and a half seconds, then let go.' }));
-      renderList(body, links);
+      body.appendChild(dom.h('p', { class: 'gf-hint', text: 'Grown-up gate: press and hold a button for one and a half seconds, then let go. With a keyboard: hold Enter or Space for 1.5 seconds, then let go.' }));
+      if (links.length) renderList(body.appendChild(dom.h("div")), links);
+      if (refs.length) {
+        body.appendChild(dom.h('h3', { class: 'ref-heading', text: 'References' }));
+        body.appendChild(dom.h('p', { class: 'gf-hint', text: 'More grown-up reading for this world. "Not yet opened" means nobody has checked the page yet.' }));
+        referenceList(body.appendChild(dom.h('div')), o.worldId);
+      }
     } });
   }
 
-  ui.goFurther = { show: show, renderList: renderList, HOLD_MS: HOLD_MS };
+  /* closes the go-further sheet if it is the open one (a lesson calls this when it stops) */
+  function close() {
+    var m = ui.modal && ui.modal.current ? ui.modal.current() : null;
+    if (m && m.el && m.el.classList.contains('gf-sheet')) ui.modal.close();
+  }
+
+  ui.goFurther = { show: show, renderList: renderList, referenceList: referenceList, hasReferences: function (id) { return refsOf(id).length > 0; }, close: close, HOLD_MS: HOLD_MS };
 })();
