@@ -1069,7 +1069,7 @@
     this.parts.push(o);
   };
   proto._announce = function (force) {
-    var m = MODES[this.mode], txt = (m.aria ? m.aria(this) : '') + (this.capText ? ' ' + this.capText + '.' : '');
+    var m = MODES[this.mode], txt = (m.aria ? m.aria(this) : '') + (this.capText ? ' ' + String(this.capText).replace(/[.!?\s]+$/, '') + '.' : '');
     txt = 'Slice of the Earth. ' + txt;
     if (force || txt !== this._lastAria) { this.canvas.setAttribute('aria-label', txt); this._lastAria = txt; }
   };
