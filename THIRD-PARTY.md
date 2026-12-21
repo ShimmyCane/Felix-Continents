@@ -12,7 +12,7 @@ This repo is GPL-3.0 (`LICENSE`, chosen by Jimmy 2026-12-12).
 | Natural Earth, 1:50m land and countries | via npm `world-atlas` 2.0.2 (ISC package) | Public domain (Natural Earth terms) | built into `js/data/land.js` by `tools/build_land.js` | https://www.naturalearthdata.com/about/terms-of-use/ . Simplified, continents and plates assigned by our own rules. Exact details are in the file header. |
 | topojson-client | 3.1.0 | ISC | `vendor/topojson-client.min.js`, `vendor/LICENSE-topojson-client.txt` | Decodes the compact land data in the browser (loaded by `index.html` before `land.js`). https://github.com/topojson/topojson-client |
 | Our own climate model (current data) | none: made by `tools/build_climate.js` from `js/data/land.js` (Natural Earth, public domain) and hand-written tables | CC0 (ours) | `js/data/climate.js` (sets `FC.data.climate` and `FC.data.biomes`; loaded by `index.html`) | The Land & Life and Sun, Wind & Rain worlds use this. No third-party climate data. |
-| Köppen–Geiger climate grid (no longer used by the page) | via npm `koppen-climate-lookup` 2.0.0 (ISC package) | Package ISC; upstream data terms still unclear (see `js/data/biomes.js` header, `meta.licenceStatus`) | `js/data/biomes.js` (kept in the repo, NOT loaded by `index.html`), built by `tools/build_biomes.js` | Upstream: Kottek et al. 2006, Rubel and Kottek 2010 and Rubel et al. 2017. Owner decides whether to keep or delete this file before the repo goes public; the climate model does not depend on it (it only reuses the outline code of `tools/build_biomes.js`). |
+| Köppen–Geiger climate grid: **removed** (not used by the app) | was via npm `koppen-climate-lookup` 2.0.0 (ISC package) | Package ISC; upstream data terms were unclear, so the data file was deleted rather than shipped | `js/data/biomes.js` was deleted (it was never loaded by `index.html`; `js/data/climate.js` replaced it). `tools/build_biomes.js` no longer reads the grid; it is now only the outline code that `build_climate.js` uses | Upstream citations, kept for the record: Kottek et al. 2006, Rubel and Kottek 2010 and Rubel et al. 2017. |
 
 Our own data files (each names its source and licence in its header):
 
@@ -39,4 +39,4 @@ Not third-party but worth knowing: `supabase/` holds our own SQL for the optiona
 ## Updating
 
 - d3 files: see `vendor/README.md`.
-- Data files are generated. Never edit `js/data/land.js`, `js/data/biomes.js` or `js/data/climate.js` by hand: change the script in `tools/` and run it (`tools/README.md`).
+- Data files are generated. Never edit `js/data/land.js`, `js/data/drift.js` or `js/data/climate.js` by hand: change the script in `tools/` and run it (`tools/README.md`).

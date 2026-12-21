@@ -1,6 +1,7 @@
 /* Felix Continents: lesson text for World 3, Shaky Ground (classic script, sets FC.data.lessons.shaky).
  * All words a child reads or hears live here so a grown-up can edit them without touching code (the interactions are in js/worlds/shaky.js).
  * Facts come from research/03_shaky_ground/facts.md (G1, G2, G12, G14, G15, G16, G17, G24, G27) and safety.md (kid words only).
+ * Step 8 (build) teaches the Build and shake toy: triangles stay stiff, a square with no brace can lean (G30, facts.md, 2026-12-21).
  * Go-further links come from research/03_shaky_ground/links.md (all status "search": a link check is still needed; labels say 'not yet opened' except Wikipedia pages opened 2026-12-14; the YouTube video's Made for kids status is unconfirmed).
  * Real quakes are shown only as a place on a plate edge ("A big shake long ago", "Plates met here"): no year, name or story. No casualty numbers. Licence: original text for this project. */
 (function () {
@@ -17,8 +18,10 @@
       { id: 'pull', guide: 'Now pull the plates apart. What grows?', hint: 'Drag a glove away from the other one.' },
       { id: 'slide', guide: 'Slide the plates side by side. Stuck... stuck... snap!', hint: 'Keep pushing the glove up.' },
       { id: 'spots', guide: 'Quakes and volcanoes sit on the cracks. Tap one!', hint: 'Tap a 🌋 or a pulsing ring.' },
-      { id: 'safe', guide: 'If the ground shakes: Drop, Cover, Hold on. Tap them in order.', hint: 'Start with Drop.' }
+      { id: 'safe', guide: 'If the ground shakes: Drop, Cover, Hold on. Tap them in order.', hint: 'Start with Drop.' },
+      { id: 'build', guide: 'Which shape stands? Guess, then build one and shake it.', hint: 'Tap Build and shake, then tap Shake!' }
     ],
+    buildButton: 'Build and shake',
     cards: {
       boundary: {
         bump: { title: 'Bump', body: 'Two plates push together. Land crumples up into mountains. Sometimes one plate dives under the other.' },
@@ -31,6 +34,7 @@
         pull: { title: 'New sea floor!', emoji: '🌊', body: 'Hot rock fills the gap and makes new sea floor. The Mid-Atlantic Ridge grows about as fast as a fingernail.' },
         slide: { title: 'An earthquake!', emoji: '〰️', body: 'That is an earthquake. Most are tiny. Quakes happen all the time, and most are too small to feel.' }
       },
+      build: { title: 'Look!', emoji: '🔺', body: 'Triangles stay stiff. A square with no brace can lean. The triangle tower has braces in every wall.' },
       quake: 'Quakes happen all the time. Most are too small to feel.',
       volcano: 'Many volcanoes sit near the edges of plates.',
       mountain: 'Mountains grow in different ways.',

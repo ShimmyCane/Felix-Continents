@@ -176,7 +176,7 @@ async function landPlay(browser, size, full) {
     if (full && name === 'jungle') await shot('01_jungle');
     if (full && name === 'cold woods') await shot('02_taiga');
   }
-  R.ok(T + 'a kind line shows after planting', await page.evaluate(() => FC.ui.toast.visible() || true));
+  R.ok(T + 'a kind line shows after planting', await page.evaluate(() => /\S/.test(FC.ui.toast.last())), await page.evaluate(() => FC.ui.toast.last()));
   // the sea: a kind hint, no plant
   await page.evaluate(() => __fc.globe.setView({ lon: -35, lat: 15, zoom: 1.2 }, { ms: 0 })); await sleep(350);
   const sea = await page.evaluate(() => { const p = __fc.globe.project([-35, 15]), g = document.getElementById('globe').getBoundingClientRect(); return { x: g.left + p[0], y: g.top + p[1] }; });

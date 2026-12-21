@@ -57,7 +57,7 @@ Pastel, bold dark outlines (3 px), offset shadows, rounded shapes, big buttons (
 | `js/data/climate.js` | our own small climate model (temperature, rain, biome per 1 degree cell) and the biome shapes (ice, tundra, taiga, forest, rainforest, grass, desert) | made by `tools/build_climate.js` from our land polygons and hand-written tables; CC0 |
 | `js/data/cities.js` | 65 well-known cities, shown when zoomed in | hand-made, CC0 |
 | `js/data/currents.js` | simple sea-current loops for the rubber duck | hand-made, CC0 |
-| `js/data/biomes.js` | old Köppen–Geiger biome shapes. **Not loaded any more**; kept until Jimmy decides (upstream licence unclear) | `tools/build_biomes.js` |
+| `js/data/biomes.js` | **Deleted 2026-12-21** (old Köppen–Geiger biome shapes, upstream licence unclear; was not loaded). Biomes now come from `js/data/climate.js` | none (`tools/build_biomes.js` is outline code only) |
 | `js/data/drift.js` | rigid plate poses at about 250, 180, 100, 66 million years ago and today; `poseAt(age)` | published approximate rotations and fits; `tools/build_drift.js` |
 | `js/data/features.js` | landmarks, rivers, volcanoes, quakes, plate edges | short lists written from public facts, each with its source in `research/` |
 | `js/data/lessons/*.js` | each world's steps, vocabulary and go-further links | `research/` |

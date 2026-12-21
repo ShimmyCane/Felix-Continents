@@ -37,7 +37,7 @@ js/core/store.js settings.js log.js audio.js speech.js notes.js  (U1)
 js/data/land.js             (D1)    js/data/features.js (D3)    js/data/drift.js (D2)
 js/data/climate.js          (own climate model + biomes, built by tools/build_climate.js)
 js/data/cities.js currents.js  (hand-made lists, CC0)
-js/data/biomes.js           [stale] Koppen biomes, replaced by climate.js, NOT loaded by index.html (kept for Jimmy to decide)
+(js/data/biomes.js deleted 2026-12-21: Koppen biomes, replaced by climate.js)
 js/data/lessons/<world>.js  (the world's own agent)
 js/globe/globe.js layers.js (G1)
 js/sim/crosssection.js      (X1)    js/sim/duck.js (rubber duck on sea currents)
@@ -57,16 +57,16 @@ Write only inside the paths your brief gives you. Never edit another agent's fil
 
 ## 3. Script order in `index.html`
 
-Checked against `index.html` (2026-12-21). Stylesheets: `tokens, app, play_planet, play_moving, guess, duck, p3`.
+Checked against `index.html` (2026-12-21). Stylesheets: `tokens, app, play_planet, play_moving, guess, ask_more, duck, p3`.
 ```
 vendor/d3-array.min.js, vendor/d3-geo.min.js
 js/core/theme.js, geomath.js, log.js, store.js, settings.js, audio.js, speech.js, notes.js
 vendor/topojson-client.min.js
 js/data/land.js, features.js, cities.js, climate.js, drift.js, currents.js
-js/data/lessons/planet.js, moving.js, shaky.js, land.js, weather.js
+js/data/lessons/planet.js, moving.js, shaky.js, land.js, weather.js, js/data/ideas.js
 js/globe/globe.js, layers.js
 js/sim/crosssection.js, duck.js
-js/ui/dom.js, worlds.js, modal.js, toast.js, confetti.js, guide.js, tray.js, card.js, dock.js, zoom.js, passport.js, gofurther.js, guess.js, lesson.js, placeholder.js, notes_panel.js, drawer.js
+js/ui/dom.js, worlds.js, modal.js, toast.js, confetti.js, guide.js, tray.js, card.js, dock.js, zoom.js, passport.js, gofurther.js, ask_more.js, guess.js, lesson.js, placeholder.js, notes_panel.js, drawer.js
 js/worlds/planet_play.js, planet.js, moving.js, shaky.js, p3_play.js, land.js, weather.js
 js/app.js
 ```
@@ -241,7 +241,16 @@ FC.ui.tray.mount(element) -> element   // world controls (slider, mode buttons, 
 FC.ui.card.show({ title, emoji, color?, body (html string), actions?: [{label, onClick}], anchor?: {x,y} }) / hide()   // continent and feature cards (bubble)
 FC.ui.toast(text, { ms, kind })  FC.ui.confetti(x,y)
 FC.ui.lesson.quiet() -> bool   // true while a lesson that is quiet is running: runLesson opts.quiet, or FC.data.lessons[id].quiet. Layers such as cities read it to stay out of the way.
-FC.ui.goFurther.show(linksArray)       // grown-up gate: press and hold 1.5 s to open an outside link in a new tab
+FC.ui.goFurther.show(linksArray, { title?, worldId? })   // grown-up gate: press and hold 1.5 s to open an outside link in a new tab.
+                                             // worldId adds that world's References at the bottom of the sheet (honest status; no fetch)
+FC.ui.goFurther.referenceList(container, worldId) / hasReferences(worldId) / close()   // the References cards; close() only closes a go-further sheet
+FC.ui.askMore.open(worldId) -> modal handle | null   // "Ask more" sheet (js/ui/ask_more.js, css/ask_more.css): 3 questions, one tap reveals a one-line answer, 🔊 reads it
+FC.ui.askMore.questions(worldId) -> [{ q, a, fact }] / close() / feedback(worldId) -> 'love'|'not'|null / setFeedback(worldId, 'love'|'not'|null) / renderFeedback()
+    // page marks live in FC.store under 'pageFeedback' (on this device only, nothing is sent). renderFeedback fills the settings "This page" buttons and the "Pages marked" list.
+FC.data.ideas = { meta, askMore: { worldId: [{ q, a, fact }] }, references: { worldId: [{ title, source, url, type, level, status: 'opened'|'not yet opened', checked }] } }
+    // js/data/ideas.js: questions written from research facts (the 'fact' names the row); references from research/0x/links.md. 'opened' only where research/link_status.md records a live check.
+// Lessons: the guide nav gets an "Ask more" button on every step of a world that has questions; the finale has "Ask more" and "Go further" (the sheet ends with References).
+// Settings drawer: a "References" panel (one block per world, same press-and-hold gate); "Notes for improvement" holds the "This page: Love it / Not yet" buttons and the "Pages marked" list.
 FC.ui.passport.stamp(worldId) / FC.ui.passport.has(worldId)
 FC.ui.dock.setProgress(worldId, 0..1)
 FC.ui.guess({ question, speak?, options: [{ id, emoji, label }] (2 or 3), answer: id, kindLine?, rightLine?, parent? }) -> Promise<{ choice, correct }>   // js/ui/guess.js, css/guess.css: "Guess first, then watch". Big buttons (at least 88 px), keys 1-3, never scolds: a wrong pick only glows the right button and shows kindLine. FC.ui.guess.cancel() in exit().

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/play_planet.css">
 <link rel="stylesheet" href="css/play_moving.css">
 <link rel="stylesheet" href="css/guess.css">
+<link rel="stylesheet" href="css/ask_more.css">
 <link rel="stylesheet" href="css/duck.css">
 <link rel="stylesheet" href="css/p3.css">
 <link rel="stylesheet" href="css/shakebuild.css">
@@ -125,6 +126,14 @@
         </div>
       </section>
 
+      <section class="panel" data-panel="refs">
+        <h3 class="panel-title"><button class="panel-head" type="button" aria-expanded="false" aria-controls="panel-refs"><span class="chev" aria-hidden="true">▸</span><span class="panel-icon" aria-hidden="true">📚</span><span>References</span></button></h3>
+        <div id="panel-refs" class="panel-body" hidden>
+          <p class="note-line">Grown-up reading for each world. Links open only after a press and hold. "Not yet opened" means nobody has checked the page yet.</p>
+          <div id="refsBody"></div>
+        </div>
+      </section>
+
       <section class="panel" data-panel="old">
         <h3 class="panel-title"><button class="panel-head" type="button" aria-expanded="false" aria-controls="panel-old"><span class="chev" aria-hidden="true">▸</span><span class="panel-icon" aria-hidden="true">🗂️</span><span>Old versions (V1 to V5)</span></button></h3>
         <div id="panel-old" class="panel-body" hidden>
@@ -155,6 +164,7 @@
       <section class="panel" data-panel="notes">
         <h3 class="panel-title"><button class="panel-head" type="button" aria-expanded="false" aria-controls="panel-notes"><span class="chev" aria-hidden="true">▸</span><span class="panel-icon" aria-hidden="true">📝</span><span>Notes for improvement</span></button></h3>
         <div id="panel-notes" class="panel-body" hidden>
+          <div id="feedbackBox" class="feedback-box"></div>
           <textarea id="noteText" rows="3" placeholder="What would make this better?" aria-label="Your note"></textarea>
           <div class="row">
             <button id="noteSave" class="fc-btn fc-btn--primary" type="button">Save note</button>
@@ -163,6 +173,8 @@
           </div>
           <p id="noteMsg" class="status-line" role="status"></p>
           <ul id="noteList" class="note-list"></ul>
+          <p class="note-line">Pages marked</p>
+          <ul id="feedbackList" class="note-list" aria-label="Pages marked Love it or Not yet"></ul>
           <textarea id="noteCopyBox" class="copy-box" rows="4" readonly hidden aria-label="Notes to copy"></textarea>
         </div>
       </section>
@@ -215,6 +227,7 @@
 <script src="js/data/lessons/shaky.js"></script>
 <script src="js/data/lessons/land.js"></script>
 <script src="js/data/lessons/weather.js"></script>
+<script src="js/data/ideas.js"></script>
 <script src="js/globe/globe.js"></script>
 <script src="js/globe/layers.js"></script>
 <script src="js/sim/crosssection.js"></script>
@@ -233,6 +246,7 @@
 <script src="js/ui/zoom.js"></script>
 <script src="js/ui/passport.js"></script>
 <script src="js/ui/gofurther.js"></script>
+<script src="js/ui/ask_more.js"></script>
 <script src="js/ui/guess.js"></script>
 <script src="js/ui/lesson.js"></script>
 <script src="js/ui/placeholder.js"></script>

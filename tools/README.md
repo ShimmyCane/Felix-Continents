@@ -3,7 +3,7 @@
 Dev-time Node scripts that generate the data files in `js/data/`, plus one helper page. **The page never loads anything in this folder.** The generated files are committed, so you only need these when you want to change the data.
 
 General rules:
-- Never edit a generated file by hand (`js/data/land.js`, `climate.js`, `drift.js`, `biomes.js`): change the script and run it again.
+- Never edit a generated file by hand (`js/data/land.js`, `climate.js`, `drift.js`): change the script and run it again.
 - Install npm packages in a scratch folder **outside the repo** (`npm init -y && npm install ...`) and point the script at it with the environment variable named below. Nothing is installed in the repo and there is no `package.json`.
 - Run from the repo root (`node tools/<script>.js`). Tested with Node 22.
 - Scripts are deterministic (seeded where there is noise), so a second run gives the same file.
@@ -13,7 +13,7 @@ General rules:
 | `build_land.js` | `js/data/land.js` | Only to `npm install` the packages |
 | `build_climate.js` | `js/data/climate.js` (`FC.data.climate` and `FC.data.biomes`) | No (outline step needs npm packages, see below) |
 | `build_drift.js` | `js/data/drift.js`, `tests/fixtures/drift_metrics.json` | Only to `npm install` |
-| `build_biomes.js` | `js/data/biomes.js` (old, no longer loaded by the page) | Only to `npm install` |
+| `build_biomes.js` | nothing: a library (biome outline code), required by `build_climate.js` | Only to `npm install` |
 | `build_answer_app.js` | `tools/answer_app.html` | No |
 
 Order if you rebuild everything: `build_land`, then `build_drift` and `build_climate` (both read `js/data/land.js`).
@@ -58,15 +58,12 @@ FC_TOOLS_MODULES=/some/scratch node tools/build_drift.js [--refit]
 - Outputs: `js/data/drift.js` and `tests/fixtures/drift_metrics.json` (overlap and gap numbers that `tests/data_drift.test.js` checks).
 - Licence: own work from published facts (sources named in the script header and in `meta.sources`); plate shapes are Natural Earth (public domain).
 
-## build_biomes.js (old)
+## build_biomes.js (library)
 
-The first biome map, from the Koeppen-Geiger climate grid. **Replaced by `build_climate.js` and not loaded by `index.html`.** Kept only because `build_climate.js` reuses its outline code. The upstream data terms are unclear (`meta.licenceStatus: 'unclear'` in `js/data/biomes.js`), so do not ship a new build of it.
+Not a build script and it writes nothing. It holds the outline code (0.5 degree biome grid to smooth polygons) that `build_climate.js` requires for the `FC.data.biomes` shapes. Its earlier Koeppen-Geiger build (`js/data/biomes.js`) was removed because the upstream data licence was unclear; the page never loaded that file.
 
-```
-npm install koppen-climate-lookup@2.0.0 d3-contour d3-geo d3-array @mapbox/geojson-rewind polygon-clipping
-FC_TOOLS_DIR=/some/scratch node tools/build_biomes.js
-```
-- Output: `js/data/biomes.js`. Licences: package ISC; data cite Kottek et al. 2006 and Rubel et al. 2017.
+- Dev-time packages, found through `FC_TOOLS_DIR` as in `build_climate.js`: `d3-contour`, `d3-geo`, `d3-array`, `polygon-clipping`, `@mapbox/geojson-rewind`.
+- Run it through `build_climate.js` (`node tools/build_climate.js`), not on its own.
 
 ## build_answer_app.js and answer_app.html
 

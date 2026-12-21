@@ -354,8 +354,8 @@ async function useStubWorlds(page) {
         seen.push(await page.evaluate(() => { const e = document.activeElement, cs = getComputedStyle(e); return { id: e.id || e.dataset.slot || e.dataset.world || e.dataset.test || e.tagName, ring: [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset].join(' ') }; }));
       }
       const order = seen.map(s => s.id);
-      R.eq('tab order', order.slice(0, 13), ['globe', 'passportBtn', 'guideSpeak', 'nav-next', 'zoomIn', 'zoomOut', 'zoomReset', 'placeholder-control', 'planet', 'moving', 'shaky', 'land', 'weather']
-        .concat(['gear']).slice(0, 13));
+      R.eq('tab order', order.slice(0, 14), ['globe', 'passportBtn', 'guideSpeak', 'nav-ask', 'nav-next', 'zoomIn', 'zoomOut', 'zoomReset', 'placeholder-control', 'planet', 'moving', 'shaky', 'land', 'weather']
+        .concat(['gear']).slice(0, 14));
       R.ok('focus ring 3px ink, offset 2px (globe: inside), everywhere', seen.slice(0, 13).every(s => s.ring === 'solid 3px rgb(47, 45, 61) 2px' || (s.id === 'globe' && s.ring === 'solid 3px rgb(47, 45, 61) -6px')), JSON.stringify(seen.find(s => s.ring !== 'solid 3px rgb(47, 45, 61) 2px' && s.id !== 'globe')));
       await page.click('[data-slot="nav-next"]');
       await page.evaluate(() => { FC.ui.toast('Toast text', { ms: 9000 }); FC.ui.card.show({ title: 'Card', body: '<p>Body</p>' }); });

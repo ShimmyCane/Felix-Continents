@@ -30,7 +30,7 @@ resolves true/false so the following assertion reports the failure), `shot`, `no
 
 Node data tests (no browser):
 - `content_lint` child-visible text in lessons and features: word limits, forbidden words, no emoji-only strings.
-- `data_biomes`, `data_climate` biome and climate data, and the climate builder.
+- `data_climate` climate data, the biomes made from it (`FC.data.biomes`), and the climate builder.
 - `data_cities`, `data_features` schema, counts, coordinates, on-land checks.
 - `data_drift` plate drift poses, speed of `poseAt`.
 - `data_land` land geometry, continent lookup, ocean list, load time.
@@ -42,11 +42,10 @@ Browser tests (Playwright, headless Chromium, `file://`):
 - `shell` the app shell with a fake globe: menu, gear, modals, toasts, settings, layout at three sizes.
 - `cities_layer` city names past the zoom threshold, tap cards.
 - `land` world 4 Land & Life (biome table in Node, then the lesson by touch).
-- `world_planet`, `world_moving`, `world_shaky`, `world_weather` each world's full lesson at three sizes, clean exit, world switching, text lint.
+- `world_planet`, `world_moving` (also the Moving Land time dial and fossil bridge), `world_shaky`, `world_weather` each world's full lesson at three sizes, clean exit, world switching, text lint.
 - `play_planet`, `play_planet2`, `play_duck`, `play_guess`, `play_p3` the play toys (sticker book, dig a hole, ice ages, eruptions,
   rubber duck, guess-first cards, volcano pressure, plant a seed).
 - `qa_offline_a11y` offline use and accessibility checks (added by QA).
-- `play_moving` only runs `world_moving.test.js` again (see below).
 
 ## Known failures (in `KNOWN`, `globe.test.js`)
 

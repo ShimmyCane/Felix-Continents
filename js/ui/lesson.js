@@ -35,6 +35,7 @@
     var n = L.steps.length, i = L.index, s = L.steps[i], done = L.done[i], out = [];
     if (i > 0) out.push({ icon: 'back', ariaLabel: 'Back', kind: 'ghost', slot: 'nav-back', sound: 'page', onClick: back });
     if (s.hint) out.push({ icon: '💡', ariaLabel: 'Hint', kind: 'ghost', slot: 'nav-hint', onClick: function () { if (ui.toast) ui.toast(s.hint); } });
+    if (ui.askMore && ui.askMore.questions(L.id).length) out.push({ label: 'Ask more', icon: '💬', kind: 'ghost', slot: 'nav-ask', onClick: askMore });
     out.push({ label: s.nextLabel || (i === n - 1 ? 'Finish' : 'Next'), icon: 'next', iconAfter: true, slot: 'nav-next', sound: 'page',
       kind: (!s.done || done) ? 'primary' : 'ghost', cls: done ? 'is-done' : '', onClick: next });
     return out;
@@ -99,9 +100,11 @@
   }
   function back() { if (L && L.index > 0) goStep(L.index - 1); }
 
+  function hasSheet() { return !!(L && ui.goFurther && (L.goFurther.length || ui.goFurther.hasReferences(L.id))); }
   function openSheet() {
-    if (L && L.goFurther.length && ui.goFurther) ui.goFurther.show(L.goFurther, { title: 'Go further: ' + L.title });
+    if (hasSheet()) ui.goFurther.show(L.goFurther, { title: 'Go further: ' + L.title, worldId: L.id });
   }
+  function askMore() { if (L && ui.askMore) ui.askMore.open(L.id); }
   function nextWorld() {
     if (!L || !FC.app || !FC.worlds) return;
     var ids = FC.worlds.ids(), i = ids.indexOf(L.id);
@@ -113,14 +116,15 @@
     var n = L.steps.length, total = ui.passport ? ui.passport.total() : 5, all = ui.passport && ui.passport.count() >= total;
     var text = all ? 'All ' + total + ' stamps! You are a world explorer.' : 'Star stamp! You finished ' + L.title + '.';
     var buttons = [];
-    if (L.goFurther.length) buttons.push({ label: 'Go further', icon: '🔭', kind: 'ghost', onClick: openSheet });
+    if (hasSheet()) buttons.push({ label: 'Go further', icon: '🔭', kind: 'ghost', onClick: openSheet });
     buttons.push({ label: 'Passport', icon: '⭐', kind: 'ghost', onClick: function () { if (ui.passport) ui.passport.show(); } });
     buttons.push({ label: 'Again', icon: 'again', kind: 'ghost', onClick: restart });
     var done = []; for (var i = 0; i < n; i++) done.push(true);
     setContext(L.id + ':done', L.title + ', finished');
-    ui.guide.setNav({ dots: { count: n, index: n, done: done, label: 'All ' + n + ' steps done' }, buttons: [
-      { icon: 'back', ariaLabel: 'Back', kind: 'ghost', slot: 'nav-back', sound: 'page', onClick: back },
-      { label: 'Next world', icon: 'next', iconAfter: true, kind: 'primary', slot: 'nav-next', sound: 'page', onClick: nextWorld }] });
+    var navB = [{ icon: 'back', ariaLabel: 'Back', kind: 'ghost', slot: 'nav-back', sound: 'page', onClick: back },
+      ui.askMore && ui.askMore.questions(L.id).length ? { label: 'Ask more', icon: '💬', kind: 'ghost', slot: 'nav-ask', sound: 'page', onClick: askMore } : null,
+      { label: 'Next world',icon: 'next', iconAfter: true, kind: 'primary', slot: 'nav-next', sound: 'page', onClick: nextWorld }].filter(Boolean);
+    ui.guide.setNav({ dots: { count: n, index: n, done: done, label: 'All ' + n + ' steps done' }, buttons: navB });
     ui.guide.say({ emoji: '⭐', text: text, buttons: buttons });
   }
   function finish() {
@@ -147,6 +151,8 @@
     if (!L) return;
     clearTimers(); leaveStep();
     if (ui.guide) ui.guide.setNav(null);
+    if (ui.askMore) ui.askMore.close();                 // no sheet is left open from the world we are leaving
+    if (ui.goFurther) ui.goFurther.close();
     L = null;
   }
 

@@ -64,8 +64,9 @@ async function run(browser, sizeKey) {
   await touchDrag(page, dd[0] - dd[2] * 0.45, dd[1], dd[0], dd[1], 8); await page.waitForTimeout(300);
   const lv = (await st(page)).ice; R.ok(k + ': dragging the dial grows ice', lv > 0.2 && lv < 0.9, String(lv));
   await shot(page, k + '_i2_half', { dir: SHOT_DIR });
-  await tapSel(page, '[data-test=ice-melt]'); await page.waitForFunction(() => window.__fc.planet.play().ice === 0, null, { timeout: 9000 });
-  R.ok(k + ': animated melt ends at 0', true);
+  await tapSel(page, '[data-test=ice-melt]');
+  const melted = await page.waitForFunction(() => window.__fc.planet.play().ice === 0, null, { timeout: 9000 }).then(() => true, () => false);
+  R.ok(k + ': animated melt ends at 0', melted && (await st(page)).ice === 0);
 
   /* ---- big eruptions ---- */
   await tapSel(page, '[data-test=toy-erupt]');
@@ -92,8 +93,9 @@ async function run(browser, sizeKey) {
   await page.evaluate(() => FC.settings.set('reduceMotion', 0));
   await page.waitForTimeout(2600);
   /* the button way */
-  await tapSel(page, '[data-test=erupt-next]'); await page.waitForFunction(() => window.__fc.planet.play().puffs >= 3, null, { timeout: 5000 });
-  R.ok(k + ': next-volcano button puffs too', true);
+  await tapSel(page, '[data-test=erupt-next]');
+  const puffed = await page.waitForFunction(() => window.__fc.planet.play().puffs >= 3, null, { timeout: 5000 }).then(() => true, () => false);
+  R.ok(k + ': next-volcano button puffs too', puffed);
   await tapSel(page, '[data-test=toy-erupt]');
   R.eq(k + ': pins gone after leaving', (await st(page)).volcanoPins, 0);
 

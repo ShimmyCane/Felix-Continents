@@ -36,7 +36,7 @@ function physics() {
 
 function lint() {
   const src = fs.readFileSync(path.join(__dirname, '../js/sim/shakebuild.js'), 'utf8');
-  const lines = [...src.matchAll(/say_\('([^']+)'/g)].map(m => m[1]).concat(['Which will stand: the square or the triangle?', 'Good guess! Triangles stay stiff. Squares can lean.', 'Yes! Triangles are strong. Now watch.']);
+  const lines = [...src.matchAll(/say_\('([^']+)'/g)].map(m => m[1]).concat(['Which shape stands: the square or the triangle?', 'Good guess! Triangles stay stiff. Squares can lean.', 'Yes! Triangles are strong. Now watch.']);
   const bad = /\b(die|died|dead|death|kill|killed|disaster|destroy|destroyed|scary|crash|collapse|broke|broken|fail|failed|wrong)\b/i;
   const wc = t => t.replace(/[\u{1F000}-\u{1FFFF}]/gu, '').trim().split(/\s+/).filter(Boolean).length;
   R.ok('found the lines to lint', lines.length >= 12, lines.length);

@@ -31,7 +31,7 @@ const subset = args.filter(a => !a.startsWith('--'));
 const dir = __dirname;
 let files = fs.readdirSync(dir).filter(f => /\.test\.js$/.test(f)).sort();
 /* browser test = uses the Playwright launcher (directly or through helpers' launch) */
-const isBrowser = f => /\blaunch\(|require\('playwright'\)/.test(fs.readFileSync(path.join(dir, f), 'utf8')) || f === 'play_moving.test.js';
+const isBrowser = f => /\blaunch\(|require\('playwright'\)/.test(fs.readFileSync(path.join(dir, f), 'utf8'));
 if (subset.length) files = files.filter(f => subset.some(s => f === s || f === s + '.test.js' || f.includes(s)));
 if (FAST) files = files.filter(f => !isBrowser(f));
 

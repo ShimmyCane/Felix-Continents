@@ -49,7 +49,8 @@ async function tapLL(page, lon, lat, zoom) {
 }
 const st = page => page.evaluate(() => __fc.land && __fc.land.state());
 const stepOf = page => page.evaluate(() => __fc.step());
-async function waitStep(page, n) { await page.waitForFunction(k => __fc.step() === k, n, { timeout: 4000 }); }
+/* true when the lesson reached step n within 4 s, false otherwise (so the caller's R.ok reports it, not a thrown error) */
+async function waitStep(page, n) { return page.waitForFunction(k => __fc.step() === k, n, { timeout: 4000 }).then(() => true, () => false); }
 
 async function lesson(browser, sizeName) {
   const { ctx, page, errors } = await openPage(browser, 'index.html', sizeName, { touch: true, query: '?world=land', waitFor: 'window.__fc && window.__fc.ready && __fc.world() === "land"' });
@@ -72,7 +73,7 @@ async function lesson(browser, sizeName) {
   R.ok(T + 'the card shows plants, animals and weather', await page.evaluate(() => /Plants/.test(document.getElementById('infoCard').textContent) && /Weather/.test(document.getElementById('infoCard').textContent)));
   R.ok(T + 'the tapped colour lights up (highlight layer)', await page.evaluate(() => { const l = __fc.globe.getLayer('biomes-hi'); return l.visible && l.opts.only[0] === 'desert'; }));
   await sh('1_card');
-  await waitStep(page, 1); R.ok(T + 'step 0 done by real tap', true);
+  R.ok(T + 'step 0 done by real tap', await waitStep(page, 1));
   /* step 1: three finds, with a wrong tap and the hint after two misses */
   await tapLL(page, 12, 24, 1);                                  // desert, wrong (want jungle)
   R.eq(T + 'wrong tap: miss counted, still step 1', [(await st(page)).miss, await stepOf(page)], [1, 1]);
@@ -85,7 +86,7 @@ async function lesson(browser, sizeName) {
   R.ok(T + 'guide text updates to the desert', await page.evaluate(() => /desert/.test(document.getElementById('guide').textContent)));
   await tapLL(page, 12, 24, 1.4);                                // desert
   await tapLL(page, -40, 74, 1.2);                               // ice
-  await waitStep(page, 2); R.ok(T + "step 1 done", true);
+  R.ok(T + 'step 1 done', await waitStep(page, 2));
   /* step 2: mountain */
   await page.waitForTimeout(1000);
   R.ok(T + 'mountain pins are on', (await st(page)).mountains === true);
@@ -94,13 +95,13 @@ async function lesson(browser, sizeName) {
   R.eq(T + 'mountain pin tap counted', (await st(page)).mountainTaps, 1);
   { const ct = await page.evaluate(() => document.getElementById('infoCard').textContent + '|hidden=' + document.getElementById('infoCard').hidden); R.ok(T + 'Kilimanjaro card shows the height from facts.md', /5,895/.test(ct), ct); }
   await sh('4_mountain_card');
-  await waitStep(page, 3); R.ok(T + 'step 2 done', true);
+  R.ok(T + 'step 2 done', await waitStep(page, 3));
   /* step 3: plain */
   await page.waitForTimeout(900);
   await tapLL(page, 12, 24, 1);                                  // desert: not a plain
   R.eq(T + 'plain step waits for grass', await stepOf(page), 3);
   await tapLL(page, 0, 13, 1.3);
-  await waitStep(page, 4); R.ok(T + 'step 3 done on flatlands', true);
+  R.ok(T + 'step 3 done on flatlands', await waitStep(page, 4));
   await sh('5_plain');
   /* step 4: match, by tray and by globe */
   await page.waitForFunction(() => /monkey/.test(document.getElementById('guide').textContent), null, { timeout: 5000 });
@@ -115,12 +116,12 @@ async function lesson(browser, sizeName) {
   await page.click('.w-land-b[data-biome="ice"]');
   await page.waitForFunction(() => /reindeer/.test(document.getElementById('guide').textContent), null, { timeout: 4000 });
   await tapLL(page, -110, 70, 1.3);
-  await waitStep(page, 5); R.ok(T + 'step 4 done after four right homes', true);
+  R.ok(T + 'step 4 done after four right homes', await waitStep(page, 5));
   await sh('7_bridge');
   /* the end: Finish, stamp, Next world */
   await page.evaluate(() => document.querySelector('[data-slot="nav-next"]').click());
-  await page.waitForFunction(() => FC.ui.passport.has('land'), null, { timeout: 3000 });
-  R.ok(T + 'finished: star stamp', true);
+  const stamped = await page.waitForFunction(() => FC.ui.passport.has('land'), null, { timeout: 3000 }).then(() => true, () => false);
+  R.ok(T + 'finished: star stamp', stamped);
   await page.waitForTimeout(600); await page.keyboard.press('Escape');
   await page.evaluate(() => { const m = document.querySelector('.modal-root'); });
   /* free play still works after the lesson */

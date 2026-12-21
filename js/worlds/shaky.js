@@ -1,7 +1,8 @@
 /* Felix Continents: World 3, Shaky Ground (classic script, registers FC.worlds 'shaky').
  * The ground is cracked into plates that bump, pull apart and slide. Globe steps show the plate edges (lines), quakes (dots) and volcanoes and
  * mountains (pins). Toy steps use FC.CrossSection on this world's OWN canvas, fitted into the free rectangle between the guide card, the tray and
- * the shell's controls. The last step is a small Drop, Cover, Hold on game. Text lives in js/data/lessons/shaky.js.
+ * the shell's controls. Step 7 is a small Drop, Cover, Hold on game. Step 8 is Build and shake (js/sim/shakebuild.js): a button in the
+ * guide card opens it, and the step ends with the first shake's result. Text lives in js/data/lessons/shaky.js.
  * Test hook: FC.shaky = { view(), toy(), fit(), safety(order logic), nearestBoundary(x, y, px) }.
  * Licence: original code for this project, no third-party code in this file. */
 (function () {
@@ -249,7 +250,7 @@
       st.panel.classList.toggle('is-on', v === 'safety');
       st.buildWrap.classList.toggle('is-on', v === 'build');
       if (v === 'build' && !st.build && FC.ShakeBuild) {
-        st.build = FC.ShakeBuild.create(st.buildWrap, { gentle: gentle, reduced: rm, audio: ctx.audio, guess: ui.guess });
+        st.build = FC.ShakeBuild.create(st.buildWrap, { gentle: gentle, reduced: rm, audio: ctx.audio, guess: ui.guess, onResult: onBuildResult });
       }
       if (v !== 'build' && ui.guess && ui.guess.active && ui.guess.active()) ui.guess.cancel();
       st.legend.hidden = v !== 'globe';
@@ -331,6 +332,13 @@
       resolve('spots');
     }
     function resolve(k) { var r = st.resolve[k]; if (r) { st.resolve[k] = null; r(true); } }
+    /* a shake result ends step 8 only while that step is waiting (free play shakes say nothing) */
+    function onBuildResult() {
+      if (!st.resolve.built) return;
+      var c = L.cards.build;
+      card({ title: c.title, emoji: c.emoji, color: T.mint, body: '<p>' + esc(c.body) + '</p>' });
+      resolve('built');
+    }
 
     /* ---------- globe taps ---------- */
     function nearestQuake(x, y) {
@@ -498,7 +506,15 @@
         done: function () { return wait('spots'); } },
       { id: L.steps[6].id, text: L.steps[6].guide, hint: L.steps[6].hint, autoNext: false,
         enter: function () { resetSafety(); setView('safety'); },
-        done: function () { return wait('safe'); } }
+        done: function () { return wait('safe'); } },
+      { id: L.steps[7].id, text: L.steps[7].guide, hint: L.steps[7].hint, autoNext: false,
+        enter: function () {
+          setView('globe');
+          ui.guide.say({ text: L.steps[7].guide, buttons: [{ label: L.buildButton, icon: '🏗️', kind: 'primary', ariaLabel: L.buildButton + ': open the table',
+            onClick: function () { setView('build'); } }] });
+        },
+        exit: function () { if (ui.guess && ui.guess.active && ui.guess.active()) ui.guess.cancel(); },
+        done: function () { return wait('built'); } }
     ];
     ui.runLesson({ id: ID, steps: steps, goFurther: L.goFurther, onFinish: function () {} });
     setView('globe');

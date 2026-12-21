@@ -146,7 +146,7 @@
       if (W.sticks.length < 3) { say_('Build something first, or tap Square tower.'); return; }
       if (!s.guessed && opts.guess) {
         s.guessed = true;
-        var g = opts.guess({ question: 'Which will stand: the square or the triangle?', options: [{ id: 'square', emoji: '⬜', label: 'Square' }, { id: 'triangle', emoji: '🔺', label: 'Triangle' }],
+        var g = opts.guess({ question: 'Which shape stands: the square or the triangle?', options: [{ id: 'square', emoji: '⬜', label: 'Square' }, { id: 'triangle', emoji: '🔺', label: 'Triangle' }],
           answer: 'triangle', kindLine: 'Good guess! Triangles stay stiff. Squares can lean.', rightLine: 'Yes! Triangles are strong. Now watch.' });
         if (g && g.then) g.then(function (r) { if (!s.dead && r && r.choice) go(); else if (!s.dead) go(); });
         return;
@@ -177,6 +177,7 @@
       var r = W.result(); s.result = r; s.phase = 'done'; s.lastStands = r.stands; setDisabled(false);
       say_(r.stands ? 'It stands!' : 'It wobbled a lot. Try triangles!', true);
       snd(r.stands ? 'chime' : 'boing', 0.4);
+      if (opts.onResult) { try { opts.onResult(r); } catch (e) { /* the lesson may be gone */ } }
       if (r.stands && FC.ui && FC.ui.confetti && !reduced()) { try { FC.ui.confetti(); } catch (e) { /* bonus */ } }
       later(r.stands ? 900 : 1400, function () { if (s.phase === 'done') { resetPose(); W.t = 0; W.tx = 0; meterSet(0); dirty(); } });   // pieces spring back to the plan, ready to shake again
     }
